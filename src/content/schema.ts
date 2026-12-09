@@ -90,7 +90,11 @@ export const siteSchema = z.object({
   }),
   pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), icon: z.enum(["word", "community", "world"]) })).length(3),
   /** Home section that shows both churches on one metro line. */
-  churchesSection: z.object({ eyebrow: z.string().min(1), title: z.string().min(1), metroNote: z.string().min(1) }),
+  churchesSection: z.object({
+    eyebrow: z.string().min(1), title: z.string().min(1), metroNote: z.string().min(1),
+    /** Metro stations between the two churches, west to east. */
+    stopsBetween: z.array(z.string().min(1)),
+  }),
   churches: z.array(churchSchema).length(2),
   events: z.array(eventSchema),
   recurring: z.array(z.object({ name: z.string().min(1), when: z.string().min(1), place: z.string().min(1) })),

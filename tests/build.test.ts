@@ -340,6 +340,8 @@ describe("Our Churches on one metro line", () => {
     expect(sec).toContain("Matinkylä");
     expect(sec).toContain("Kamppi, downtown");
     expect(sec).toContain("About 20 minutes apart on the west metro");
+    for (const station of ["Tapiola", "Keilaniemi", "Lauttasaari", "Ruoholahti"]) expect(sec).toContain(station);
+    expect((sec.match(/class="[^"]*station/g) ?? []).length).toBe(8);
   });
   it("lines the two churches up row by row (shared subgrid rows), not by text length", async () => {
     await readDist();

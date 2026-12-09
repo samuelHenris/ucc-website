@@ -97,6 +97,7 @@ const data: SiteContent = {
     eyebrow: "One church, two stops on the metro",
     title: "Our Churches",
     metroNote: "About 20 minutes apart on the west metro",
+    stopsBetween: ["Niittykumpu", "Urheilupuisto", "Tapiola", "Aalto-yliopisto", "Keilaniemi", "Koivusaari", "Lauttasaari", "Ruoholahti"],
   },
   churches: [
     {

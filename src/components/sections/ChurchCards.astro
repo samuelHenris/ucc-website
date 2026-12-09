@@ -43,7 +43,13 @@ const icons: Record<Icon, string> = {
     </div>
     <div class="rail" aria-hidden="true">
       <span class="line"></span>
-      {[1, 2, 3, 4, 5].map((i) => <span class="stop" style={`left: ${i * (100 / 6)}%`}></span>)}
+      {section.stopsBetween.map((name, i) => {
+        const left = `left: ${((i + 1) * 100) / (section.stopsBetween.length + 1)}%`;
+        return <>
+          <span class="stop" style={left}></span>
+          <span class:list={["station", i % 2 ? "station--below" : "station--above"]} style={left}>{name}</span>
+        </>;
+      })}
       <span class="pin pin--start"></span>
       <span class="pin pin--end"></span>
       <span class="label label--start">{churches[0].map.stop}</span>
@@ -56,8 +62,9 @@ const icons: Record<Icon, string> = {
 <style>
   .churches {
     background: var(--navy-deep); color: var(--soft); --gap: clamp(40px, 9vw, 136px);
-    /* Middle of the arched photo (200px + 6px frame each side): the stem and stop sit under it. */
-    --photo-mid: 106px;
+    /* Middle of the Plan your visit button: the stem drops from it to the church's stop.
+       Photo 200px + 40px gap + half the 220px button. */
+    --anchor: 350px;
   }
   .eyebrow { margin: 0 0 14px; color: #a3b4c8; }
   .churches .section-title { color: var(--white); }
@@ -66,9 +73,9 @@ const icons: Record<Icon, string> = {
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   /* No box: an arched church-window photo with the words beside it on the navy. */
   .card { position: relative; display: flex; gap: clamp(24px, 3vw, 40px); align-items: flex-end; color: var(--soft); }
-  /* A short stem from the middle of each church down to its stop on the line. */
+  /* A stem from each church's Plan your visit button down to its stop on the line. */
   .card::after {
-    content: ""; position: absolute; left: var(--photo-mid); top: 100%; width: 2px; height: 44px; margin-left: -1px; background: var(--slate);
+    content: ""; position: absolute; left: var(--anchor); top: 100%; width: 2px; height: 64px; margin-left: -1px; background: var(--slate);
   }
   .card-photo {
     width: 200px; height: 330px; flex-shrink: 0; object-fit: cover;
@@ -85,31 +92,39 @@ const icons: Record<Icon, string> = {
   }
   .details svg { width: 20px; height: 20px; flex-shrink: 0; color: #a3b4c8; }
   .plan {
-    align-self: flex-start; margin-top: 10px; padding: 13px 26px; border: 1.5px solid var(--white); border-radius: 999px;
+    align-self: flex-start; margin-top: 10px; padding: 13px 26px; box-sizing: border-box; width: 220px; text-align: center; border: 1.5px solid var(--white); border-radius: 999px;
     color: var(--white); text-decoration: none; transition: background-color 0.15s, color 0.15s;
   }
   .plan:hover { background: var(--white); color: var(--navy); }
 
   /* The metro line: pins sit under the middle of each card. */
-  .rail { position: relative; height: 96px; margin: 44px calc((100% - var(--gap)) / 2 - var(--photo-mid)) 0 var(--photo-mid); }
-  .line { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 3px; background: var(--slate); }
+  .rail { position: relative; height: 120px; margin: 44px calc((100% - var(--gap)) / 2 - var(--anchor)) 0 var(--anchor); }
+  .line { position: absolute; left: 0; right: 0; top: 34px; height: 6px; border-radius: 3px; background: var(--slate); }
   .stop {
-    position: absolute; top: 10px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box;
+    position: absolute; top: 30px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box;
     border-radius: 50%; background: var(--navy-deep); border: 3px solid var(--slate);
   }
   .pin {
-    position: absolute; top: 0; width: 34px; height: 34px; margin-left: -17px; box-sizing: border-box;
+    position: absolute; top: 20px; width: 34px; height: 34px; margin-left: -17px; box-sizing: border-box;
     border-radius: 50%; background: var(--white); border: 8px solid var(--navy); box-shadow: 0 0 0 4px var(--white);
   }
   .pin--start { left: 0; }
   .pin--end { left: 100%; }
-  .label { position: absolute; top: 50px; transform: translateX(-50%); white-space: nowrap; font: 600 24px/1 var(--font-serif); color: var(--white); }
+  /* Station names take turns above and below the line so they never touch. */
+  .station {
+    position: absolute; transform: translateX(-50%); white-space: nowrap;
+    font: 500 12px/1 var(--font-sans); letter-spacing: 0.04em; color: #a3b4c8;
+  }
+  .station--above { top: 8px; }
+  .station--below { top: 54px; }
+  .label { position: absolute; top: 76px; transform: translateX(-50%); white-space: nowrap; font: 600 24px/1 var(--font-serif); color: var(--white); }
   .label--start { left: 0; }
   .label--end { left: 100%; }
   .note { margin: 8px 0 0; text-align: center; color: var(--soft); }
 
   @media (max-width: 1299px) {
-    .card::after { display: none; }
+    /* Button sits at the left under the photo here: the stem drops from its middle. */
+    .churches { --anchor: 110px; }
     .card { flex-direction: column; align-items: flex-start; }
     .card-photo { width: 200px; height: 270px; border-radius: 100px 100px 14px 14px; }
   }
@@ -139,7 +154,7 @@ const icons: Record<Icon, string> = {
     .cards { grid-template-rows: repeat(6, auto); row-gap: 0; }
     .card {
       display: grid; grid-row: span 6; grid-template-rows: subgrid;
-      grid-template-columns: auto minmax(0, 1fr); row-gap: 0; column-gap: clamp(24px, 3vw, 40px); align-items: start;
+      grid-template-columns: auto minmax(0, 1fr); row-gap: 0; column-gap: 40px; align-items: start;
     }
     .card-body { display: contents; }
     .card-body > * { grid-column: 2; }
