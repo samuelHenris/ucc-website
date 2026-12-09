@@ -40,6 +40,12 @@ export const churchSchema = z.object({
   /** Optional looping hero video under public/videos/. */
   heroVideo: z.string().regex(/^\/videos\/[\w-]+\.mp4$/).optional(),
   cardImage: mediaIdSchema,
+  /** Home "Our churches" map: where on the metro line, and three first-visit details. */
+  map: z.object({
+    area: z.string().min(1),
+    stop: z.string().min(1),
+    firstVisit: z.array(z.object({ icon: z.enum(["metro", "kids", "coffee", "shoes"]), text: z.string().min(1) })).length(3),
+  }),
   welcomeImage: mediaIdSchema,
   welcomeVideo: z.string().optional(),
   service: z.object({
@@ -83,6 +89,8 @@ export const siteSchema = z.object({
     photos: z.array(z.object({ image: mediaIdSchema, title: z.string().min(1), note: z.string().optional() })).min(6),
   }),
   pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), icon: z.enum(["word", "community", "world"]) })).length(3),
+  /** Home section that shows both churches on one metro line. */
+  churchesSection: z.object({ eyebrow: z.string().min(1), title: z.string().min(1), metroNote: z.string().min(1) }),
   churches: z.array(churchSchema).length(2),
   events: z.array(eventSchema),
   recurring: z.array(z.object({ name: z.string().min(1), when: z.string().min(1), place: z.string().min(1) })),

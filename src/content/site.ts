@@ -93,6 +93,11 @@ const data: SiteContent = {
     { title: "Many nations, one family", text: "An international, multicultural church where English is our shared language.", icon: "world" },
     { title: "Two congregations", text: "Espoo and Helsinki, each with its own elders, united by one statement of faith.", icon: "community" },
   ],
+  churchesSection: {
+    eyebrow: "One church, two stops on the metro",
+    title: "Our Churches",
+    metroNote: "About 20 minutes apart on the west metro",
+  },
   churches: [
     {
       slug: "espoo",
@@ -107,6 +112,15 @@ const data: SiteContent = {
       heroImage: "espooService",
       heroVideo: "/videos/espoo.mp4",
       cardImage: "espooService",
+      map: {
+        area: "Matinkylä",
+        stop: "Matinkylä",
+        firstVisit: [
+          { icon: "metro", text: "10 minutes on foot from Matinkylä metro" },
+          { icon: "kids", text: "Sunday school for children from age 3" },
+          { icon: "shoes", text: "Second floor; please leave your shoes at the door" },
+        ],
+      },
       welcomeImage: "baptism",
       service: {
         day: "Sunday",
@@ -139,6 +153,15 @@ const data: SiteContent = {
       heroImage: "helsinkiService",
       heroVideo: "/videos/helsinki.mp4",
       cardImage: "helsinkiService",
+      map: {
+        area: "Downtown",
+        stop: "Kamppi, downtown",
+        firstVisit: [
+          { icon: "metro", text: "15 minutes on foot from Central Station" },
+          { icon: "kids", text: "A nursery and a Sunday school class" },
+          { icon: "coffee", text: "Coffee together on the second floor afterwards" },
+        ],
+      },
       welcomeImage: "candles",
       service: {
         day: "Sunday",
