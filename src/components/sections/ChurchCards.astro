@@ -55,13 +55,13 @@ const icons: Record<Icon, string> = {
 
 <style>
   .churches {
-    background: var(--navy-deep); color: var(--soft); --gap: clamp(24px, 4vw, 64px);
-    /* Middle of the arched photo (230px + 6px frame each side): the stem and stop sit under it. */
-    --photo-mid: 121px;
+    background: var(--navy-deep); color: var(--soft); --gap: clamp(40px, 9vw, 136px);
+    /* Middle of the arched photo (200px + 6px frame each side): the stem and stop sit under it. */
+    --photo-mid: 106px;
   }
   .eyebrow { margin: 0 0 14px; color: #a3b4c8; }
   .churches .section-title { color: var(--white); }
-  .map { max-width: var(--content); margin: 0 auto; text-align: left; }
+  .map { max-width: 1320px; margin: 0 auto; text-align: left; }
 
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   /* No box: an arched church-window photo with the words beside it on the navy. */
@@ -71,8 +71,8 @@ const icons: Record<Icon, string> = {
     content: ""; position: absolute; left: var(--photo-mid); top: 100%; width: 2px; height: 44px; margin-left: -1px; background: var(--slate);
   }
   .card-photo {
-    width: 230px; height: 330px; flex-shrink: 0; object-fit: cover;
-    border-radius: 115px 115px 14px 14px; border: 6px solid #2a3a50;
+    width: 200px; height: 330px; flex-shrink: 0; object-fit: cover;
+    border-radius: 100px 100px 14px 14px; border: 6px solid #2a3a50;
   }
   .card-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .meta { margin: 0; color: #a3b4c8; }
@@ -108,8 +108,7 @@ const icons: Record<Icon, string> = {
   .label--end { left: 100%; }
   .note { margin: 8px 0 0; text-align: center; color: var(--soft); }
 
-  @media (max-width: 1100px) {
-    .churches { --photo-mid: 106px; }
+  @media (max-width: 1299px) {
     .card::after { display: none; }
     .card { flex-direction: column; align-items: flex-start; }
     .card-photo { width: 200px; height: 270px; border-radius: 100px 100px 14px 14px; }
@@ -151,10 +150,17 @@ const icons: Record<Icon, string> = {
     .details { grid-row: 4; }
     .plan { grid-row: 5; margin-top: 20px; justify-self: start; }
   }
-  @media (min-width: 801px) and (max-width: 1100px) {
+  /* Wide screens: a thin line down the middle keeps each church's words with its own photo. */
+  @media (min-width: 1300px) {
+    .cards { position: relative; }
+    .cards::before {
+      content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(194, 203, 214, 0.18);
+    }
+  }
+  @media (min-width: 801px) and (max-width: 1299px) {
     .card { grid-template-columns: minmax(0, 1fr); }
     .card-body > * { grid-column: 1; }
-    .card-photo { grid-row: 1; align-self: start; margin-bottom: 24px; }
+    .card-photo { grid-row: 1; align-self: start; height: 270px; min-height: 0; margin-bottom: 24px; }
     .meta { grid-row: 2; } .name { grid-row: 3; } .feel { grid-row: 4; } .details { grid-row: 5; } .plan { grid-row: 6; }
   }
 </style>
