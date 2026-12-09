@@ -146,3 +146,16 @@ describe("warm header", () => {
     expect(html).toMatch(/id="hero"[^>]*class="[^"]*hero--full|class="[^"]*hero--full[^"]*"[^>]*id="hero"/);
   });
 });
+
+describe("hero videos", () => {
+  it("Home and Helsinki play a muted looping video with a pause button", async () => {
+    const pages = await readDist();
+    for (const [page, file] of [["index.html", "home.mp4"], ["helsinki/index.html", "helsinki.mp4"]]) {
+      const html = pages.get(page) ?? "";
+      expect(html, page).toMatch(/<video[^>]*autoplay[^>]*muted[^>]*loop[^>]*playsinline/);
+      expect(html, page).toContain(`src="/ucc-website/videos/${file}"`);
+      expect(html, page).toContain("data-hero-pause");
+      expect(existsSync(`${DIST}videos/${file}`), file).toBe(true);
+    }
+  });
+});

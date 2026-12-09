@@ -43,6 +43,8 @@ const data: SiteContent = {
     ],
   },
   homeHeroImage: "espooService",
+  // Aerial view over Töölönlahti, Helsinki.
+  homeHeroVideo: "/videos/home.mp4",
   mission: {
     value: { statement: "A family of congregations that exists to glorify God by proclaiming the gospel of Christ." },
     placeholder: true,
@@ -97,6 +99,7 @@ const data: SiteContent = {
       ],
       cardText: "Sundays at 16:00 on Annankatu, 15 minutes' walk from the central railway station.",
       heroImage: "helsinkiService",
+      heroVideo: "/videos/helsinki.mp4",
       cardImage: "helsinkiService",
       welcomeImage: "candles",
       service: {

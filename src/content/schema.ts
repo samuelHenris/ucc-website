@@ -33,6 +33,8 @@ export const churchSchema = z.object({
   about: z.array(z.string().min(1)).min(1),
   cardText: z.string().min(1),
   heroImage: mediaIdSchema,
+  /** Optional looping hero video under public/videos/. */
+  heroVideo: z.string().regex(/^\/videos\/[\w-]+\.mp4$/).optional(),
   cardImage: mediaIdSchema,
   welcomeImage: mediaIdSchema,
   welcomeVideo: z.string().optional(),
