@@ -1,0 +1,58 @@
+---
+import { Image } from "astro:assets";
+import { media } from "../../content/media";
+import type { MediaId } from "../../content/schema";
+import Button, { type ButtonVariant } from "../Button.astro";
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  tagline: string;
+  subtitle: string;
+  buttons: { label: string; href: string; variant: ButtonVariant }[];
+  image: MediaId;
+  height?: "tall" | "medium";
+}
+
+const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, height = "tall" } = Astro.props;
+const photo = media[image];
+---
+<section id={id} class:list={["hero", `hero--${height}`]}>
+  <Image class="hero-photo" src={photo.src} alt="" widths={[780, 1200, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="hero-inner">
+    {eyebrow && <p class="t-wordmark eyebrow">{eyebrow}</p>}
+    <h1 class="t-hero">{title}</h1>
+    <p class="t-tagline tagline">{tagline}</p>
+    <hr class="rule" />
+    <p class="t-small subtitle">{subtitle}</p>
+    <div class="buttons">
+      {buttons.map((b) => <Button href={b.href} variant={b.variant}>{b.label}</Button>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative; display: grid; place-items: center; overflow: hidden;
+    background: var(--navy); color: var(--white); text-align: center;
+    padding: 96px var(--pad-x);
+  }
+  .hero--tall { min-height: min(760px, 88vh); }
+  .hero--medium { min-height: min(680px, 80vh); }
+  .hero-photo {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  }
+  .hero::after { content: ""; position: absolute; inset: 0; background: rgba(49, 70, 96, 0.86); }
+  .hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; max-width: 960px; }
+  .eyebrow { font-size: clamp(16px, 1.6vw, 22px); }
+  .tagline { color: var(--soft); }
+  .rule { color: var(--soft); }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; }
+  @media (max-width: 700px) {
+    .hero { padding: 64px 24px; }
+    .hero--tall, .hero--medium { min-height: 560px; }
+    .hero-inner { gap: 16px; }
+    .buttons { gap: 10px; }
+  }
+</style>

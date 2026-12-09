@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import { media } from "../../content/media";
+import { content } from "../../content/site";
+import { url } from "../../lib/url";
+import Button from "../Button.astro";
+
+// Helsinki first, as in the design.
+const churches = [...content.churches].sort((a) => (a.slug === "helsinki" ? -1 : 1));
+---
+<section id="churches" class="section section--mist">
+  <h2 class="t-section section-title">Our Churches</h2>
+  <div class="container cards">
+    {churches.map((c) => (
+      <article class="card">
+        <Image class="card-photo" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[400, 780]} sizes="(max-width: 900px) 100vw, 580px" />
+        <div class="card-body">
+          <h3 class="t-card">{c.name}</h3>
+          <p class="card-meta t-eyebrow">{c.service.day}s · {c.service.time}</p>
+          <p>{c.cardText}</p>
+          <Button href={url(`/${c.slug}/`)} variant="solid">Visit {c.name.replace("UCC ", "")}</Button>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; text-align: left; }
+  .card { background: var(--white); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; }
+  .card-photo { width: 100%; height: 280px; object-fit: cover; }
+  .card-body { padding: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; flex: 1; }
+  .card-body :global(.btn) { margin-top: auto; }
+  .card-meta { color: var(--slate); }
+  @media (max-width: 900px) {
+    .cards { grid-template-columns: 1fr; gap: 28px; }
+    .card-photo { height: 180px; }
+    .card-body { padding: 24px; gap: 12px; }
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+import { content } from "../../content/site";
+
+const { statement, reference } = content.mission.value;
+---
+<section id="mission" class="section mission">
+  <p class="t-eyebrow eyebrow">Our Mission</p>
+  <hr class="rule" />
+  <p class="t-tagline statement">{statement}</p>
+  {reference && <p class="t-body-lg reference">{reference}</p>}
+</section>
+
+<style>
+  .mission { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .eyebrow { color: var(--navy); }
+  .rule { width: 48px; color: var(--navy); }
+  .statement { color: var(--navy); max-width: 880px; font-size: clamp(24px, 2.6vw, 34px); }
+  .reference { color: var(--slate); }
+</style>

@@ -24,3 +24,23 @@ describe("url helper", () => {
     expect(url("about/")).toBe("/ucc-website/about/");
   });
 });
+
+function idOrder(html: string, ids: string[]): number[] {
+  return ids.map((id) => html.indexOf(`id="${id}"`));
+}
+
+describe("home page", () => {
+  it("has the designed sections in order", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const pos = idOrder(html, ["hero", "mission", "churches", "about", "events"]);
+    expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+  });
+
+  it("links the hero buttons to both church pages", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="mission"'));
+    expect(hero).toContain('href="/ucc-website/espoo/"');
+    expect(hero).toContain('href="/ucc-website/helsinki/"');
+  });
+});
