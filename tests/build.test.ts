@@ -242,14 +242,15 @@ describe("about page redesign", () => {
 });
 
 describe("Life at UCC photo ring", () => {
-  it("shows at least six captioned UCC photos, with buttons to turn it", async () => {
+  it("shows at least six captioned UCC photos, a zoom switch, and turns with the arrow keys", async () => {
     const html = (await readDist()).get("index.html")!;
     const life = html.slice(html.indexOf('id="life"'), html.indexOf('id="churches"'));
     const cards = life.match(/<figure[^>]*class="[^"]*ring-card/g) ?? [];
     expect(cards.length).toBeGreaterThanOrEqual(6);
     expect((life.match(/<figcaption/g) ?? []).length).toBe(cards.length);
-    expect(life).toContain('aria-label="Turn left"');
-    expect(life).toContain('aria-label="Turn right"');
-    expect(life).toContain("data-photo-ring");
+    expect(life).not.toContain("Turn left");
+    expect(life).toMatch(/<button[^>]*role="switch"[^>]*aria-checked="false"[^>]*data-ring-zoom/);
+    expect(life).toMatch(/data-photo-ring[^>]*tabindex="0"|tabindex="0"[^>]*data-photo-ring/);
+    expect(life).toContain("arrow keys");
   });
 });

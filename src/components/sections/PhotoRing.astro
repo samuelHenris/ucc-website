@@ -10,7 +10,7 @@ const g = content.gallery;
   <h2 class="t-section section-title">{g.title}</h2>
   <p class="intro">{g.intro}</p>
   <div class="ring-wrap">
-    <div class="stage" data-photo-ring>
+    <div class="stage" data-photo-ring tabindex="0" role="region" aria-label="Photos of life at UCC. Use the left and right arrow keys to turn the ring.">
       <div class="tilt" data-tilt>
         <div class="ring" data-ring>
           {g.photos.map((p) => (
@@ -24,11 +24,9 @@ const g = content.gallery;
       <div class="floor" aria-hidden="true"></div>
     </div>
     <div class="ctl">
-      <button type="button" data-ring-left aria-label="Turn left">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-      </button>
-      <button type="button" data-ring-right aria-label="Turn right">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      <span class="ctl-label" aria-hidden="true">Zoom</span>
+      <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Bigger photos" data-ring-zoom>
+        <span class="knob"></span>
       </button>
     </div>
     <p class="hint">Drag or swipe to explore</p>
@@ -75,12 +73,29 @@ const g = content.gallery;
   }
   :global(html[data-theme="dark"]) .is-3d .floor { background: radial-gradient(ellipse, rgba(160, 180, 210, 0.16), transparent 70%); }
 
-  .ctl { display: flex; gap: 10px; justify-content: center; margin-top: 4px; }
-  .ctl button {
-    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-    border: 1px solid var(--line); background: var(--surface); color: var(--heading); transition: background-color 0.2s;
+  .ctl { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 4px; }
+  .ctl-label { font: 700 11px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .switch {
+    position: relative; width: 52px; height: 30px; padding: 0; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); transition: background-color 0.25s, border-color 0.25s;
   }
-  .ctl button:hover { background: var(--page); }
+  .switch::before { content: ""; position: absolute; inset: -8px; } /* 44px+ touch area */
+  .knob {
+    position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--muted); transition: transform 0.25s ease, background-color 0.25s;
+  }
+  .switch[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+  .switch[aria-checked="true"] .knob { transform: translateX(22px); background: var(--on-accent); }
+  .stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 12px; }
+
+  /* Zoomed: bigger photos. */
+  .zoomed .ring-card { width: 236px; height: 310px; }
+  .stage.is-3d { transition: height 0.5s ease; }
+  .stage.is-3d.zoomed { height: 520px; }
+  .is-3d .tilt { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .is-3d.zoomed .tilt { transform: rotateX(-12deg) scale(calc(var(--s, 1) * 1.24)); }
+  .is-3d.zoomed .ring-card { width: 190px; height: 250px; } /* in 3D the whole ring scales instead */
+  @media (max-width: 700px) { .stage.is-3d.zoomed { height: 450px; } }
   .hint { margin-top: 10px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
   @media (max-width: 700px) { .stage.is-3d { height: 380px; } }
 </style>

@@ -19,13 +19,22 @@ export function initPhotoRing(stage: HTMLElement): void {
   const tilt = stage.querySelector<HTMLElement>("[data-tilt]");
   const cards = Array.from(stage.querySelectorAll<HTMLElement>(".ring-card"));
   if (!ring || !tilt || cards.length < 3) return;
-  const left = stage.parentElement?.querySelector("[data-ring-left]");
-  const right = stage.parentElement?.querySelector("[data-ring-right]");
+  // Zoom switch: bigger photos, like the template's ZOOM.
+  const zoom = stage.parentElement?.querySelector<HTMLElement>("[data-ring-zoom]");
+  zoom?.addEventListener("click", () => {
+    const on = zoom.getAttribute("aria-checked") !== "true";
+    zoom.setAttribute("aria-checked", String(on));
+    stage.classList.toggle("zoomed", on);
+  });
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    // Still row: the buttons scroll it one card at a time.
-    const by = (dir: number) => ring.scrollBy({ left: dir * (cards[0].offsetWidth + 16) });
-    left?.addEventListener("click", () => by(-1));
-    right?.addEventListener("click", () => by(1));
+    // Still row: arrow keys scroll it one card at a time.
+    stage.addEventListener("keydown", (e) => {
+      const dir = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      ring.scrollBy({ left: dir * (cards[0].offsetWidth + 16) });
+    });
     return;
   }
 
@@ -64,8 +73,12 @@ export function initPhotoRing(stage: HTMLElement): void {
   stage.addEventListener("pointercancel", end);
 
   const nudge = (dir: number) => { vel += dir * step * 0.1; start(); };
-  left?.addEventListener("click", () => nudge(-1));
-  right?.addEventListener("click", () => nudge(1));
+  stage.addEventListener("keydown", (e) => {
+    const dir = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    nudge(dir);
+  });
 
   function frame() {
     raf = 0;
