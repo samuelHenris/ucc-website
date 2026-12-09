@@ -3,20 +3,22 @@ import type { Event } from "../../content/schema";
 import { content } from "../../content/site";
 
 interface Props {
-  events: Event[];
+  /** One list, or several (Home: all / espoo / helsinki), shown by html[data-church]. */
+  lists: { key: string; events: Event[] }[];
   title?: string;
 }
 
-const { events, title = "Upcoming Events" } = Astro.props;
+const { lists, title = "Upcoming Events" } = Astro.props;
 const fmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short" });
 const dateLabel = (iso: string) => fmt.format(new Date(`${iso}T12:00:00`));
 const timeLabel = (e: Event) => (e.start ? (e.end ? `${e.start} to ${e.end}` : e.start) : "All day");
 // When fewer than three dated events remain, the weekly gatherings fill the row.
-const fill = content.recurring.slice(0, Math.max(0, 3 - events.length));
+const fill = (events: Event[]) => content.recurring.slice(0, Math.max(0, 3 - events.length));
 ---
 <section id="events" class="section section--mist">
   <h2 class="t-section section-title">{title}</h2>
-  <ul class="container events">
+  {lists.map(({ key, events }) => (
+  <ul class="container events" data-for={lists.length > 1 ? key : undefined} data-kind="events">
     {events.map((e) => (
       <li class="event">
         <p class="t-eyebrow date"><time datetime={e.date}>{dateLabel(e.date)}</time></p>
@@ -24,7 +26,7 @@ const fill = content.recurring.slice(0, Math.max(0, 3 - events.length));
         <p class="meta">{timeLabel(e)} · {e.place}</p>
       </li>
     ))}
-    {fill.map((r) => (
+    {fill(events).map((r) => (
       <li class="event">
         <p class="t-eyebrow date">Every week</p>
         <h3 class="t-small name">{r.name}</h3>
@@ -32,6 +34,7 @@ const fill = content.recurring.slice(0, Math.max(0, 3 - events.length));
       </li>
     ))}
   </ul>
+  ))}
 </section>
 
 <style>

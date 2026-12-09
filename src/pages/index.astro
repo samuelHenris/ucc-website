@@ -4,16 +4,21 @@ import ChurchCards from "../components/sections/ChurchCards.astro";
 import EventCards from "../components/sections/EventCards.astro";
 import Hero from "../components/sections/Hero.astro";
 import Mission from "../components/sections/Mission.astro";
+import SundayStrip from "../components/sections/SundayStrip.astro";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { upcomingEvents } from "../lib/events";
 import { url } from "../lib/url";
 
-const events = upcomingEvents(content.events, new Date(), 3);
+const today = new Date();
+const forChurch = (slug: string) => content.events.filter((e) => e.church === slug || e.church === "both");
+const lists = [
+  { key: "all", events: upcomingEvents(content.events, today, 3) },
+  ...content.churches.map((c) => ({ key: c.slug, events: upcomingEvents(forChurch(c.slug), today, 3) })),
+];
 ---
 <BaseLayout title="Home" headerVariant="home">
   <Hero
-    eyebrow={content.site.name}
     title={content.site.name}
     tagline={content.site.tagline.value}
     subtitle={content.site.subtitle}
@@ -23,8 +28,9 @@ const events = upcomingEvents(content.events, new Date(), 3);
       { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light" },
     ]}
   />
+  <SundayStrip />
   <Mission />
   <ChurchCards />
   <AboutPillars />
-  <EventCards events={events} />
+  <EventCards lists={lists} />
 </BaseLayout>

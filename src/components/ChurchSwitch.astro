@@ -1,0 +1,31 @@
+---
+import { url } from "../lib/url";
+
+interface Props {
+  home: boolean;
+  current?: "espoo" | "helsinki";
+}
+const { home, current } = Astro.props;
+---
+<div class="switch t-nav" role="group" aria-label="Choose your church" data-church-switch data-home={String(home)} data-current={current ?? ""}>
+  <a href={url("/espoo/")} data-church="espoo" aria-current={String(current === "espoo")}>Espoo</a>
+  <a href={url("/helsinki/")} data-church="helsinki" aria-current={String(current === "helsinki")}>Helsinki</a>
+</div>
+
+<script>
+  import { initChurchSwitch } from "../scripts/church-switch";
+  initChurchSwitch(document);
+</script>
+
+<style>
+  .switch { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.35); font-size: 12px; letter-spacing: 0.14em; }
+  .switch a {
+    display: grid; place-items: center; min-height: 44px; padding: 0 16px;
+    color: var(--soft); text-decoration: none; transition: background-color 0.2s, color 0.2s;
+  }
+  .switch a:hover { color: var(--white); }
+  .switch a[aria-current="true"] { background: var(--white); color: var(--navy-deep); }
+  .switch a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+  @media (max-width: 700px) { .switch a { padding: 0 10px; font-size: 11px; letter-spacing: 0.1em; } }
+  @media (prefers-reduced-motion: reduce) { .switch a { transition: none; } }
+</style>

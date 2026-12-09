@@ -107,3 +107,22 @@ describe("giving and contact", () => {
     for (const e of emails) expect(e).toMatch(/@ucclife\.fi$/);
   });
 });
+
+describe("logo and church switch", () => {
+  it("every page shows the UCC logo and the Espoo/Helsinki switch", async () => {
+    for (const [page, html] of await readDist()) {
+      expect(html, page).toMatch(/<img[^>]+alt="United Community Church logo"/);
+      const sw = html.slice(html.indexOf("data-church-switch"), html.indexOf("data-church-switch") + 800);
+      expect(sw, page).toContain('href="/ucc-website/espoo/"');
+      expect(sw, page).toContain('href="/ucc-website/helsinki/"');
+    }
+  });
+
+  it("Home has a Sunday strip and an events list for each choice", async () => {
+    const html = (await readDist()).get("index.html")!;
+    for (const c of ["all", "espoo", "helsinki"]) {
+      expect(html).toContain(`data-for="${c}" data-kind="sunday"`);
+      expect(html).toContain(`data-for="${c}" data-kind="events"`);
+    }
+  });
+});

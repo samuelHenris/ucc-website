@@ -9,11 +9,14 @@ interface Props {
   title: string;
   description?: string;
   headerVariant?: "home" | "page";
+  /** Set on a church page so the switch shows that church. */
+  church?: "espoo" | "helsinki";
 }
 
 const {
   title,
   headerVariant = "page",
+  church,
   description = "United Community Church: an English-speaking family of congregations in Espoo and Helsinki.",
 } = Astro.props;
 ---
@@ -28,10 +31,16 @@ const {
     <link rel="icon" href={url("/favicon.ico")} sizes="any" />
     <link rel="icon" type="image/png" href={url("/favicon-32.png")} />
     <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
+    {headerVariant === "home" && (
+      <script is:inline>
+        // Apply the remembered church before the page paints, so Home never flickers.
+        try { var c = localStorage.getItem("ucc-church"); if (c === "espoo" || c === "helsinki") document.documentElement.dataset.church = c; } catch (e) {}
+      </script>
+    )}
   </head>
   <body>
     <a class="skip sr-only" href="#main">Skip to content</a>
-    <Header variant={headerVariant} />
+    <Header variant={headerVariant} church={church} />
     <main id="main">
       <slot />
     </main>

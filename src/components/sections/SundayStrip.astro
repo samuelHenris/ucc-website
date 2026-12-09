@@ -1,0 +1,56 @@
+---
+import { content } from "../../content/site";
+import { url } from "../../lib/url";
+
+const mapsLink = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+---
+<section id="sunday" class="strip" aria-label="Sunday services">
+  <div class="row" data-for="all" data-kind="sunday">
+    {content.churches.map((c) => (
+      <a class="cell" href={url(`/${c.slug}/`)}>
+        <span class="t-eyebrow label">{c.name}</span>
+        <span class="big">{c.service.day}s {c.service.time}</span>
+        <span class="small">{c.service.address}</span>
+      </a>
+    ))}
+  </div>
+  {content.churches.map((c) => (
+    <div class="row" data-for={c.slug} data-kind="sunday">
+      <div class="cell">
+        <span class="t-eyebrow label">{c.name} meets</span>
+        <span class="big">{c.service.day}s {c.service.time}</span>
+      </div>
+      <a class="cell" href={mapsLink(c.service.address)} rel="noopener">
+        <span class="t-eyebrow label">Where</span>
+        <span class="small strong">{c.service.venue ? `${c.service.venue}, ` : ""}{c.service.address}</span>
+        <span class="small link">Open in Google Maps</span>
+      </a>
+      <a class="cell" href={url(`/${c.slug}/`)}>
+        <span class="t-eyebrow label">New here?</span>
+        <span class="small strong">{c.cardText}</span>
+        <span class="small link">Visit {c.name}</span>
+      </a>
+    </div>
+  ))}
+</section>
+
+<style>
+  .strip { background: var(--white); border-bottom: 1px solid var(--mist); }
+  .row { max-width: var(--content); margin: 0 auto; display: flex; justify-content: center; }
+  .cell {
+    flex: 1 1 0; max-width: 420px; padding: 28px 32px; display: flex; flex-direction: column; gap: 6px;
+    text-align: center; align-items: center; color: var(--ink); text-decoration: none;
+  }
+  .cell + .cell { border-left: 1px solid var(--mist); }
+  a.cell:hover .big, a.cell:hover .link { color: var(--slate); }
+  .label { color: var(--slate); }
+  .big { font-family: var(--font-serif); font-weight: 600; font-size: clamp(26px, 2.4vw, 32px); color: var(--navy); line-height: 1.1; }
+  .small { font-size: 15px; line-height: 1.5; }
+  .strong { color: var(--navy); }
+  .link { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 800px) {
+    .row { flex-direction: column; }
+    .cell { max-width: none; padding: 20px 24px; }
+    .cell + .cell { border-left: 0; border-top: 1px solid var(--mist); }
+  }
+</style>

@@ -13,9 +13,9 @@ const data: SiteContent = {
     social: { instagram: "https://www.instagram.com/uccfinland/", facebook: "https://www.facebook.com/uccfinland/" },
     bulletinUrl: "https://ucclife.fi/bulletin/",
     nav: [
-      { label: "Espoo", href: "/espoo/" },
-      { label: "Helsinki", href: "/helsinki/" },
+      { label: "About", href: "/about/" },
       { label: "Giving", href: "/giving/" },
+      { label: "Contact", href: "/contact/" },
     ],
     menu: [
       { label: "Home", href: "/" },
@@ -83,7 +83,7 @@ const data: SiteContent = {
       ministries: [
         { name: "Kids and Youth", text: "Sunday school during the sermon, and Friday nights for pre-teens and teens.", image: "youth" },
         { name: "Life Groups", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
-        { name: "Breakfasts", text: "Ladies' and men's breakfasts at the church office on Saturday mornings.", image: "breakfast" },
+        { name: "Mother & Child Club", text: "A weekly morning for parents and little ones to meet and play.", image: "motherChild" },
       ],
     },
     {
@@ -110,7 +110,7 @@ const data: SiteContent = {
         ],
       },
       ministries: [
-        { name: "Mother & Child Club", text: "A weekly morning for parents and little ones to meet and play.", image: "motherChild" },
+        { name: "Breakfasts", text: "Ladies' and men's breakfasts at the church office on Saturday mornings.", image: "breakfast" },
         { name: "Young Adults", text: "Wednesday evenings of Bible study, food and friendship.", image: "lifegroup" },
         { name: "Life Groups", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
       ],
@@ -128,7 +128,7 @@ const data: SiteContent = {
   recurring: [
     { name: "Young Adults", when: "Wednesdays, 18:00", place: "UCC Offices" },
     { name: "Friday Night Youth", when: "Fridays, 18:20", place: "UCC Offices" },
-    { name: "Mother & Child Club", when: "Wednesdays, 10:00", place: "UCC Offices" },
+    { name: "Mother & Child Club", when: "Wednesdays, 10:00", place: "UCC Espoo" },
   ],
   about: {
     story: [
