@@ -254,3 +254,25 @@ describe("Life at UCC photo ring", () => {
     expect(life).toContain("arrow keys");
   });
 });
+
+describe("see-through header over the video", () => {
+  it("is see-through on Home and the church pages, which open with a video", async () => {
+    const pages = await readDist();
+    for (const p of ["index.html", "espoo/index.html", "helsinki/index.html"]) {
+      expect(pages.get(p)!, p).toMatch(/<header[^>]*data-overlay/);
+    }
+  });
+  it("stays white on pages without a video", async () => {
+    const pages = await readDist();
+    for (const p of ["about/index.html", "giving/index.html", "contact/index.html"]) {
+      expect(pages.get(p)!, p).not.toMatch(/<header[^>]*data-overlay/);
+    }
+  });
+  it("keeps the links centred, with the tagline beside the logo", async () => {
+    const home = (await readDist()).get("index.html")!;
+    const header = home.slice(home.indexOf("<header"), home.indexOf("</header>"));
+    expect(header).toContain("data-header-center");
+    expect(header).toContain("One family, two congregations");
+    expect(header).toContain("in Espoo and Helsinki");
+  });
+});

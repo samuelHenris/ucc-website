@@ -11,12 +11,15 @@ interface Props {
   headerVariant?: "home" | "page";
   /** Set on a church page so the switch shows that church. */
   church?: "espoo" | "helsinki";
+  /** The page opens with a video: the header sits see-through on top of it. */
+  overlayHeader?: boolean;
 }
 
 const {
   title,
   headerVariant = "page",
   church,
+  overlayHeader = false,
   description = "United Community Church: an English-speaking family of congregations in Espoo and Helsinki.",
 } = Astro.props;
 ---
@@ -46,7 +49,7 @@ const {
   </head>
   <body>
     <a class="skip sr-only" href="#main">Skip to content</a>
-    <Header variant={headerVariant} church={church} />
+    <Header variant={headerVariant} church={church} overlay={overlayHeader} />
     <main id="main">
       <slot />
     </main>

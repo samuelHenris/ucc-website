@@ -18,7 +18,7 @@ const lists = [
   ...content.churches.map((c) => ({ key: c.slug, events: upcomingEvents(forChurch(c.slug), today, 4) })),
 ];
 ---
-<BaseLayout title="Home" headerVariant="home">
+<BaseLayout title="Home" headerVariant="home" overlayHeader>
   <Hero
     title={content.site.name}
     tagline={content.site.tagline.value}

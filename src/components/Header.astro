@@ -7,19 +7,22 @@ import ThemeToggle from "./ThemeToggle.astro";
 interface Props {
   variant: "home" | "page";
   church?: "espoo" | "helsinki";
+  /** See-through over the page's opening video, white after scrolling. */
+  overlay?: boolean;
 }
 
-const { variant, church } = Astro.props;
+const { variant, church, overlay = false } = Astro.props;
 const here = Astro.url.pathname;
 const alt = "United Community Church logo";
 ---
-<header class="header">
+<header class="header" data-overlay={overlay ? "off" : undefined}>
   <a class="brand" href={url("/")} aria-label={`${content.site.name}, home`}>
     {/* The original logo files, untouched: the browser scales them smoothly, so the lettering stays crisp. */}
     <img class="logo logo-day" src={url("/logo/logo-blue.png")} alt={alt} width="187" height="46" />
     <img class="logo logo-night" src={url("/logo/logo-white.png")} alt={alt} width="187" height="46" />
     <img class="mark logo-day" src={url("/logo/mark-blue.png")} alt={alt} width="40" height="40" />
     <img class="mark logo-night" src={url("/logo/mark-white.png")} alt={alt} width="40" height="40" />
+    <span class="tag" aria-hidden="true">{content.site.tagline.value}<br />in Espoo and Helsinki</span>
   </a>
   <div class="centre" data-header-center>
     <nav class="nav t-nav" aria-label="Main">
@@ -35,6 +38,18 @@ const alt = "United Community Church logo";
     <button type="button" class="menu-button t-nav" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
   </div>
 </header>
+{overlay && (
+  <script is:inline>
+    // Go see-through straight away when the page opens at the top, before it paints.
+    (function () { var h = document.querySelector("header[data-overlay]"); if (h && window.scrollY < 40) h.dataset.overlay = "on"; })();
+  </script>
+)}
+
+<script>
+  import { initHeaderOverlay } from "../scripts/header-overlay";
+  const header = document.querySelector<HTMLElement>("header[data-overlay]");
+  if (header) initHeaderOverlay(header);
+</script>
 
 <style>
   .header {
@@ -43,7 +58,7 @@ const alt = "United Community Church logo";
     padding: 12px 48px; background: var(--page); color: var(--heading);
     border-bottom: 1px solid var(--line);
   }
-  .brand { justify-self: start; display: flex; align-items: center; }
+  .brand { justify-self: start; display: flex; align-items: center; text-decoration: none; }
   .logo { height: 46px; width: auto; }
   .mark { width: 40px; height: 40px; }
   .logo-night { display: none; }
@@ -63,6 +78,45 @@ const alt = "United Community Church logo";
   .nav a:hover, .nav button:hover, .menu-button:hover { color: var(--muted); }
   .end { justify-self: end; display: flex; align-items: center; gap: 14px; }
   .menu-button { display: none; min-height: 44px; }
+
+  /* Tagline beside the logo, on wide screens. */
+  .tag {
+    display: none; margin-left: 16px; padding-left: 16px; border-left: 1px solid currentColor;
+    font: 400 12px/1.35 var(--font-sans); letter-spacing: 0.02em; color: var(--muted); white-space: nowrap;
+  }
+  @media (min-width: 1440px) { .tag { display: block; } }
+
+  /* See-through over the opening video; same layout, white again after scrolling. */
+  .header[data-overlay] { transition: background-color 0.35s ease, border-color 0.35s ease; }
+  :global(.header[data-overlay] ~ main) { margin-top: calc(-1 * var(--header-h)); }
+  :global(.header[data-overlay] ~ main .hero--full) { min-height: 100svh; }
+  .header[data-overlay="on"] { background: transparent; border-bottom-color: rgba(255, 255, 255, 0.32); }
+  .header[data-overlay="on"]::before {
+    content: ""; position: absolute; inset: 0 0 -48px; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(15, 22, 32, 0.5), rgba(15, 22, 32, 0));
+  }
+  .header[data-overlay="on"] .tag,
+  .header[data-overlay="on"] .nav a,
+  .header[data-overlay="on"] .nav button,
+  .header[data-overlay="on"] .menu-button { color: var(--white); }
+  .header[data-overlay="on"] .nav a:hover,
+  .header[data-overlay="on"] .nav button:hover { color: var(--soft); }
+  .header[data-overlay="on"] .nav a[aria-current="page"] { color: var(--white); }
+  .header[data-overlay="on"] :global(.switch) { border-color: rgba(255, 255, 255, 0.55); }
+  .header[data-overlay="on"] :global(.switch a) { color: rgba(255, 255, 255, 0.88); }
+  .header[data-overlay="on"] :global(.switch a:hover) { color: var(--white); }
+  .header[data-overlay="on"] :global(.switch a[aria-current="true"]) { background: var(--white); color: var(--navy); }
+  .header[data-overlay="on"] :global(.theme) { color: var(--white); border-color: rgba(255, 255, 255, 0.55); }
+  .header[data-overlay="on"] :global(.theme:hover) { background: rgba(255, 255, 255, 0.14); }
+  @media (min-width: 1151px) {
+    .header[data-overlay="on"] .logo.logo-day { display: none !important; }
+    .header[data-overlay="on"] .logo.logo-night { display: block !important; }
+  }
+  @media (max-width: 1150px) {
+    .header[data-overlay="on"] .mark.logo-day { display: none !important; }
+    .header[data-overlay="on"] .mark.logo-night { display: block !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .header[data-overlay] { transition: none; } }
 
   @media (max-width: 1150px) {
     .header { padding: 12px 24px; }
