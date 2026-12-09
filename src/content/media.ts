@@ -5,6 +5,7 @@ import candles from "../assets/photos/candles.jpg";
 import daniel from "../assets/photos/daniel.jpg";
 import espooService from "../assets/photos/espoo-service.jpg";
 import helsinkiService from "../assets/photos/helsinki-service.jpg";
+import landscape from "../assets/photos/landscape.jpg";
 import lifegroup from "../assets/photos/lifegroup.jpg";
 import miriam from "../assets/photos/miriam.jpg";
 import motherChild from "../assets/photos/mother-child.jpg";
@@ -23,6 +24,7 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string }> = {
   lifegroup: { src: lifegroup, alt: "Young adults relaxing on sofas with Bibles" },
   breakfast: { src: breakfast, alt: "Pancakes and hot drinks on a breakfast table" },
   study: { src: study, alt: "A small group reading the Bible together around a table" },
+  landscape: { src: landscape, alt: "Landscape in Scotland by Gustave Doré: light breaking through clouds over a highland valley" },
   candles: { src: candles, alt: "Lit candles in brass candlesticks" },
   motherChild: { src: motherChild, alt: "A mother and her young child" },
   shaun: { src: shaun, alt: "Shaun Rossi" },

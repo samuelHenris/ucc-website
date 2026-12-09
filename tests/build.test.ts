@@ -80,7 +80,7 @@ describe("church pages", () => {
 describe("about page", () => {
   it("has the about sections in order", async () => {
     const html = (await readDist()).get("about/index.html") ?? "";
-    const pos = idOrder(html, ["story", "beliefs", "leadership", "visitors"]);
+    const pos = idOrder(html, ["mission", "distinctives", "beliefs", "story", "family", "leadership", "visitors"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
@@ -161,11 +161,11 @@ describe("hero videos", () => {
 });
 
 describe("home polish", () => {
-  it("logo is a sharp PNG, not a compressed WebP", async () => {
+  it("logo is the original file, not a resized copy", async () => {
     const html = (await readDist()).get("index.html")!;
     const logos = [...html.matchAll(/<img[^>]+class="[^"]*logo-(?:day|night)[^"]*"[^>]*>/g)].map((m) => m[0]);
-    expect(logos.length).toBeGreaterThanOrEqual(2);
-    for (const tag of logos) expect(tag).toMatch(/src="[^"]+\.png"/);
+    expect(logos.length).toBe(4);
+    for (const tag of logos) expect(tag).toMatch(/src="\/ucc-website\/logo\/(logo|mark)-(blue|white)\.png"/);
   });
 
   it("tab icon follows light and dark mode", async () => {
@@ -202,5 +202,41 @@ describe("home polish", () => {
       const block = html.slice(start, html.indexOf("</div>", html.indexOf('class="list"', start)));
       expect(block, c).toMatch(/class="feat"[\s\S]*<img/);
     }
+  });
+});
+
+describe("about page redesign", () => {
+  const about = async () => (await readDist()).get("about/index.html") ?? "";
+
+  it("has a sticky bar linking to every section", async () => {
+    const html = await about();
+    const bar = html.slice(html.indexOf("data-subnav"), html.indexOf("</nav>", html.indexOf("data-subnav")));
+    for (const id of ["mission", "distinctives", "beliefs", "story", "family", "leadership", "visitors"]) expect(bar, id).toContain(`href="#${id}"`);
+  });
+
+  it("shows the full mission statement on About and Home", async () => {
+    const pages = await readDist();
+    const words = "forming disciples in community, on mission to extend God";
+    expect(pages.get("about/index.html")).toContain(words);
+    expect(pages.get("index.html")).toContain(words);
+  });
+
+  it("lists all nine beliefs as open-and-close items, each with Bible references", async () => {
+    const html = await about();
+    const beliefs = html.slice(html.indexOf('id="beliefs"'), html.indexOf('id="story"'));
+    const items = beliefs.match(/<details/g) ?? [];
+    expect(items.length).toBe(9);
+    expect((beliefs.match(/class="refs/g) ?? []).length).toBe(9);
+    expect(beliefs).toContain("Deuteronomy 6:4");
+  });
+
+  it("tells the history as a timeline from 2007 to 2019", async () => {
+    const html = await about();
+    const story = html.slice(html.indexOf('id="story"'), html.indexOf('id="family"'));
+    for (const y of ["2007", "2008", "2009", "2013", "2019"]) expect(story, y).toContain(y);
+  });
+
+  it("uses the Doré landscape behind the title", async () => {
+    expect(await about()).toMatch(/<img[^>]+landscape[^>]+alt="[^"]+"/);
   });
 });

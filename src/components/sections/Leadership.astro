@@ -5,7 +5,7 @@ import { content } from "../../content/site";
 
 const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("");
 ---
-<section id="leadership" class="section">
+<section id="leadership" class="section" style="scroll-margin-top: calc(var(--header-h) + 64px)">
   <h2 class="t-section section-title">Leadership</h2>
   <ul class="container people">
     {content.about.leadership.map((p) => (

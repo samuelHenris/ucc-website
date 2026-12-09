@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "motherChild", "shaun", "daniel", "miriam", "sean",
+  "study", "candles", "landscape", "motherChild", "shaun", "daniel", "miriam", "sean",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -68,19 +68,33 @@ export const siteSchema = z.object({
   homeHeroImage: mediaIdSchema,
   /** Looping Home background video under public/, e.g. "/videos/home.mp4". The photo shows until it loads. */
   homeHeroVideo: z.string().regex(/^\/videos\/[\w-]+\.mp4$/).optional(),
-  mission: placeholder(z.object({ statement: z.string().min(1), reference: z.string().optional() })),
+  mission: placeholder(z.object({
+    statement: z.string().min(1),
+    reference: z.string().optional(),
+    /** Christ, Community, Creation: a short line, with longer text behind "Read more". */
+    points: z.array(z.object({ title: z.string().min(1), short: z.string().min(1), long: z.string().min(1) })).length(3),
+  })),
   aboutIntro: z.string().min(1),
   pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), icon: z.enum(["word", "community", "world"]) })).length(3),
   churches: z.array(churchSchema).length(2),
   events: z.array(eventSchema),
   recurring: z.array(z.object({ name: z.string().min(1), when: z.string().min(1), place: z.string().min(1) })),
   about: z.object({
-    story: z.array(z.string().min(1)).min(1),
+    history: z.object({
+      intro: z.string().min(1),
+      timeline: z.array(z.object({ year: z.string().min(4), text: z.string().min(1) })).min(1),
+    }),
+    distinctives: z.array(z.object({
+      title: z.string().min(1),
+      short: z.string().min(1),
+      long: z.string().min(1).optional(),
+      icon: z.enum(["book", "cross", "scroll", "globe"]),
+    })),
     beliefs: z.object({
       intro: z.string().min(1),
-      distinctives: z.array(z.string().min(1)),
-      statementHeadings: z.array(z.string().min(1)),
+      articles: z.array(z.object({ title: z.string().min(1), paragraphs: z.array(z.string().min(1)).min(1), refs: z.string().min(1) })).length(9),
     }),
+    family: z.object({ intro: z.string().min(1), unitedBy: z.array(z.string().min(1)) }),
     leadership: z.array(z.object({
       name: z.string().min(1),
       role: z.string().min(1),

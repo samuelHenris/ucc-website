@@ -1,82 +1,336 @@
 ---
+import Button from "../components/Button.astro";
 import Leadership from "../components/sections/Leadership.astro";
 import PageHero from "../components/sections/PageHero.astro";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
 
-const { story, beliefs, visitors } = content.about;
+const { history, distinctives, beliefs, family, visitors } = content.about;
+const mission = content.mission.value;
+const two = (n: number) => String(n + 1).padStart(2, "0");
+const sections = [
+  { id: "mission", label: "Mission" },
+  { id: "distinctives", label: "Distinctives" },
+  { id: "beliefs", label: "Beliefs" },
+  { id: "story", label: "History" },
+  { id: "family", label: "Family" },
+  { id: "leadership", label: "Leadership" },
+  { id: "visitors", label: "Visitors" },
+];
+const icons: Record<string, string> = {
+  book: "M24 12c-4-3-10-4-16-3v27c6-1 12 0 16 3 4-3 10-4 16-3V9c-6-1-12 0-16 3zM24 12v27",
+  cross: "M24 7v34M14 18h20",
+  scroll: "M14 8h22a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V14M14 8a4 4 0 0 0-4 4v2h4M18 20h14M18 27h14M18 34h9",
+  globe: "M24 7a17 17 0 1 0 0 34 17 17 0 0 0 0-34zM24 7c-4 4.5-7 10.5-7 17s3 12.5 7 17c4-4.5 7-10.5 7-17s-3-12.5-7-17zM7 24h34M10 14h28M10 34h28",
+};
 ---
-<BaseLayout title="About" description="The story, beliefs and leadership of United Community Church in Espoo and Helsinki.">
-  <PageHero
-    title="About"
-    subtitle="Who we are and what we believe"
-    tabs={[
-      { label: "Our Story", href: "#story" },
-      { label: "Beliefs", href: "#beliefs" },
-      { label: "Leadership", href: "#leadership" },
-      { label: "Visitors", href: "#visitors" },
-    ]}
-  />
+<BaseLayout title="About" description="UCC's mission, distinctives, statement of faith, history and leadership: a family of congregations in Espoo and Helsinki.">
+  <PageHero title="About Us" subtitle="Our mission · Our beliefs · Our history" image="landscape" />
 
-  <section id="story" class="section">
-    <h2 class="t-section section-title">Our Story</h2>
-    <div class="prose">{story.map((p) => <p class="t-body-lg">{p}</p>)}</div>
+  <nav class="subnav" aria-label="On this page" data-subnav>
+    {sections.map((s) => <a href={`#${s.id}`}>{s.label}</a>)}
+  </nav>
+
+  <section id="mission" class="band band--dark mission">
+    <div class="wrap">
+      <span class="eyebrow rv">Who we are</span>
+      <h2 class="t-section title rv">Mission Statement</h2>
+      <hr class="line" />
+      <p class="quote rv">{mission.statement}</p>
+      <ol class="trio">
+        {mission.points.map((p, i) => (
+          <li class="glass rv" style={`--d:${i * 0.08}s`}>
+            <span class="num" aria-hidden="true">{two(i)}</span>
+            <h3>{p.title}</h3>
+            <p>{p.short}</p>
+            <details class="more"><summary><span class="m">Read more</span><span class="l">Read less</span></summary><p>{p.long}</p></details>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
 
-  <section id="beliefs" class="section section--mist">
-    <h2 class="t-section section-title">Beliefs</h2>
-    <p class="t-body-lg prose">{beliefs.intro}</p>
-    <ul class="statement">
-      {beliefs.statementHeadings.map((h) => <li class="t-small">{h}</li>)}
-    </ul>
-    <h3 class="t-card sub">What makes us distinct</h3>
-    <ul class="distinctives">
-      {beliefs.distinctives.map((d) => <li>{d}</li>)}
-    </ul>
+  <section id="distinctives" class="band band--mist">
+    <div class="wrap">
+      <span class="eyebrow rv">What shapes us</span>
+      <h2 class="t-section title rv">Our Distinctives</h2>
+      <hr class="line" />
+      <ul class="cards2">
+        {distinctives.map((d, i) => (
+          <li class="card rv" style={`--d:${(i % 2) * 0.08}s`}>
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d={icons[d.icon]} /></svg></span>
+            <h3>{d.title}</h3>
+            <p>{d.short}</p>
+            {d.long && <details class="more"><summary><span class="m">Read more</span><span class="l">Read less</span></summary><p>{d.long}</p></details>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="beliefs" class="band">
+    <div class="wrap">
+      <span class="eyebrow rv">What we hold to</span>
+      <h2 class="t-section title rv">Our Beliefs</h2>
+      <hr class="line" />
+      <p class="intro rv">{beliefs.intro}</p>
+      <div class="acc">
+        {beliefs.articles.map((a, i) => (
+          <details open={i === 0}>
+            <summary><span class="n">{two(i)}</span><span class="t">{a.title}</span><span class="pm" aria-hidden="true"></span></summary>
+            <div class="body">
+              {a.paragraphs.map((p) => <p>{p}</p>)}
+              <p class="refs">{a.refs}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="story" class="band band--dark history">
+    <div class="wrap">
+      <span class="eyebrow rv">Where we come from</span>
+      <h2 class="t-section title rv">Our History</h2>
+      <hr class="line" />
+      <p class="intro rv">{history.intro}</p>
+      <ol class="tl">
+        {history.timeline.map((t) => (
+          <li class="tl-item rv"><div class="tl-card"><span class="tl-year">{t.year}</span><p>{t.text}</p></div></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="family" class="band band--mist">
+    <div class="wrap">
+      <span class="eyebrow rv">One church, two congregations</span>
+      <h2 class="t-section title rv">A Family of Congregations</h2>
+      <hr class="line" />
+      <p class="intro rv">{family.intro}</p>
+      <ul class="fam">
+        {content.churches.map((c, i) => (
+          <li class="card rv" style={`--d:${i * 0.08}s`}>
+            <span class="tag">Congregation</span>
+            <h3>{c.name.replace("UCC ", "")}</h3>
+            <p>{c.tagline}. {c.service.day}s at {c.service.time}.</p>
+            <a class="go" href={url(`/${c.slug}/`)}>Visit {c.name}</a>
+          </li>
+        ))}
+      </ul>
+      <ul class="chips rv" aria-label="United by">
+        <li class="lbl" aria-hidden="true">United by</li>
+        {family.unitedBy.map((u) => <li>{u}</li>)}
+      </ul>
+    </div>
   </section>
 
   <Leadership />
 
-  <section id="visitors" class="section section--mist">
-    <h2 class="t-section section-title">Visitors</h2>
-    <p class="t-body-lg prose">New here? You are very welcome. This is what to expect on a Sunday.</p>
-    <ul class="container cards">
-      {visitors.map((v) => (
-        <li class="card"><h3 class="t-small">{v.title}</h3><p>{v.text}</p></li>
-      ))}
-    </ul>
-    <ul class="container cards churches">
-      {content.churches.map((c) => (
-        <li class="card">
-          <h3 class="t-card">{c.name}</h3>
-          <p class="t-eyebrow when">{c.service.day}s at {c.service.time}</p>
-          <p>{c.service.venue ? `${c.service.venue}, ` : ""}{c.service.address}</p>
-          <a class="more" href={url(`/${c.slug}/`)}>Visit {c.name}</a>
-        </li>
-      ))}
-    </ul>
+  <section id="visitors" class="band band--mist">
+    <div class="wrap">
+      <span class="eyebrow rv">New here?</span>
+      <h2 class="t-section title rv">Visitors</h2>
+      <hr class="line" />
+      <p class="intro rv">You are very welcome. This is what to expect on a Sunday.</p>
+      <ul class="cards4">
+        {visitors.map((v, i) => (
+          <li class="card rv" style={`--d:${(i % 4) * 0.06}s`}><h3>{v.title}</h3><p>{v.text}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band cta">
+    <div class="wrap">
+      <h2 class="rv">We would love to meet you.</h2>
+      <div class="btns rv">
+        <Button href="#visitors" variant="solid">I'm new here</Button>
+        <Button href={url("/contact/")} variant="outline">Sunday services</Button>
+      </div>
+    </div>
   </section>
 </BaseLayout>
 
-<style>
-  .prose { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
-  .statement {
-    list-style: none; padding: 0; margin: 40px auto; max-width: 860px;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+<script>
+  import { initScrollspy } from "../scripts/scrollspy";
+  initScrollspy(document);
+
+  // Gentle fade-in as sections come into view (content is visible without JavaScript).
+  const items = document.querySelectorAll<HTMLElement>(".rv");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("reveal");
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    items.forEach((el) => io.observe(el));
   }
-  .statement li { background: var(--surface); border-radius: var(--radius-card); padding: 18px; color: var(--heading); }
-  .sub { color: var(--heading); margin: 16px 0 20px; }
-  .distinctives { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; }
-  .distinctives li { font-weight: 700; color: var(--heading); }
-  .cards { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: left; }
-  .churches { grid-template-columns: repeat(2, 1fr); }
-  .card { background: var(--surface); border-radius: var(--radius-card); padding: 28px; display: flex; flex-direction: column; gap: 10px; }
-  .card h3 { color: var(--heading); }
-  .when { color: var(--muted); }
-  .more { color: var(--heading); font-weight: 700; margin-top: auto; }
-  @media (max-width: 900px) {
-    .statement { grid-template-columns: repeat(2, 1fr); }
-    .cards, .churches { grid-template-columns: 1fr; }
+</script>
+
+<style>
+  .band { padding: clamp(68px, 8vw, 104px) 24px; text-align: center; background: var(--page); scroll-margin-top: calc(var(--header-h) + 64px); }
+  .band--mist { background: var(--band); }
+  .band--dark { color: var(--white); }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .eyebrow { display: block; margin-bottom: 14px; font: 700 12px/1.2 var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
+  .band--dark .eyebrow { color: var(--soft); }
+  .band--dark .title { color: var(--white); }
+  .line { width: 56px; height: 2px; border: 0; margin: 22px auto 28px; background: var(--muted); }
+  .band--dark .line { background: var(--soft); }
+  .intro { max-width: 760px; margin: 0 auto; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.8; }
+  .band--dark .intro { color: var(--mist); }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+
+  /* Section bar */
+  .subnav {
+    position: sticky; top: var(--header-h); z-index: 30; display: flex; gap: 8px; justify-content: center;
+    padding: 12px 16px; overflow-x: auto; scrollbar-width: none;
+    background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); box-shadow: 0 6px 20px rgba(20, 35, 50, 0.08);
+  }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav a {
+    flex: none; padding: 10px 20px; border-radius: 999px; border: 1px solid transparent; text-decoration: none;
+    font: 700 12px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--heading);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .subnav a:hover { border-color: var(--line); }
+  .subnav a.on { background: var(--accent); color: var(--on-accent); }
+  @media (max-width: 900px) { .subnav { justify-content: flex-start; } .subnav a { padding: 10px 14px; letter-spacing: 0.1em; } }
+
+  /* Mission */
+  .mission {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(140, 165, 195, 0.2), transparent 55%),
+      radial-gradient(circle at 88% 90%, rgba(89, 114, 145, 0.3), transparent 55%),
+      linear-gradient(#22324a, #1b2738);
+  }
+  .quote {
+    position: relative; max-width: 900px; margin: 6px auto 64px; padding-top: 34px;
+    font: italic 500 clamp(24px, 3.2vw, 37px)/1.4 var(--font-serif); color: var(--white);
+  }
+  .quote::before { content: "\201C"; position: absolute; top: -34px; left: 50%; transform: translateX(-50%); font: 500 112px/1 var(--font-serif); color: rgba(255, 255, 255, 0.22); }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; text-align: left; align-items: start; }
+  .glass {
+    padding: 34px 30px 36px; border-radius: 18px; background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s, border-color 0.45s;
+  }
+  .glass:hover { transform: translateY(-6px); background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); }
+  .num { display: block; font: 500 54px/1 var(--font-serif); color: rgba(255, 255, 255, 0.28); }
+  .glass h3 { margin: 6px 0 14px; font: 500 34px/1.1 var(--font-serif); letter-spacing: 0.04em; color: var(--white); }
+  .glass p { line-height: 1.75; color: var(--mist); }
+
+  /* Read more */
+  .more { margin-top: 16px; }
+  .more summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 32px;
+    font: 700 12px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+  }
+  .band--dark .more summary { color: var(--white); }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.3s; }
+  .more[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+  .more .l, .more[open] .m { display: none; }
+  .more[open] .l { display: inline; }
+  .more > p { margin-top: 12px; animation: fade 0.45s ease; }
+
+  /* Cards */
+  .cards2, .fam { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 54px; text-align: left; align-items: start; }
+  .cards4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 48px; text-align: left; }
+  .card {
+    position: relative; overflow: hidden; padding: 38px 36px 40px; border-radius: 18px; background: var(--surface);
+    box-shadow: 0 10px 30px rgba(30, 50, 70, 0.08); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s;
+  }
+  .card::before {
+    content: ""; position: absolute; left: 36px; top: 0; width: 56px; height: 4px; border-radius: 0 0 4px 4px; background: var(--accent);
+    transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1), width 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.6s;
+  }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(30, 50, 70, 0.16); }
+  .card:hover::before { left: 0; width: 100%; border-radius: 0; }
+  .card h3 { margin-bottom: 12px; font: 600 clamp(24px, 2.2vw, 30px)/1.15 var(--font-serif); color: var(--heading); }
+  .card p { line-height: 1.75; }
+  .ico { width: 58px; height: 58px; margin-bottom: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); }
+  .ico svg { width: 28px; height: 28px; fill: none; stroke: var(--on-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Beliefs */
+  .acc { max-width: 860px; margin: 52px auto 0; text-align: left; }
+  .acc details { border-bottom: 1px solid var(--line); }
+  .acc details:first-child { border-top: 1px solid var(--line); }
+  .acc summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 22px; padding: 24px 6px;
+    transition: background-color 0.3s, padding-left 0.3s;
+  }
+  .acc summary::-webkit-details-marker { display: none; }
+  .acc summary:hover { background: var(--band); padding-left: 14px; }
+  .n { flex: 0 0 38px; font: 600 24px/1 var(--font-serif); color: var(--muted); }
+  .t { flex: 1; font: 500 clamp(23px, 2.2vw, 30px)/1.2 var(--font-serif); color: var(--heading); }
+  .acc details[open] .t { color: var(--muted); }
+  .pm { position: relative; flex: 0 0 22px; height: 22px; }
+  .pm::before, .pm::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--heading); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .pm::after { transform: rotate(90deg); }
+  .acc details[open] .pm::after { transform: rotate(0deg); }
+  .body { padding: 2px 6px 32px 60px; animation: fade 0.45s ease; }
+  .body p { margin-bottom: 14px; font-size: 17px; line-height: 1.8; }
+  .refs { display: inline-block; margin-top: 6px; padding-left: 14px; border-left: 3px solid var(--line); font-size: 14px !important; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
+
+  /* History */
+  .history { background: radial-gradient(circle at 80% 10%, rgba(140, 165, 195, 0.22), transparent 55%), linear-gradient(#18222f, #2b3e57); }
+  .tl { position: relative; max-width: 980px; margin: 70px auto 0; }
+  .tl::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(transparent, rgba(255, 255, 255, 0.4) 6%, rgba(255, 255, 255, 0.4) 94%, transparent); }
+  .tl-item { position: relative; width: 50%; padding: 0 56px 52px 0; text-align: right; }
+  .tl-item:nth-child(even) { margin-left: 50%; padding: 0 0 52px 56px; text-align: left; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: ""; position: absolute; top: 18px; right: -9px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--navy); border: 3px solid var(--white); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.14);
+  }
+  .tl-item:nth-child(even)::before { right: auto; left: -9px; }
+  .tl-card {
+    display: inline-block; text-align: left; padding: 26px 28px 28px; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); transition: transform 0.4s, background-color 0.4s;
+  }
+  .tl-card:hover { transform: translateY(-4px); background: rgba(255, 255, 255, 0.14); }
+  .tl-year { display: block; margin-bottom: 10px; font: 600 clamp(30px, 3vw, 40px)/1 var(--font-serif); color: var(--white); }
+  .tl-card p { line-height: 1.75; color: var(--mist); }
+
+  /* Family */
+  .fam { margin: 52px 0 38px; }
+  .tag { display: block; margin-bottom: 14px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .fam h3 { font-size: clamp(30px, 3vw, 37px); margin-bottom: 6px; }
+  .go { display: inline-block; margin-top: 16px; font-weight: 700; color: var(--heading); text-underline-offset: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .chips li { padding: 10px 20px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--heading); font: 700 12px/1.2 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; }
+  .chips .lbl { width: 100%; padding: 0 0 4px; background: none; border: 0; color: var(--muted); letter-spacing: 0.26em; }
+
+  /* Closing */
+  .cta h2 { font: 500 clamp(32px, 4.4vw, 51px)/1.2 var(--font-serif); color: var(--heading); }
+  .btns { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+
+  /* Fade-in (only when JavaScript has switched it on) */
+  :global(html.reveal) .rv { opacity: 0; transform: translateY(26px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--d, 0s); }
+  :global(html.reveal) .rv:global(.in) { opacity: 1; transform: none; }
+  @keyframes fade { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 960px) {
+    .trio { grid-template-columns: 1fr; }
+    .cards4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .cards2, .fam, .cards4 { grid-template-columns: 1fr; }
+    .card { padding: 30px 26px 32px; }
+    .card::before { left: 26px; }
+    .acc summary { gap: 14px; }
+    .n { flex-basis: 30px; font-size: 19px; }
+    .body { padding: 0 4px 28px; }
+    .tl::before { left: 14px; margin-left: 0; }
+    .tl-item, .tl-item:nth-child(even) { width: 100%; margin-left: 0; padding: 0 0 36px 46px; text-align: left; }
+    .tl-item::before, .tl-item:nth-child(even)::before { left: 5px; right: auto; }
+    .tl-card { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .glass, .tl-card, .body, .more > p, .subnav a { transition: none; animation: none; }
+    .card:hover, .glass:hover, .tl-card:hover { transform: none; }
   }
 </style>

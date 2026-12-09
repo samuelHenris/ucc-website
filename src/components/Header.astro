@@ -1,9 +1,4 @@
 ---
-import { Image } from "astro:assets";
-import logoBlue from "../assets/logo/logo-blue.png";
-import logoWhite from "../assets/logo/logo-white.png";
-import markBlue from "../assets/logo/mark-blue.png";
-import markWhite from "../assets/logo/mark-white.png";
 import { content } from "../content/site";
 import { url } from "../lib/url";
 import ChurchSwitch from "./ChurchSwitch.astro";
@@ -20,10 +15,11 @@ const alt = "United Community Church logo";
 ---
 <header class="header">
   <a class="brand" href={url("/")} aria-label={`${content.site.name}, home`}>
-    <Image class="logo logo-day" src={logoBlue} alt={alt} height={46} densities={[1, 2, 3]} format="png" />
-    <Image class="logo logo-night" src={logoWhite} alt={alt} height={46} densities={[1, 2, 3]} format="png" />
-    <Image class="mark logo-day" src={markBlue} alt={alt} width={40} densities={[1, 2, 3]} format="png" />
-    <Image class="mark logo-night" src={markWhite} alt={alt} width={40} densities={[1, 2, 3]} format="png" />
+    {/* The original logo files, untouched: the browser scales them smoothly, so the lettering stays crisp. */}
+    <img class="logo logo-day" src={url("/logo/logo-blue.png")} alt={alt} width="187" height="46" />
+    <img class="logo logo-night" src={url("/logo/logo-white.png")} alt={alt} width="187" height="46" />
+    <img class="mark logo-day" src={url("/logo/mark-blue.png")} alt={alt} width="40" height="40" />
+    <img class="mark logo-night" src={url("/logo/mark-white.png")} alt={alt} width="40" height="40" />
   </a>
   <div class="centre" data-header-center>
     <nav class="nav t-nav" aria-label="Main">

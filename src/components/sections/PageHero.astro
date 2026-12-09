@@ -1,15 +1,21 @@
 ---
+import { Image } from "astro:assets";
+import { media } from "../../content/media";
+import type { MediaId } from "../../content/schema";
 import Button from "../Button.astro";
 
 interface Props {
   title: string;
   subtitle: string;
   tabs?: { label: string; href: string }[];
+  /** Optional picture behind the title, softly shaded. */
+  image?: MediaId;
 }
 
-const { title, subtitle, tabs = [] } = Astro.props;
+const { title, subtitle, tabs = [], image } = Astro.props;
 ---
-<section id="top" class="page-hero">
+<section id="top" class:list={["page-hero", { "page-hero--image": image }]}>
+  {image && <Image class="bg" src={media[image].src} alt={media[image].alt} widths={[900, 1400, 1799]} sizes="100vw" loading="eager" fetchpriority="high" />}
   <h1 class="t-hero">{title}</h1>
   <hr class="rule" />
   <p class="t-tagline subtitle">{subtitle}</p>
@@ -26,8 +32,14 @@ const { title, subtitle, tabs = [] } = Astro.props;
     padding: clamp(72px, 9vw, 128px) var(--pad-x);
     display: flex; flex-direction: column; align-items: center; gap: 24px;
   }
+  .page-hero--image { position: relative; overflow: hidden; min-height: min(56svh, 560px); justify-content: center; }
+  .page-hero--image > :not(.bg) { position: relative; z-index: 1; }
+  .page-hero--image h1, .page-hero--image .subtitle { text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45); }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .page-hero--image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(24, 34, 47, 0.25), rgba(24, 34, 47, 0.65)); }
   .rule { color: var(--soft); }
   .subtitle { color: var(--soft); }
+  .page-hero--image .subtitle { color: var(--white); }
   .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
   @media (max-width: 700px) { .page-hero { padding: 56px 20px; gap: 16px; } .tabs { gap: 8px; } }
 </style>
