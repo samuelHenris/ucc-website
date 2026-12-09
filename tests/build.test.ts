@@ -215,14 +215,20 @@ describe("home polish", () => {
     expect(new Set(files).size, String(files)).toBe(2);
   });
 
-  it("Home events show a featured card with a photo for every choice", async () => {
+  it("Home events are a two-week day strip with a panel per event day, for every choice", async () => {
     const html = (await readDist()).get("index.html")!;
     for (const c of ["all", "espoo", "helsinki"]) {
       const start = html.indexOf(`data-for="${c}" data-kind="events"`);
       expect(start, c).toBeGreaterThan(0);
-      const block = html.slice(start, html.indexOf("</div>", html.indexOf('class="list"', start)));
-      expect(block, c).toMatch(/class="feat"[\s\S]*<img/);
+      const end = html.indexOf(`data-kind="events"`, start + 30);
+      const block = html.slice(start, end > 0 ? end : html.indexOf("</section>", start));
+      expect((block.match(/data-day-index=/g) ?? []).length, c).toBe(14);
+      expect((block.match(/data-weekly=/g) ?? []).length, c).toBe(7);
+      expect(block, c).toMatch(/data-panel="2026-12-\d\d"[\s\S]*<img/);
+      expect(block, c).toContain('href="data:text/calendar');
     }
+    const helsinki = html.slice(html.indexOf('data-for="helsinki" data-kind="events"'));
+    expect(helsinki.slice(0, helsinki.indexOf("</section>"))).not.toContain("Youth Christmas Party");
   });
 });
 

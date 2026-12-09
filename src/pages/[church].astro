@@ -8,14 +8,13 @@ import Welcome from "../components/sections/Welcome.astro";
 import type { Church } from "../content/schema";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { upcomingEvents } from "../lib/events";
 
 export function getStaticPaths() {
   return content.churches.map((church) => ({ params: { church: church.slug }, props: { church } }));
 }
 
 const { church } = Astro.props as { church: Church };
-const events = upcomingEvents(content.events.filter((e) => e.church === church.slug || e.church === "both"), new Date(), 4);
+const events = content.events.filter((e) => e.church === church.slug || e.church === "both");
 ---
 <BaseLayout overlayHeader church={church.slug} title={church.name} description={`${church.name}: ${church.tagline}. ${church.service.day}s at ${church.service.time}.`}>
   <Hero
