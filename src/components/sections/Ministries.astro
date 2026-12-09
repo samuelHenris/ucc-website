@@ -11,7 +11,7 @@ const { church } = Astro.props;
   <ul class="container tiles">
     {church.ministries.map((m) => (
       <li class="tile">
-        <Image class="tile-photo" src={media[m.image].src} alt="" widths={[400, 780]} sizes="(max-width: 900px) 100vw, 384px" />
+        <Image class="tile-photo" src={media[m.image].src} alt={media[m.image].alt} widths={[400, 780]} sizes="(max-width: 900px) 100vw, 384px" />
         <div class="tile-text">
           <h3 class="t-small">{m.name}</h3>
           <p>{m.text}</p>

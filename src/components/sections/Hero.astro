@@ -19,7 +19,7 @@ const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, height =
 const photo = media[image];
 ---
 <section id={id} class:list={["hero", `hero--${height}`]}>
-  <Image class="hero-photo" src={photo.src} alt="" widths={[780, 1200, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <Image class="hero-photo" src={photo.src} alt={photo.alt} widths={[780, 1200, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
   <div class="hero-inner">
     {eyebrow && <p class="t-wordmark eyebrow">{eyebrow}</p>}
     <h1 class="t-hero">{title}</h1>

@@ -15,7 +15,7 @@ const video = church.welcomeVideo;
   <div class="frame container">
     {video ? (
       <button type="button" class="play" data-youtube={video} aria-label={`Play the ${church.name} welcome video`}>
-        <img src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`} alt="" loading="lazy" />
+        <img src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`} alt={`${church.name} welcome video`} loading="lazy" />
         <span class="t-button play-label">Play video</span>
       </button>
     ) : (
