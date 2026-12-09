@@ -1,0 +1,37 @@
+---
+/**
+ * Pill button from the Figma design system (nodes 3:385 and 3:390).
+ * "solid" / "outline": for light backgrounds (navy).
+ * "solid-light" / "outline-light": for dark backgrounds (white).
+ */
+export type ButtonVariant = "solid" | "outline" | "solid-light" | "outline-light";
+
+interface Props {
+  href: string;
+  variant: ButtonVariant;
+  size?: "md" | "sm";
+  [attr: string]: unknown;
+}
+
+const { href, variant, size = "md", ...rest } = Astro.props;
+---
+<a href={href} class:list={["btn", "t-button", `btn--${variant}`, `btn--${size}`]} {...rest}><slot /></a>
+
+<style>
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 16px 32px; border-radius: 999px; border: 1.5px solid transparent;
+    text-decoration: none; white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn--sm { padding: 14px 28px; }
+  .btn--solid { background: var(--navy); color: var(--white); }
+  .btn--solid:hover { background: var(--navy-deep); }
+  .btn--outline { border-color: var(--navy); color: var(--navy); }
+  .btn--outline:hover { background: var(--navy); color: var(--white); }
+  .btn--solid-light { background: var(--white); color: var(--navy); }
+  .btn--solid-light:hover { background: var(--mist); }
+  .btn--outline-light { border-color: var(--white); color: var(--white); }
+  .btn--outline-light:hover { background: var(--white); color: var(--navy); }
+  @media (max-width: 600px) { .btn { padding: 14px 28px; } }
+</style>

@@ -1,0 +1,18 @@
+/* Colour and type tokens from the Figma "UCC Tokens" variables (Design System page). */
+:root {
+  --navy: #314660;
+  --navy-deep: #18222f;
+  --slate: #597291;
+  --mist: #e1e5ea;
+  --soft: #c2cbd6;
+  --ink: #4d4d4d;
+  --white: #ffffff;
+
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Quattrocento Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --radius-card: 18px;
+  --pad-x: clamp(20px, 6vw, 120px);
+  --section-y: clamp(64px, 8vw, 120px);
+  --content: 1200px;
+}
