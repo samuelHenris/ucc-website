@@ -283,3 +283,13 @@ describe("Espoo | Helsinki switch on Home", () => {
     expect(home).not.toContain('localStorage.getItem("ucc-church")');
   });
 });
+
+describe("header text matches the body text", () => {
+  it("uses the plain body style, not bold capitals, for the links, Menu and switch", async () => {
+    const home = (await readDist()).get("index.html")!;
+    const header = home.slice(home.indexOf("<header"), home.indexOf("</header>"));
+    expect(header).not.toMatch(/class="[^"]*\bt-nav\b/);
+    expect(header).toMatch(/<nav class="nav t-link/);
+    expect(header).toMatch(/class="switch t-link/);
+  });
+});

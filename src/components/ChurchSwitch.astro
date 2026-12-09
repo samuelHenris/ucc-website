@@ -7,7 +7,7 @@ interface Props {
 }
 const { home, current } = Astro.props;
 ---
-<div class="switch t-nav" role="group" aria-label="Choose your church" data-church-switch data-home={String(home)} data-current={current ?? ""}>
+<div class="switch t-link" role="group" aria-label="Choose your church" data-church-switch data-home={String(home)} data-current={current ?? ""}>
   <a href={url("/espoo/")} data-church="espoo" aria-current={String(current === "espoo")}>Espoo</a>
   <a href={url("/helsinki/")} data-church="helsinki" aria-current={String(current === "helsinki")}>Helsinki</a>
 </div>
@@ -18,7 +18,7 @@ const { home, current } = Astro.props;
 </script>
 
 <style>
-  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 12px; letter-spacing: 0.14em; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 15px; }
   .switch a {
     display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px;
     color: var(--muted); text-decoration: none; transition: background-color 0.2s, color 0.2s;
@@ -26,6 +26,6 @@ const { home, current } = Astro.props;
   .switch a:hover { color: var(--heading); }
   .switch a[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
   .switch a:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
-  @media (max-width: 760px) { .switch a { padding: 0 11px; font-size: 11px; letter-spacing: 0.1em; } }
+  @media (max-width: 760px) { .switch a { padding: 0 12px; font-size: 14px; } }
   @media (prefers-reduced-motion: reduce) { .switch a { transition: none; } }
 </style>
