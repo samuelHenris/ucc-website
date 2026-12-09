@@ -90,3 +90,20 @@ describe("about page", () => {
     for (const name of ["Shaun Rossi", "Daniel Ottoson", "Miriam Brown"]) expect(html).toContain(name);
   });
 });
+
+describe("giving and contact", () => {
+  it("giving shows the IBAN and fundraising permit", async () => {
+    const html = (await readDist()).get("giving/index.html") ?? "";
+    expect(html).toContain("FI98 1112 3000 3403 87");
+    expect(html).toContain("RA/2024/1279");
+  });
+
+  it("contact shows both addresses and only ucclife.fi emails", async () => {
+    const html = (await readDist()).get("contact/index.html") ?? "";
+    expect(html).toContain("Matinkartanontie 13 C");
+    expect(html).toContain("Annankatu 7");
+    const emails = html.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? [];
+    expect(emails.length).toBeGreaterThan(0);
+    for (const e of emails) expect(e).toMatch(/@ucclife\.fi$/);
+  });
+});

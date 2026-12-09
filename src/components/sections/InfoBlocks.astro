@@ -1,0 +1,18 @@
+---
+interface Props {
+  items: { title: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+<ul class="container blocks">
+  {items.map((i) => (
+    <li class="block"><h3 class="t-small">{i.title}</h3><p>{i.text}</p></li>
+  ))}
+</ul>
+
+<style>
+  .blocks { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; text-align: left; }
+  .block { background: var(--white); border-radius: var(--radius-card); padding: 32px; display: grid; gap: 10px; align-content: start; }
+  .block h3 { color: var(--navy); }
+  @media (max-width: 700px) { .block { padding: 24px; } }
+</style>

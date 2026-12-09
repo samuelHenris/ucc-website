@@ -1,0 +1,76 @@
+---
+import InfoBlocks from "../components/sections/InfoBlocks.astro";
+import PageHero from "../components/sections/PageHero.astro";
+import { content } from "../content/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const g = content.giving;
+---
+<BaseLayout title="Giving" description="How to give to United Community Church: in the service, by MobilePay or by bank transfer.">
+  <PageHero title="Giving" subtitle="Thank you for supporting the work of UCC" />
+
+  <section class="section section--mist">
+    <h2 class="t-section section-title">Ways to give</h2>
+    <InfoBlocks
+      items={[
+        { title: "In the service", text: g.cashNote },
+        { title: "MobilePay", text: g.mobilePayNote },
+        { title: "Bank transfer", text: "Give once or set up a regular transfer from your bank to the account below." },
+      ]}
+    />
+  </section>
+
+  <section id="bank" class="section">
+    <h2 class="t-section section-title">Bank details</h2>
+    <div class="bank">
+      <p class="t-eyebrow label">Account name</p>
+      <p class="t-body-lg">{g.accountName}</p>
+      <p class="t-eyebrow label">IBAN</p>
+      <p class="iban" id="iban">{g.iban}</p>
+      <button type="button" class="copy t-button" data-copy="iban">Copy IBAN</button>
+      <p class="status" role="status" aria-live="polite"></p>
+      <p class="permit">Fundraising permit {g.permit}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((btn) => {
+    const target = document.getElementById(btn.dataset.copy!)!;
+    const status = btn.parentElement!.querySelector<HTMLElement>(".status")!;
+    btn.addEventListener("click", async () => {
+      const text = target.textContent!.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = "IBAN copied";
+      } catch {
+        // No clipboard access: select the text so it can be copied by hand.
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const sel = window.getSelection()!;
+        sel.removeAllRanges();
+        sel.addRange(range);
+        status.textContent = "IBAN selected. Press Ctrl+C or Cmd+C to copy.";
+      }
+    });
+  });
+</script>
+
+<style>
+  .bank {
+    max-width: 720px; margin: 0 auto; background: var(--mist); border-radius: var(--radius-card);
+    padding: clamp(28px, 5vw, 56px); display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .label { color: var(--slate); margin-top: 12px; }
+  .iban {
+    font-family: var(--font-sans); font-weight: 700; color: var(--navy); font-variant-numeric: lining-nums tabular-nums;
+    font-size: clamp(22px, 3.4vw, 34px); letter-spacing: 0.1em; line-height: 1.2; user-select: all;
+  }
+  .copy {
+    margin-top: 8px; background: var(--navy); color: var(--white); border: 1.5px solid var(--navy);
+    border-radius: 999px; padding: 14px 28px; cursor: pointer;
+  }
+  .copy:hover { background: var(--navy-deep); }
+  .status { min-height: 1.7em; color: var(--slate); }
+  .permit { color: var(--slate); }
+</style>
