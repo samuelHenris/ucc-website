@@ -75,6 +75,13 @@ export const siteSchema = z.object({
     points: z.array(z.object({ title: z.string().min(1), short: z.string().min(1), long: z.string().min(1) })).length(3),
   })),
   aboutIntro: z.string().min(1),
+  /** "Life at UCC" photo ring on Home. */
+  gallery: z.object({
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    intro: z.string().min(1),
+    photos: z.array(z.object({ image: mediaIdSchema, title: z.string().min(1), note: z.string().optional() })).min(6),
+  }),
   pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), icon: z.enum(["word", "community", "world"]) })).length(3),
   churches: z.array(churchSchema).length(2),
   events: z.array(eventSchema),

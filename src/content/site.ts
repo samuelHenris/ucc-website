@@ -71,6 +71,21 @@ const data: SiteContent = {
     // Wording from the ucclife.fi staging About page; awaiting the pastor's confirmation.
     placeholder: true,
   },
+  gallery: {
+    eyebrow: "Life at UCC",
+    title: "One Family, Many Moments",
+    intro: "Sundays, small groups, breakfasts and baptisms in Espoo and Helsinki.",
+    photos: [
+      { image: "baptism", title: "Baptism", note: "Celebrating new life" },
+      { image: "espooService", title: "Sunday in Espoo", note: "10:30, Matinkylä" },
+      { image: "lifegroup", title: "Young Adults", note: "Wednesday evenings" },
+      { image: "breakfast", title: "Breakfasts", note: "Saturday mornings" },
+      { image: "helsinkiService", title: "Sunday in Helsinki", note: "16:00, Annankatu" },
+      { image: "study", title: "Life Groups", note: "Bible study in homes" },
+      { image: "candles", title: "Carols by Candlelight", note: "Christmas" },
+      { image: "motherChild", title: "Mother & Child Club", note: "Wednesday mornings" },
+    ],
+  },
   aboutIntro:
     "We are an English-speaking family of congregations serving Finland's capital region. People from many countries and every generation worship together, hear the Bible taught, and share life during the week.",
   pillars: [
