@@ -1,0 +1,58 @@
+---
+import { content } from "../content/site";
+import { url } from "../lib/url";
+
+interface Props {
+  variant: "home" | "page";
+}
+
+const { variant } = Astro.props;
+const here = Astro.url.pathname;
+---
+<header class:list={["header", `header--${variant}`]}>
+  <a class="wordmark t-wordmark" href={url("/")}>
+    <span class="wordmark-full">{content.site.name}</span>
+    <span class="wordmark-short" aria-hidden="true">UCC</span>
+  </a>
+  <nav class="nav t-nav" aria-label="Main">
+    {content.site.nav.map((item) => (
+      <a href={url(item.href)} aria-current={here === url(item.href) ? "page" : undefined}>{item.label}</a>
+    ))}
+    <button type="button" class="t-nav" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
+  </nav>
+  <button type="button" class="menu-button t-nav" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
+</header>
+
+<style>
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 28px 64px;
+    background: var(--navy-deep);
+    color: var(--white);
+  }
+  .wordmark { justify-self: start; text-decoration: none; color: var(--white); }
+  .wordmark-short { display: none; }
+  /* On Home the hero carries the wordmark, so the header shows only the centred nav. */
+  .header--home .wordmark { visibility: hidden; }
+  .nav { grid-column: 2; display: flex; gap: 40px; align-items: center; }
+  .nav a, .nav button, .menu-button {
+    color: var(--white); text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer;
+  }
+  .nav a[aria-current="page"] { color: var(--soft); }
+  .nav a:hover, .nav button:hover { color: var(--soft); }
+  .menu-button { display: none; }
+
+  @media (max-width: 1100px) {
+    .header { padding: 24px 32px; }
+    .wordmark-full { display: none; }
+    .wordmark-short { display: inline; }
+  }
+  @media (max-width: 700px) {
+    .header { grid-template-columns: 1fr auto; padding: 20px; }
+    .header--home .wordmark { visibility: visible; }
+    .nav { display: none; }
+    .menu-button { display: block; justify-self: end; }
+  }
+</style>

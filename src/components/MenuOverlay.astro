@@ -1,0 +1,47 @@
+---
+import { content } from "../content/site";
+import { url } from "../lib/url";
+---
+<div id="site-menu" class="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+  <div class="menu-top">
+    <span class="t-wordmark">{content.site.name}</span>
+    <button type="button" class="close t-nav" data-menu-close>Close</button>
+  </div>
+  <nav aria-label="Site">
+    <ul class="menu-list">
+      {content.site.menu.map((item) => (
+        <li>
+          <a class="t-card" href={url(item.href)}>{item.label}</a>
+          {item.children && (
+            <ul class="menu-sub">
+              {item.children.map((c) => <li><a class="t-nav" href={url(c.href)}>{c.label}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  import { initMenu } from "../scripts/menu";
+  initMenu(document);
+</script>
+
+<style>
+  .menu {
+    position: fixed; inset: 0; z-index: 50; overflow-y: auto;
+    background: var(--navy-deep); color: var(--white);
+    padding: 24px var(--pad-x) 48px;
+  }
+  .menu[hidden] { display: none; }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
+  .close { background: none; border: 1.5px solid var(--white); color: var(--white); border-radius: 999px; padding: 12px 24px; cursor: pointer; }
+  .menu-list, .menu-sub { list-style: none; margin: 0; padding: 0; }
+  .menu-list { display: grid; gap: 20px; max-width: 640px; margin: 0 auto; text-align: center; }
+  .menu-list a { color: var(--white); text-decoration: none; }
+  .menu-list a:hover { color: var(--soft); }
+  .menu-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 12px; }
+  .menu-sub a { color: var(--soft); }
+  @media (max-width: 700px) { .menu-top .t-wordmark { font-size: 16px; } }
+</style>

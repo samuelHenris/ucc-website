@@ -56,6 +56,7 @@ export const siteSchema = z.object({
     social: z.object({ instagram: z.url(), facebook: z.url() }),
     bulletinUrl: z.url(),
     nav: z.array(link),
+    menu: z.array(link.extend({ children: z.array(link).optional() })),
     footer: z.array(link),
   }),
   homeHeroImage: mediaIdSchema,

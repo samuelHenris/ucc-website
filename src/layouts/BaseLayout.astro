@@ -1,5 +1,8 @@
 ---
 import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import MenuOverlay from "../components/MenuOverlay.astro";
 import { url } from "../lib/url";
 
 interface Props {
@@ -10,6 +13,7 @@ interface Props {
 
 const {
   title,
+  headerVariant = "page",
   description = "United Community Church: an English-speaking family of congregations in Espoo and Helsinki.",
 } = Astro.props;
 ---
@@ -26,6 +30,12 @@ const {
     <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
   </head>
   <body>
-    <slot />
+    <a class="skip sr-only" href="#main">Skip to content</a>
+    <Header variant={headerVariant} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <MenuOverlay />
   </body>
 </html>

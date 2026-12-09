@@ -47,3 +47,7 @@ a { color: inherit; }
 .section--mist { background: var(--mist); }
 .section > .section-title { margin-bottom: clamp(28px, 3vw, 48px); }
 .container { max-width: var(--content); margin: 0 auto; }
+.skip:focus {
+  position: fixed; top: 8px; left: 8px; z-index: 100; width: auto; height: auto; margin: 0; clip: auto;
+  padding: 12px 20px; background: var(--white); color: var(--navy); border-radius: 999px;
+}

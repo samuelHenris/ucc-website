@@ -1,0 +1,35 @@
+---
+import { content } from "../content/site";
+import { url } from "../lib/url";
+---
+<footer class="footer">
+  <p class="t-wordmark">{content.site.name}</p>
+  <nav aria-label="Footer">
+    <ul class="links t-nav">
+      {content.site.footer.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <ul class="links social t-nav">
+    <li><a href={content.site.social.instagram} rel="noopener">Instagram</a></li>
+    <li><a href={content.site.social.facebook} rel="noopener">Facebook</a></li>
+  </ul>
+  <p class="copyright">{content.site.copyright}</p>
+</footer>
+
+<style>
+  .footer {
+    background: var(--navy-deep); color: var(--white);
+    padding: 64px var(--pad-x); text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 24px;
+  }
+  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 32px; }
+  .links a { color: var(--soft); text-decoration: none; }
+  .links a:hover { color: var(--white); }
+  .social { gap: 16px 24px; font-size: 12px; }
+  .copyright { color: var(--soft); }
+  @media (max-width: 700px) {
+    .footer { padding: 48px 20px; }
+    .footer > .t-wordmark { font-size: 18px; }
+    .links { gap: 12px 16px; font-size: 11px; }
+  }
+</style>

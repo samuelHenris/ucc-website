@@ -17,6 +17,23 @@ const data: SiteContent = {
       { label: "Helsinki", href: "/helsinki/" },
       { label: "Giving", href: "/giving/" },
     ],
+    menu: [
+      { label: "Home", href: "/" },
+      { label: "UCC Espoo", href: "/espoo/" },
+      { label: "UCC Helsinki", href: "/helsinki/" },
+      {
+        label: "About",
+        href: "/about/",
+        children: [
+          { label: "Our Story", href: "/about/#story" },
+          { label: "Beliefs", href: "/about/#beliefs" },
+          { label: "Leadership", href: "/about/#leadership" },
+          { label: "Visitors", href: "/about/#visitors" },
+        ],
+      },
+      { label: "Giving", href: "/giving/" },
+      { label: "Contact", href: "/contact/" },
+    ],
     footer: [
       { label: "Home", href: "/" },
       { label: "Beliefs", href: "/about/#beliefs" },
