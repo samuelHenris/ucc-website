@@ -44,6 +44,8 @@ const data: SiteContent = {
     ],
   },
   homeHeroImage: "seurasaari",
+  // Autumn drone view over Töölönlahti (Pexels clip 14028862); the photo shows until it loads.
+  homeHeroVideo: "/videos/home.mp4",
   mission: {
     value: {
       statement:

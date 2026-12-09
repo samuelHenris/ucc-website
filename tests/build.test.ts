@@ -160,15 +160,16 @@ describe("hero videos", () => {
   });
 });
 
-describe("Home opens on a sharp sky photo", () => {
-  it("shows the Seurasaari photo, large enough for big screens, with no video or pause button", async () => {
+describe("Home opens on the Töölönlahti video", () => {
+  it("plays a muted looping video with a pause button, the Seurasaari photo as its poster", async () => {
     const home = (await readDist()).get("index.html")!;
     const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="sunday"'));
-    expect(hero).not.toContain("<video");
-    expect(hero).not.toMatch(/<button[^>]*data-hero-pause/);
-    const img = hero.match(/<img[^>]+class="hero-photo"[^>]*>/)?.[0] ?? "";
-    expect(img).toMatch(/alt="[^"]*Seurasaari/);
-    expect(img).toMatch(/ 2400w/);
+    expect(hero).toMatch(/<video[^>]*autoplay[^>]*muted[^>]*loop[^>]*playsinline/);
+    expect(hero).toContain('src="/ucc-website/videos/home.mp4"');
+    expect(hero).toMatch(/<button[^>]*data-hero-pause/);
+    expect(hero).toMatch(/<video[^>]*poster="[^"]*seurasaari/);
+    expect(home).toContain('data-video-espoo="/ucc-website/videos/espoo.mp4"');
+    expect(home).toContain('data-video-helsinki="/ucc-website/videos/helsinki.mp4"');
   });
   it("credits the photographer in the footer, as the licence asks", async () => {
     const home = (await readDist()).get("index.html")!;

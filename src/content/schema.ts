@@ -66,6 +66,8 @@ export const siteSchema = z.object({
     footer: z.array(link),
   }),
   homeHeroImage: mediaIdSchema,
+  /** Looping Home background video under public/, e.g. "/videos/home.mp4". The photo shows until it loads. */
+  homeHeroVideo: z.string().regex(/^\/videos\/[\w-]+\.mp4$/).optional(),
   mission: placeholder(z.object({
     statement: z.string().min(1),
     reference: z.string().optional(),
