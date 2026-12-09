@@ -159,3 +159,48 @@ describe("hero videos", () => {
     }
   });
 });
+
+describe("home polish", () => {
+  it("logo is a sharp PNG, not a compressed WebP", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const logos = [...html.matchAll(/<img[^>]+class="[^"]*logo-(?:day|night)[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(logos.length).toBeGreaterThanOrEqual(2);
+    for (const tag of logos) expect(tag).toMatch(/src="[^"]+\.png"/);
+  });
+
+  it("tab icon follows light and dark mode", async () => {
+    for (const [page, html] of await readDist()) {
+      expect(html, page).toMatch(/<link[^>]+rel="icon"[^>]+media="\(prefers-color-scheme: dark\)"/);
+      expect(html, page).toMatch(/<link[^>]+rel="icon"[^>]+media="\(prefers-color-scheme: light\)"/);
+    }
+  });
+
+  it("hero church buttons look the same until a church is chosen", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="sunday"'));
+    const btns = [...hero.matchAll(/<a[^>]+data-hero-church="(espoo|helsinki)"[^>]*>/g)].map((m) => m[0]);
+    expect(btns.length).toBe(2);
+    const cls = btns.map((b) => b.match(/class="([^"]+)"/)![1].split(/\s+/).filter((c) => c.startsWith("btn--")).join());
+    expect(cls[0]).toBe(cls[1]);
+  });
+
+  it("Home, Espoo and Helsinki each have their own video, and Home knows both church videos", async () => {
+    const pages = await readDist();
+    const src = (p: string) => (pages.get(p) ?? "").match(/<source src="([^"]+)"/)?.[1];
+    const files = [src("index.html"), src("espoo/index.html"), src("helsinki/index.html")];
+    expect(new Set(files).size, String(files)).toBe(3);
+    const home = pages.get("index.html")!;
+    expect(home).toContain(`data-video-espoo="${files[1]}"`);
+    expect(home).toContain(`data-video-helsinki="${files[2]}"`);
+  });
+
+  it("Home events show a featured card with a photo for every choice", async () => {
+    const html = (await readDist()).get("index.html")!;
+    for (const c of ["all", "espoo", "helsinki"]) {
+      const start = html.indexOf(`data-for="${c}" data-kind="events"`);
+      expect(start, c).toBeGreaterThan(0);
+      const block = html.slice(start, html.indexOf("</div>", html.indexOf('class="list"', start)));
+      expect(block, c).toMatch(/class="feat"[\s\S]*<img/);
+    }
+  });
+});

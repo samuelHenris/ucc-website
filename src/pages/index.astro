@@ -13,8 +13,8 @@ import { url } from "../lib/url";
 const today = new Date();
 const forChurch = (slug: string) => content.events.filter((e) => e.church === slug || e.church === "both");
 const lists = [
-  { key: "all", events: upcomingEvents(content.events, today, 3) },
-  ...content.churches.map((c) => ({ key: c.slug, events: upcomingEvents(forChurch(c.slug), today, 3) })),
+  { key: "all", events: upcomingEvents(content.events, today, 4) },
+  ...content.churches.map((c) => ({ key: c.slug, events: upcomingEvents(forChurch(c.slug), today, 4) })),
 ];
 ---
 <BaseLayout title="Home" headerVariant="home">
@@ -24,10 +24,11 @@ const lists = [
     subtitle={content.site.subtitle}
     image={content.homeHeroImage}
     video={content.homeHeroVideo}
+    churchVideos={Object.fromEntries(content.churches.map((c) => [c.slug, c.heroVideo]))}
     height="full"
     buttons={[
-      { label: "UCC Espoo", href: url("/espoo/"), variant: "solid-light" },
-      { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light" },
+      { label: "UCC Espoo", href: url("/espoo/"), variant: "outline-light", church: "espoo" },
+      { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light", church: "helsinki" },
     ]}
   />
   <SundayStrip />

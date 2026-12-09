@@ -22,6 +22,10 @@ export const eventSchema = z.object({
   end: time.optional(),
   place: z.string().min(1),
   church: z.enum(["espoo", "helsinki", "both"]),
+  /** Photo for the event card; staff add one when posting. */
+  image: mediaIdSchema.optional(),
+  /** Staff tick "Feature on Home" to make this the big card. */
+  featured: z.boolean().optional(),
 });
 export type Event = z.infer<typeof eventSchema>;
 

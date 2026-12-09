@@ -28,8 +28,10 @@ const {
     <meta name="robots" content="noindex, nofollow">
     <title>{title} | United Community Church</title>
     <meta name="description" content={description} />
+    <!-- Tab icon: white for light mode, navy for dark mode; the day/night button swaps it too. -->
+    <link rel="icon" type="image/png" sizes="32x32" href={url("/favicon-32-light.png")} media="(prefers-color-scheme: light)" data-favicon data-light={url("/favicon-32-light.png")} data-dark={url("/favicon-32.png")} />
+    <link rel="icon" type="image/png" sizes="32x32" href={url("/favicon-32.png")} media="(prefers-color-scheme: dark)" data-favicon data-light={url("/favicon-32-light.png")} data-dark={url("/favicon-32.png")} />
     <link rel="icon" href={url("/favicon.ico")} sizes="any" />
-    <link rel="icon" type="image/png" href={url("/favicon-32.png")} />
     <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
     <script is:inline>
       // Apply the saved day/night choice before the page paints.

@@ -31,6 +31,15 @@ describe("church switch", () => {
     expect(link("espoo").getAttribute("aria-current")).toBe("false");
   });
 
+  it("tells the page which church was chosen", () => {
+    page(true);
+    initChurchSwitch(document);
+    let got = "";
+    document.addEventListener("ucc:church", (e) => { got = (e as CustomEvent<string>).detail; });
+    click(link("espoo"));
+    expect(got).toBe("espoo");
+  });
+
   it("on other pages, follows the link and remembers the choice", () => {
     page(false);
     initChurchSwitch(document);

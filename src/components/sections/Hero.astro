@@ -11,20 +11,27 @@ interface Props {
   title: string;
   tagline: string;
   subtitle: string;
-  buttons: { label: string; href: string; variant: ButtonVariant }[];
+  buttons: { label: string; href: string; variant: ButtonVariant; church?: "espoo" | "helsinki" }[];
   image: MediaId;
   /** Optional looping background video (a path under public/), shown over the photo. */
   video?: string;
+  /** Home only: each church's video, swapped in when the visitor picks a church. */
+  churchVideos?: { espoo?: string; helsinki?: string };
   height?: "full" | "tall" | "medium";
 }
 
-const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, video, height = "tall" } = Astro.props;
+const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, video, churchVideos, height = "tall" } = Astro.props;
 const photo = media[image];
 const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : undefined;
 ---
 <section id={id} class:list={["hero", `hero--${height}`]}>
   {video ? (
-    <video class="hero-photo" autoplay muted loop playsinline preload="metadata" poster={poster} aria-label={photo.alt} data-hero-video>
+    <video
+      class="hero-photo" autoplay muted loop playsinline preload="metadata" poster={poster} aria-label={photo.alt} data-hero-video
+      data-video-all={url(video)}
+      data-video-espoo={churchVideos?.espoo ? url(churchVideos.espoo) : undefined}
+      data-video-helsinki={churchVideos?.helsinki ? url(churchVideos.helsinki) : undefined}
+    >
       <source src={url(video)} type="video/mp4" />
     </video>
   ) : (
@@ -37,10 +44,15 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
     <hr class="rule" />
     <p class="t-small subtitle">{subtitle}</p>
     <div class="buttons">
-      {buttons.map((b) => <Button href={b.href} variant={b.variant}>{b.label}</Button>)}
+      {buttons.map((b) => <Button href={b.href} variant={b.variant} data-hero-church={b.church}>{b.label}</Button>)}
     </div>
   </div>
-  {video && <button type="button" class="pause t-nav" data-hero-pause aria-pressed="false">Pause video</button>}
+  {video && (
+    <button type="button" class="pause" data-hero-pause aria-pressed="false" aria-label="Pause background video">
+      <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+      <svg class="i-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+    </button>
+  )}
   {height === "full" && (
     <a class="scroll-cue" href="#sunday" aria-label="Scroll down">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -54,8 +66,21 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   if (video && btn) {
     const set = (paused: boolean) => {
       btn.setAttribute("aria-pressed", String(paused));
-      btn.textContent = paused ? "Play video" : "Pause video";
+      btn.setAttribute("aria-label", paused ? "Play background video" : "Pause background video");
     };
+    // Home: play the chosen church's video.
+    const swap = (church: string | undefined) => {
+      const next = (church && video.dataset[`video${church[0].toUpperCase()}${church.slice(1)}`]) || video.dataset.videoAll;
+      const source = video.querySelector("source");
+      if (!next || !source || source.getAttribute("src") === next) return;
+      source.setAttribute("src", next);
+      video.load();
+      if (btn.getAttribute("aria-pressed") !== "true") void video.play().catch(() => {});
+    };
+    if (video.dataset.videoEspoo) {
+      swap(document.documentElement.dataset.church);
+      document.addEventListener("ucc:church", (e) => swap((e as CustomEvent<string>).detail));
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { video.pause(); set(true); }
     btn.addEventListener("click", () => {
       if (video.paused) { void video.play(); set(false); } else { video.pause(); set(true); }
@@ -88,11 +113,19 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   .tagline { color: var(--white); }
   .rule { color: var(--white); opacity: 0.7; }
   .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; text-shadow: none; }
+  /* Small and quiet, but there for anyone who finds moving video distracting. */
   .pause {
-    position: absolute; z-index: 2; right: 20px; bottom: 20px; min-height: 40px; padding: 0 16px; cursor: pointer;
-    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.6); background: rgba(24, 34, 47, 0.35); color: var(--white);
-    font-size: 11px;
+    position: absolute; z-index: 2; right: 18px; bottom: 18px; width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 50%; border: 0; background: rgba(24, 34, 47, 0.28); color: rgba(255, 255, 255, 0.85); cursor: pointer;
+    opacity: 0.6; transition: opacity 0.2s;
   }
+  .pause:hover, .pause:focus-visible { opacity: 1; }
+  .i-play { display: none; }
+  .pause[aria-pressed="true"] .i-play { display: block; }
+  .pause[aria-pressed="true"] .i-pause { display: none; }
+  /* The chosen church's button fills in. */
+  :global(html[data-church="espoo"]) .buttons :global([data-hero-church="espoo"]),
+  :global(html[data-church="helsinki"]) .buttons :global([data-hero-church="helsinki"]) { background: var(--white); color: var(--navy); }
   .scroll-cue {
     position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%);
     width: 48px; height: 48px; display: grid; place-items: center; color: var(--white);

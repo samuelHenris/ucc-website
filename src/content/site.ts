@@ -43,7 +43,7 @@ const data: SiteContent = {
     ],
   },
   homeHeroImage: "espooService",
-  // Aerial view over Töölönlahti, Helsinki.
+  // Aerial view over a lakeside city: the region, not one congregation.
   homeHeroVideo: "/videos/home.mp4",
   mission: {
     value: { statement: "A family of congregations that exists to glorify God by proclaiming the gospel of Christ." },
@@ -68,6 +68,7 @@ const data: SiteContent = {
       ],
       cardText: "Sundays at 10:30 in Matinkylä, a short walk from the metro. Sunday school for children from age 3.",
       heroImage: "espooService",
+      heroVideo: "/videos/espoo.mp4",
       cardImage: "espooService",
       welcomeImage: "baptism",
       service: {
@@ -120,13 +121,13 @@ const data: SiteContent = {
     },
   ],
   events: [
-    { name: "Young Adults Christmas Party", date: "2026-12-09", start: "18:00", end: "21:00", place: "UCC Offices", church: "both" },
-    { name: "Youth Christmas Party", date: "2026-12-11", start: "17:30", end: "21:00", place: "UCC Matinkylä", church: "espoo" },
-    { name: "Ladies' Christmas Breakfast", date: "2026-12-12", start: "09:00", end: "11:00", place: "UCC Offices", church: "both" },
-    { name: "Combined Christmas Service", date: "2026-12-13", place: "UCC Matinkylä", church: "both" },
-    { name: "Men's Breakfast", date: "2026-12-19", start: "09:00", end: "11:00", place: "UCC Offices", church: "both" },
-    { name: "Carols by Candlelight", date: "2026-12-20", start: "16:00", end: "17:30", place: "UCC Helsinki", church: "helsinki" },
-    { name: "Carol Service in Kauniainen", date: "2026-12-23", start: "18:00", end: "19:15", place: "Kauniainen Methodist Church", church: "both" },
+    { name: "Young Adults Christmas Party", date: "2026-12-09", start: "18:00", end: "21:00", place: "UCC Offices", church: "both", image: "lifegroup" },
+    { name: "Youth Christmas Party", date: "2026-12-11", start: "17:30", end: "21:00", place: "UCC Matinkylä", church: "espoo", image: "youth" },
+    { name: "Ladies' Christmas Breakfast", date: "2026-12-12", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast" },
+    { name: "Combined Christmas Service", date: "2026-12-13", place: "UCC Matinkylä", church: "both", image: "espooService", featured: true },
+    { name: "Men's Breakfast", date: "2026-12-19", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast" },
+    { name: "Carols by Candlelight", date: "2026-12-20", start: "16:00", end: "17:30", place: "UCC Helsinki", church: "helsinki", image: "candles", featured: true },
+    { name: "Carol Service in Kauniainen", date: "2026-12-23", start: "18:00", end: "19:15", place: "Kauniainen Methodist Church", church: "both", image: "candles" },
   ],
   recurring: [
     { name: "Young Adults", when: "Wednesdays, 18:00", place: "UCC Offices" },

@@ -28,6 +28,7 @@ export function initChurchSwitch(root: Document): void {
     save(c);
     if (home) root.documentElement.dataset.church = c;
     mark(c);
+    root.dispatchEvent(new CustomEvent("ucc:church", { detail: c }));
   }
 
   if (isChurch(current)) {

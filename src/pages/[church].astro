@@ -15,7 +15,7 @@ export function getStaticPaths() {
 }
 
 const { church } = Astro.props as { church: Church };
-const events = upcomingEvents(content.events.filter((e) => e.church === church.slug || e.church === "both"), new Date(), 3);
+const events = upcomingEvents(content.events.filter((e) => e.church === church.slug || e.church === "both"), new Date(), 4);
 ---
 <BaseLayout church={church.slug} title={church.name} description={`${church.name}: ${church.tagline}. ${church.service.day}s at ${church.service.time}.`}>
   <Hero
