@@ -148,15 +148,34 @@ describe("warm header", () => {
 });
 
 describe("hero videos", () => {
-  it("Home and Helsinki play a muted looping video with a pause button", async () => {
+  it("Espoo and Helsinki play a muted looping video with a pause button", async () => {
     const pages = await readDist();
-    for (const [page, file] of [["index.html", "home.mp4"], ["helsinki/index.html", "helsinki.mp4"]]) {
+    for (const [page, file] of [["espoo/index.html", "espoo.mp4"], ["helsinki/index.html", "helsinki.mp4"]]) {
       const html = pages.get(page) ?? "";
       expect(html, page).toMatch(/<video[^>]*autoplay[^>]*muted[^>]*loop[^>]*playsinline/);
       expect(html, page).toContain(`src="/ucc-website/videos/${file}"`);
       expect(html, page).toContain("data-hero-pause");
       expect(existsSync(`${DIST}videos/${file}`), file).toBe(true);
     }
+  });
+});
+
+describe("Home opens on a sharp sky photo", () => {
+  it("shows the Helsinki rooftops photo, large enough for big screens, with no video or pause button", async () => {
+    const home = (await readDist()).get("index.html")!;
+    const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="sunday"'));
+    expect(hero).not.toContain("<video");
+    expect(hero).not.toMatch(/<button[^>]*data-hero-pause/);
+    const img = hero.match(/<img[^>]+class="hero-photo"[^>]*>/)?.[0] ?? "";
+    expect(img).toMatch(/alt="[^"]*Helsinki[^"]*rooftops/);
+    expect(img).toMatch(/ 2400w/);
+  });
+  it("credits the photographer in the footer, as the licence asks", async () => {
+    const home = (await readDist()).get("index.html")!;
+    const footer = home.slice(home.indexOf("<footer"));
+    expect(footer).toContain("KFP");
+    expect(footer).toContain('href="https://creativecommons.org/licenses/by-sa/3.0/"');
+    expect(footer).toContain("commons.wikimedia.org/wiki/File:Southern_Helsinki_panorama_2011-06-24_1.jpg");
   });
 });
 
@@ -184,14 +203,12 @@ describe("home polish", () => {
     expect(cls[0]).toBe(cls[1]);
   });
 
-  it("Home, Espoo and Helsinki each have their own video, and Home knows both church videos", async () => {
+  it("Espoo and Helsinki each have their own video", async () => {
     const pages = await readDist();
     const src = (p: string) => (pages.get(p) ?? "").match(/<source src="([^"]+)"/)?.[1];
-    const files = [src("index.html"), src("espoo/index.html"), src("helsinki/index.html")];
-    expect(new Set(files).size, String(files)).toBe(3);
-    const home = pages.get("index.html")!;
-    expect(home).toContain(`data-video-espoo="${files[1]}"`);
-    expect(home).toContain(`data-video-helsinki="${files[2]}"`);
+    const files = [src("espoo/index.html"), src("helsinki/index.html")];
+    expect(files.every(Boolean), String(files)).toBe(true);
+    expect(new Set(files).size, String(files)).toBe(2);
   });
 
   it("Home events show a featured card with a photo for every choice", async () => {

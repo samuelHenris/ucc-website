@@ -10,13 +10,17 @@ import lifegroup from "../assets/photos/lifegroup.jpg";
 import miriam from "../assets/photos/miriam.jpg";
 import motherChild from "../assets/photos/mother-child.jpg";
 import sean from "../assets/photos/sean.jpg";
+import skyHelsinki from "../assets/photos/sky-helsinki.jpg";
 import shaun from "../assets/photos/shaun.jpg";
 import study from "../assets/photos/study.jpg";
 import youth from "../assets/photos/youth.jpg";
 import type { MediaId } from "./schema";
 
 /** Every image on the site, by id. Phase 2 moves these to R2 with one row per item. */
-export const media: Record<MediaId, { src: ImageMetadata; alt: string }> = {
+/** Licence credit for a photo that asks to be credited. */
+export interface Credit { title: string; href: string; author: string; license: string; licenseHref: string }
+
+export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: Credit }> = {
   helsinkiService: { src: helsinkiService, alt: "The congregation standing during a Sunday service at UCC Helsinki" },
   espooService: { src: espooService, alt: "People gathered for a Sunday service at UCC Espoo" },
   youth: { src: youth, alt: "The UCC youth group smiling together" },
@@ -24,6 +28,17 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string }> = {
   lifegroup: { src: lifegroup, alt: "Young adults relaxing on sofas with Bibles" },
   breakfast: { src: breakfast, alt: "Pancakes and hot drinks on a breakfast table" },
   study: { src: study, alt: "A small group reading the Bible together around a table" },
+  skyHelsinki: {
+    src: skyHelsinki,
+    alt: "Clear blue sky over Helsinki rooftops and church spires on a summer day",
+    credit: {
+      title: "Southern Helsinki panorama",
+      href: "https://commons.wikimedia.org/wiki/File:Southern_Helsinki_panorama_2011-06-24_1.jpg",
+      author: "KFP",
+      license: "CC BY-SA 3.0",
+      licenseHref: "https://creativecommons.org/licenses/by-sa/3.0/",
+    },
+  },
   landscape: { src: landscape, alt: "Landscape in Scotland by Gustave Doré: light breaking through clouds over a highland valley" },
   candles: { src: candles, alt: "Lit candles in brass candlesticks" },
   motherChild: { src: motherChild, alt: "A mother and her young child" },

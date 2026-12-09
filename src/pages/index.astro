@@ -24,9 +24,8 @@ const lists = [
     tagline={content.site.tagline.value}
     subtitle={content.site.subtitle}
     image={content.homeHeroImage}
-    video={content.homeHeroVideo}
-    churchVideos={Object.fromEntries(content.churches.map((c) => [c.slug, c.heroVideo]))}
     height="full"
+    shade="light"
     buttons={[
       { label: "UCC Espoo", href: url("/espoo/"), variant: "outline-light", church: "espoo" },
       { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light", church: "helsinki" },

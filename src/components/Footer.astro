@@ -1,5 +1,8 @@
 ---
+import { media } from "../content/media";
 import { content } from "../content/site";
+
+const credits = Object.values(media).flatMap((m) => (m.credit ? [m.credit] : []));
 import { url } from "../lib/url";
 ---
 <footer class="footer">
@@ -14,6 +17,13 @@ import { url } from "../lib/url";
     <li><a href={content.site.social.facebook} rel="noopener">Facebook</a></li>
   </ul>
   <p class="copyright">{content.site.copyright}</p>
+  {credits.length > 0 && (
+    <p class="credits">
+      {credits.map((c) => (
+        <span>Photo: <a href={c.href} rel="noopener">{c.title}</a> by {c.author}, <a href={c.licenseHref} rel="noopener">{c.license}</a></span>
+      ))}
+    </p>
+  )}
 </footer>
 
 <style>
@@ -27,6 +37,8 @@ import { url } from "../lib/url";
   .links a:hover { color: var(--white); }
   .social { gap: 16px 24px; font-size: 12px; }
   .copyright { color: var(--soft); }
+  .credits { margin: -8px 0 0; font-size: 12px; color: var(--soft); opacity: 0.8; }
+  .credits a { color: inherit; }
   @media (max-width: 700px) {
     .footer { padding: 48px 20px; }
     .footer > .t-wordmark { font-size: 18px; }

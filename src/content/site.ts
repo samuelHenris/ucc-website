@@ -43,9 +43,7 @@ const data: SiteContent = {
       { label: "Contact", href: "/contact/" },
     ],
   },
-  homeHeroImage: "espooService",
-  // Aerial view over a lakeside city: the region, not one congregation.
-  homeHeroVideo: "/videos/home.mp4",
+  homeHeroImage: "skyHelsinki",
   mission: {
     value: {
       statement:

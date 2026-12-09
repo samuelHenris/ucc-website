@@ -18,13 +18,15 @@ interface Props {
   /** Home only: each church's video, swapped in when the visitor picks a church. */
   churchVideos?: { espoo?: string; helsinki?: string };
   height?: "full" | "tall" | "medium";
+  /** "light" keeps a bright photo bright: only a soft shade behind the text. */
+  shade?: "normal" | "light";
 }
 
-const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, video, churchVideos, height = "tall" } = Astro.props;
+const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, video, churchVideos, height = "tall", shade = "normal" } = Astro.props;
 const photo = media[image];
 const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : undefined;
 ---
-<section id={id} class:list={["hero", `hero--${height}`]}>
+<section id={id} class:list={["hero", `hero--${height}`, shade === "light" && "hero--light"]}>
   {video ? (
     <video
       class="hero-photo" autoplay muted loop playsinline preload="metadata" poster={poster} aria-label={photo.alt} data-hero-video
@@ -35,7 +37,7 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
       <source src={url(video)} type="video/mp4" />
     </video>
   ) : (
-    <Image class="hero-photo" src={photo.src} alt={photo.alt} widths={[780, 1200, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <Image class="hero-photo" src={photo.src} alt={photo.alt} widths={[780, 1200, 1600, 2400, 3200]} sizes="100vw" loading="eager" fetchpriority="high" />
   )}
   <div class="hero-inner">
     {eyebrow && <p class="t-wordmark eyebrow">{eyebrow}</p>}
@@ -105,6 +107,12 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
       radial-gradient(ellipse at center, rgba(24, 34, 47, 0.42), rgba(24, 34, 47, 0.12) 70%),
       linear-gradient(180deg, rgba(24, 34, 47, 0.1) 0%, rgba(24, 34, 47, 0.25) 55%, rgba(24, 34, 47, 0.7) 100%);
   }
+  .hero--light::after {
+    background:
+      radial-gradient(ellipse 60% 45% at center, rgba(24, 34, 47, 0.3), rgba(24, 34, 47, 0) 100%),
+      linear-gradient(180deg, rgba(24, 34, 47, 0.18) 0%, rgba(24, 34, 47, 0) 18%, rgba(24, 34, 47, 0) 70%, rgba(24, 34, 47, 0.35) 100%);
+  }
+  .hero--light .hero-inner { text-shadow: 0 2px 18px rgba(15, 22, 32, 0.55), 0 1px 3px rgba(15, 22, 32, 0.35); }
   .hero-inner {
     position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 980px;
     text-shadow: 0 2px 22px rgba(0, 0, 0, 0.35);
