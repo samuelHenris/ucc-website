@@ -1,6 +1,6 @@
 # UCC website: demo site (phase 1) design
 
-Date: 2026-12-09. Status: draft for Samuel's approval.
+Date: 2026-12-09. Status: approved by Samuel, 2026-12-09.
 
 ## Intent
 
@@ -23,7 +23,7 @@ The demo must be built so that phase 2 extends it rather than replaces it.
 - No admin, login, database or media storage. Samuel edits content in the repo.
 - No SEO work: no sitemap, structured data, Search Console or redirects. These come with phase 2 on the real domain.
 - No forms (contact, prayer requests, giving), analytics or Finnish translation.
-- Sermon archive and bulletin pages beyond what the design shows.
+- Sermon archive, bulletin and announcements pages.
 
 ## Anti-goals (a failure even if it works)
 
@@ -61,8 +61,8 @@ From the Figma file. Section order as designed.
 
 - Desktop: the text wordmark "UNITED COMMUNITY CHURCH" on the left (as in the Figma church and About pages), nav centred (Espoo, Helsinki, Giving, Menu). *My call:* the wordmark stays on the left so the centred nav has a counterweight; on Home, where the design puts the wordmark in the hero, the header shows the nav only, centred.
 - Mobile: logo left, a Menu button right that opens a full-screen menu. *My call:* four nav items do not fit at 390 px next to the logo without cramping; the Figma mobile header squeezes them to 11 px text.
-- Menu (desktop and mobile) opens an overlay listing all destinations: Home, Espoo, Helsinki, About (Our Story, Beliefs, Leadership), Giving, Contact.
-- Footer as designed: wordmark, links, copyright.
+- Menu (desktop and mobile) opens an overlay listing all destinations: Home, Espoo, Helsinki, About (Our Story, Beliefs, Leadership, Visitors), Giving, Contact.
+- Footer as designed (wordmark, links, copyright), with the link list from the decisions below.
 
 ### Content file
 
@@ -102,9 +102,11 @@ Each item that is placeholder wording carries `placeholder: true`, so a build re
 
 Astro moves to Cloudflare Workers; the content file becomes D1 tables with the same shape; images move to R2 with one row per media item, so replacing an image deletes the old object; a staff admin edits it all. SEO, Search Console, redirects from old ucclife.fi URLs, and the UCC domain are added then.
 
-## Open items for Samuel
+## Decisions on open items (Samuel, 2026-12-09)
 
-See the conversation; answers will be written in here before approval.
+1. **Real content.** Use real facts from the current ucclife.fi: service times, addresses, staff names and roles, the current about text, beliefs, and upcoming events. Placeholder wording only where the pastor still has to write it: the tagline and the mission statement (both marked `placeholder: true`).
+2. **Pages beyond the design.** Add simple **Giving** (`/giving/`) and **Contact** (`/contact/`) pages in the same visual style, with real details from ucclife.fi. **Visitors** is a section of the About page. **Bulletin** and **Announcements** are removed from the footer and menu (they move to the planned app).
+3. Footer links therefore: Home, Beliefs (About#beliefs), Visitors (About#visitors), Give, Contact.
 
 ## Left to the builder
 
