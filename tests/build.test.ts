@@ -76,3 +76,17 @@ describe("church pages", () => {
     for (const page of ["espoo/index.html", "helsinki/index.html"]) expect(pages.get(page) ?? "").not.toContain("<iframe");
   });
 });
+
+describe("about page", () => {
+  it("has the about sections in order", async () => {
+    const html = (await readDist()).get("about/index.html") ?? "";
+    const pos = idOrder(html, ["story", "beliefs", "leadership", "visitors"]);
+    expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+  });
+
+  it("names the leadership team", async () => {
+    const html = (await readDist()).get("about/index.html") ?? "";
+    for (const name of ["Shaun Rossi", "Daniel Ottoson", "Miriam Brown"]) expect(html).toContain(name);
+  });
+});

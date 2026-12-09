@@ -1,0 +1,82 @@
+---
+import Leadership from "../components/sections/Leadership.astro";
+import PageHero from "../components/sections/PageHero.astro";
+import { content } from "../content/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/url";
+
+const { story, beliefs, visitors } = content.about;
+---
+<BaseLayout title="About" description="The story, beliefs and leadership of United Community Church in Espoo and Helsinki.">
+  <PageHero
+    title="About"
+    subtitle="Who we are and what we believe"
+    tabs={[
+      { label: "Our Story", href: "#story" },
+      { label: "Beliefs", href: "#beliefs" },
+      { label: "Leadership", href: "#leadership" },
+      { label: "Visitors", href: "#visitors" },
+    ]}
+  />
+
+  <section id="story" class="section">
+    <h2 class="t-section section-title">Our Story</h2>
+    <div class="prose">{story.map((p) => <p class="t-body-lg">{p}</p>)}</div>
+  </section>
+
+  <section id="beliefs" class="section section--mist">
+    <h2 class="t-section section-title">Beliefs</h2>
+    <p class="t-body-lg prose">{beliefs.intro}</p>
+    <ul class="statement">
+      {beliefs.statementHeadings.map((h) => <li class="t-small">{h}</li>)}
+    </ul>
+    <h3 class="t-card sub">What makes us distinct</h3>
+    <ul class="distinctives">
+      {beliefs.distinctives.map((d) => <li>{d}</li>)}
+    </ul>
+  </section>
+
+  <Leadership />
+
+  <section id="visitors" class="section section--mist">
+    <h2 class="t-section section-title">Visitors</h2>
+    <p class="t-body-lg prose">New here? You are very welcome. This is what to expect on a Sunday.</p>
+    <ul class="container cards">
+      {visitors.map((v) => (
+        <li class="card"><h3 class="t-small">{v.title}</h3><p>{v.text}</p></li>
+      ))}
+    </ul>
+    <ul class="container cards churches">
+      {content.churches.map((c) => (
+        <li class="card">
+          <h3 class="t-card">{c.name}</h3>
+          <p class="t-eyebrow when">{c.service.day}s at {c.service.time}</p>
+          <p>{c.service.venue ? `${c.service.venue}, ` : ""}{c.service.address}</p>
+          <a class="more" href={url(`/${c.slug}/`)}>Visit {c.name}</a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .prose { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
+  .statement {
+    list-style: none; padding: 0; margin: 40px auto; max-width: 860px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .statement li { background: var(--white); border-radius: var(--radius-card); padding: 18px; color: var(--navy); }
+  .sub { color: var(--navy); margin: 16px 0 20px; }
+  .distinctives { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; }
+  .distinctives li { font-weight: 700; color: var(--navy); }
+  .cards { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: left; }
+  .churches { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--white); border-radius: var(--radius-card); padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .card h3 { color: var(--navy); }
+  .when { color: var(--slate); }
+  .more { color: var(--navy); font-weight: 700; margin-top: auto; }
+  @media (max-width: 900px) {
+    .statement { grid-template-columns: repeat(2, 1fr); }
+    .cards, .churches { grid-template-columns: 1fr; }
+  }
+</style>
