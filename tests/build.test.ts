@@ -276,3 +276,10 @@ describe("see-through header over the video", () => {
     expect(header).toContain("in Espoo and Helsinki");
   });
 });
+
+describe("Espoo | Helsinki switch on Home", () => {
+  it("does not bring back an earlier choice before the page shows", async () => {
+    const home = (await readDist()).get("index.html")!;
+    expect(home).not.toContain('localStorage.getItem("ucc-church")');
+  });
+});

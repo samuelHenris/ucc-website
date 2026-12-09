@@ -48,12 +48,20 @@ describe("church switch", () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBe("espoo");
   });
 
-  it("restores a saved choice on load", () => {
+  it("opens Home with neither church selected, even after an earlier visit", () => {
     localStorage.setItem(STORAGE_KEY, "helsinki");
     page(true);
     initChurchSwitch(document);
-    expect(document.documentElement.dataset.church).toBe("helsinki");
-    expect(link("helsinki").getAttribute("aria-current")).toBe("true");
+    expect(document.documentElement.dataset.church).toBeUndefined();
+    expect(link("helsinki").getAttribute("aria-current")).toBe("false");
+    expect(link("espoo").getAttribute("aria-current")).toBe("false");
+  });
+
+  it("opens other pages with neither church selected", () => {
+    localStorage.setItem(STORAGE_KEY, "espoo");
+    page(false);
+    initChurchSwitch(document);
+    expect(link("espoo").getAttribute("aria-current")).toBe("false");
   });
 
   it("on a church page, marks that church and remembers it", () => {
