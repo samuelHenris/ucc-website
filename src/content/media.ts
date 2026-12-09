@@ -10,7 +10,7 @@ import lifegroup from "../assets/photos/lifegroup.jpg";
 import miriam from "../assets/photos/miriam.jpg";
 import motherChild from "../assets/photos/mother-child.jpg";
 import sean from "../assets/photos/sean.jpg";
-import skyHelsinki from "../assets/photos/sky-helsinki.jpg";
+import seurasaari from "../assets/photos/seurasaari.jpg";
 import shaun from "../assets/photos/shaun.jpg";
 import study from "../assets/photos/study.jpg";
 import youth from "../assets/photos/youth.jpg";
@@ -28,15 +28,15 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   lifegroup: { src: lifegroup, alt: "Young adults relaxing on sofas with Bibles" },
   breakfast: { src: breakfast, alt: "Pancakes and hot drinks on a breakfast table" },
   study: { src: study, alt: "A small group reading the Bible together around a table" },
-  skyHelsinki: {
-    src: skyHelsinki,
-    alt: "Clear blue sky over Helsinki rooftops and church spires on a summer day",
+  seurasaari: {
+    src: seurasaari,
+    alt: "Soft white clouds over a calm bay by the Seurasaari bridge in Helsinki",
     credit: {
-      title: "Southern Helsinki panorama",
-      href: "https://commons.wikimedia.org/wiki/File:Southern_Helsinki_panorama_2011-06-24_1.jpg",
-      author: "KFP",
-      license: "CC BY-SA 3.0",
-      licenseHref: "https://creativecommons.org/licenses/by-sa/3.0/",
+      title: "Kaunis maisema Seurasaaren sillalta",
+      href: "https://commons.wikimedia.org/wiki/File:Kaunis_maisema_seurasaaren_sillalta.jpg",
+      author: "JKorpimies",
+      license: "CC BY-SA 4.0",
+      licenseHref: "https://creativecommons.org/licenses/by-sa/4.0/",
     },
   },
   landscape: { src: landscape, alt: "Landscape in Scotland by Gustave Doré: light breaking through clouds over a highland valley" },

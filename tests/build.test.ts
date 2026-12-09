@@ -161,21 +161,22 @@ describe("hero videos", () => {
 });
 
 describe("Home opens on a sharp sky photo", () => {
-  it("shows the Helsinki rooftops photo, large enough for big screens, with no video or pause button", async () => {
+  it("shows the Seurasaari photo, large enough for big screens, with no video or pause button", async () => {
     const home = (await readDist()).get("index.html")!;
     const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="sunday"'));
     expect(hero).not.toContain("<video");
     expect(hero).not.toMatch(/<button[^>]*data-hero-pause/);
     const img = hero.match(/<img[^>]+class="hero-photo"[^>]*>/)?.[0] ?? "";
-    expect(img).toMatch(/alt="[^"]*Helsinki[^"]*rooftops/);
+    expect(img).toMatch(/alt="[^"]*Seurasaari/);
     expect(img).toMatch(/ 2400w/);
   });
   it("credits the photographer in the footer, as the licence asks", async () => {
     const home = (await readDist()).get("index.html")!;
     const footer = home.slice(home.indexOf("<footer"));
-    expect(footer).toContain("KFP");
-    expect(footer).toContain('href="https://creativecommons.org/licenses/by-sa/3.0/"');
-    expect(footer).toContain("commons.wikimedia.org/wiki/File:Southern_Helsinki_panorama_2011-06-24_1.jpg");
+    expect(footer).toContain("JKorpimies");
+    expect(footer).not.toContain("KFP");
+    expect(footer).toContain('href="https://creativecommons.org/licenses/by-sa/4.0/"');
+    expect(footer).toContain("commons.wikimedia.org/wiki/File:Kaunis_maisema_seurasaaren_sillalta.jpg");
   });
 });
 

@@ -43,7 +43,7 @@ const data: SiteContent = {
       { label: "Contact", href: "/contact/" },
     ],
   },
-  homeHeroImage: "skyHelsinki",
+  homeHeroImage: "seurasaari",
   mission: {
     value: {
       statement:
