@@ -1,0 +1,30 @@
+---
+import { url } from "../lib/url";
+
+interface Props {
+  title: string;
+  description?: string;
+  headerVariant?: "home" | "page";
+}
+
+const {
+  title,
+  description = "United Community Church: an English-speaking family of congregations in Espoo and Helsinki.",
+} = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow">
+    <title>{title} | United Community Church</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url("/favicon.ico")} sizes="any" />
+    <link rel="icon" type="image/png" href={url("/favicon-32.png")} />
+    <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
