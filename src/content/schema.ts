@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -74,6 +74,8 @@ export const siteSchema = z.object({
   homeHeroImage: mediaIdSchema,
   /** Looping Home background video under public/, e.g. "/videos/home.mp4". The photo shows until it loads. */
   homeHeroVideo: z.string().regex(/^\/videos\/[\w-]+\.mp4$/).optional(),
+  /** The photo beside the Upcoming Events list: change it with the season. */
+  eventsImage: mediaIdSchema,
   mission: placeholder(z.object({
     statement: z.string().min(1),
     reference: z.string().optional(),

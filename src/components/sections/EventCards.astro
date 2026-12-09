@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { media } from "../../content/media";
-import type { Event, MediaId } from "../../content/schema";
+import type { Event } from "../../content/schema";
 import { content } from "../../content/site";
 import { icsFor, monthHeading, pickUpcoming, shortDay, toIso, weekdayIndex, weeklyByDay, WEEKDAYS } from "../../lib/event-strip";
 
@@ -21,14 +21,13 @@ const todayIso = toIso(new Date());
 
 const timeLabel = (e: Event) => (e.start ? (e.end ? `${e.start}–${e.end}` : e.start) : "Time to be confirmed");
 const churchLabel = (e: Event) => (e.church === "both" ? "Both churches" : e.church === "espoo" ? "UCC Espoo" : "UCC Helsinki");
-const fallback: Record<Event["church"], MediaId> = { espoo: "espooService", helsinki: "helsinkiService", both: "baptism" };
 const icsHref = (e: Event) => `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor(e, `${e.date}-${e.name.replace(/\W+/g, "-")}@ucclife.fi`))}`;
 const icsName = (e: Event) => `${e.name.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase()}.ics`;
 
 const churches = content.churches.filter((c) => !church || c.slug === church);
 const sorted = [...events].sort((a, b) => (a.date + (a.start ?? "")).localeCompare(b.date + (b.start ?? "")));
 const shown = new Set(pickUpcoming(sorted.map((e) => e.date), todayIso));
-const first = [...shown][0] ?? -1;
+const seasonPhoto = media[content.eventsImage];
 const month = monthHeading(sorted.filter((_, i) => shown.has(i)).map((e) => e.date), todayIso);
 const everyWeek = [
   `Sundays: ${churches.map((c) => `${c.name.replace("UCC ", "")} ${c.service.time}`).join(", ")}`,
@@ -41,12 +40,7 @@ const everyWeek = [
       <h2 class="t-eyebrow eyebrow">Upcoming Events</h2>
       <p class="month" data-month>{month}</p>
       <p class="lead">Gatherings, breakfasts and services across our two churches. Everyone is welcome.</p>
-      <div class="photos">
-        {sorted.map((e, i) => {
-          const photo = media[e.image ?? fallback[e.church]];
-          return <Image class="photo" data-photo={i} hidden={i !== first} src={photo.src} alt={photo.alt} widths={[440, 860]} sizes="(max-width: 899px) 90vw, 430px" loading="lazy" />;
-        })}
-      </div>
+      <Image class="photo" src={seasonPhoto.src} alt={seasonPhoto.alt} widths={[440, 860]} sizes="(max-width: 899px) 90vw, 430px" loading="lazy" />
     </div>
 
     <div class="list-wrap">
@@ -86,12 +80,10 @@ const everyWeek = [
   .eyebrow { margin: 0; color: var(--muted); }
   .month { margin: 0; font: 500 clamp(64px, 8.2vw, 118px)/0.9 var(--font-serif); color: var(--heading); }
   .lead { margin: 6px 0 0; max-width: 26ch; font: italic 600 clamp(20px, 1.8vw, 24px)/1.35 var(--font-serif); color: var(--muted); }
-  .photos { margin-top: 18px; }
   .photo {
-    display: block; width: 100%; height: clamp(220px, 20vw, 270px); object-fit: cover;
+    display: block; margin-top: 18px; width: 100%; height: clamp(220px, 20vw, 270px); object-fit: cover;
     border-radius: 215px 215px 14px 14px;
   }
-  .photo[hidden] { display: none; }
 
   .list-wrap { border-top: 2px solid var(--heading); }
   .list { list-style: none; margin: 0; padding: 0; }
@@ -124,7 +116,7 @@ const everyWeek = [
   @media (max-width: 899px) {
     .block { grid-template-columns: 1fr; gap: 36px; }
     .intro { position: static; }
-    .photos { display: none; }
+    .photo { display: none; }
   }
   /* Phones: "Add to calendar" moves under the event's words. */
   @media (max-width: 560px) {

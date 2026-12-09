@@ -213,7 +213,7 @@ describe("home polish", () => {
     const html = (await readDist()).get("index.html")!;
     const block = html.slice(html.indexOf('id="events"'), html.indexOf("</section>", html.indexOf('id="events"')));
     expect(block).toContain("data-month");
-    expect(block).toMatch(/<img[^>]+data-photo/);
+    expect(block).toMatch(/<img[^>]+alt="An Advent wreath/); // the season photo, not an event's
     expect(block).toContain('href="data:text/calendar');
     expect(block).toContain("Every week");
     expect(block).toContain("Youth Christmas Party");

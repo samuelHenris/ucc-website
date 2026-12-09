@@ -4,8 +4,8 @@ const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /**
  * The events list. The page is built ahead of time, so which events to show is worked out
- * again here from the visitor's real "today": past ones drop off, the month heading follows
- * the list, and the photo is the next event's.
+ * again here from the visitor's real "today": past ones drop off, and the month heading follows
+ * the list.
  */
 export function initEventList(block: HTMLElement, now: Date = new Date()): void {
   const todayIso = toIso(now);
@@ -24,7 +24,5 @@ export function initEventList(block: HTMLElement, now: Date = new Date()): void 
 
   const month = block.querySelector<HTMLElement>("[data-month]");
   if (month) month.textContent = monthHeading(dates.filter((_, i) => shown.has(i)), todayIso);
-  const first = [...shown][0];
-  block.querySelectorAll<HTMLElement>("[data-photo]").forEach((p) => { p.hidden = Number(p.dataset.photo) !== first; });
   block.toggleAttribute("data-empty", shown.size === 0);
 }

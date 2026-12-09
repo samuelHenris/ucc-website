@@ -46,6 +46,8 @@ const data: SiteContent = {
   homeHeroImage: "toolonlahti",
   // Autumn drone view over Töölönlahti (Pexels clip 14028862); the photo shows until it loads.
   homeHeroVideo: "/videos/home.mp4",
+  // Christmas season; swap for another photo in January (Pexels 14745924, free to use, no credit needed).
+  eventsImage: "advent",
   mission: {
     value: {
       statement:

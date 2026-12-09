@@ -1,4 +1,5 @@
 import type { ImageMetadata } from "astro";
+import advent from "../assets/photos/advent.jpg";
 import baptism from "../assets/photos/baptism.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
@@ -36,4 +37,5 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   daniel: { src: daniel, alt: "Daniel Ottoson" },
   miriam: { src: miriam, alt: "Miriam Brown" },
   sean: { src: sean, alt: "Sean de Villiers" },
+  advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
 };
