@@ -24,9 +24,32 @@ export function stripDays(today: Date, n = 14): string[] {
   });
 }
 
-/** The day to open on: the first day from today on that has an event, else today. */
-export function pickDay(days: string[], today: string, eventDates: Set<string>): string {
-  return days.find((d) => d >= today && eventDates.has(d)) ?? today;
+export interface LinePlace { date: string; side: "up" | "down"; col: number; start: number }
+
+/**
+ * Where each event day sits on the two-week line: its day column (0-13), the first of the
+ * three columns its card covers, and whether the card hangs above or below the line.
+ * Sides take turns; a card moves to the other side, or along, when it would touch the
+ * card before it on that side. Days before today and outside the two weeks are left out.
+ */
+export function layoutLine(days: string[], today: string, eventDates: Iterable<string>, span = 3): LinePlace[] {
+  const last = days.length - span;
+  const end = { up: -1, down: -1 };
+  let prefer: LinePlace["side"] = "up";
+  const out: LinePlace[] = [];
+  for (const date of [...new Set(eventDates)].sort()) {
+    const col = days.indexOf(date);
+    if (col < 0 || date < today) continue;
+    const ideal = Math.min(Math.max(col - 1, 0), last);
+    const other = prefer === "up" ? "down" : "up";
+    const side = ideal > end[prefer] ? prefer : ideal > end[other] ? other : end.up <= end.down ? "up" : "down";
+    // Slide right if it still covers its own day; past that the cards may touch.
+    const start = Math.min(Math.max(ideal, Math.min(end[side] + 1, col)), last);
+    out.push({ date, side, col, start });
+    end[side] = start + span - 1;
+    prefer = side === "up" ? "down" : "up";
+  }
+  return out;
 }
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long" });
