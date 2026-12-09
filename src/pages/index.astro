@@ -10,12 +10,6 @@ import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
 
-const forChurch = (slug: string) => content.events.filter((e) => e.church === slug || e.church === "both");
-// Every event: the events strip picks the visitor's two weeks in the browser.
-const lists = [
-  { key: "all", events: content.events },
-  ...content.churches.map((c) => ({ key: c.slug, events: forChurch(c.slug) })),
-];
 ---
 <BaseLayout title="Home" headerVariant="home" overlayHeader>
   <Hero
@@ -24,11 +18,10 @@ const lists = [
     subtitle={content.site.subtitle}
     image={content.homeHeroImage}
     video={content.homeHeroVideo}
-    churchVideos={Object.fromEntries(content.churches.map((c) => [c.slug, c.heroVideo]))}
     height="full"
     buttons={[
-      { label: "UCC Espoo", href: url("/espoo/"), variant: "outline-light", church: "espoo" },
-      { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light", church: "helsinki" },
+      { label: "UCC Espoo", href: url("/espoo/"), variant: "outline-light" },
+      { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light" },
     ]}
   />
   <SundayStrip />
@@ -36,5 +29,5 @@ const lists = [
   <PhotoRing />
   <ChurchCards />
   <AboutPillars />
-  <EventCards lists={lists} />
+  <EventCards events={content.events} />
 </BaseLayout>

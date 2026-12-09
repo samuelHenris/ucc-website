@@ -54,7 +54,3 @@ a { color: inherit; }
   padding: 12px 20px; background: var(--white); color: var(--navy); border-radius: 999px;
 }
 
-/* Home follows the Espoo | Helsinki switch: html[data-church] picks which blocks show. */
-html[data-church] [data-for="all"],
-html:not([data-church="espoo"]) [data-for="espoo"],
-html:not([data-church="helsinki"]) [data-for="helsinki"] { display: none !important; }

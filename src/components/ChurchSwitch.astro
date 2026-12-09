@@ -2,20 +2,15 @@
 import { url } from "../lib/url";
 
 interface Props {
-  home: boolean;
+  /** The church page we're on, if any: its link is marked as current. */
   current?: "espoo" | "helsinki";
 }
-const { home, current } = Astro.props;
+const { current } = Astro.props;
 ---
-<div class="switch t-link" role="group" aria-label="Choose your church" data-church-switch data-home={String(home)} data-current={current ?? ""}>
+<div class="switch t-link" role="group" aria-label="Choose your church" data-church-switch>
   <a href={url("/espoo/")} data-church="espoo" aria-current={String(current === "espoo")}>Espoo</a>
   <a href={url("/helsinki/")} data-church="helsinki" aria-current={String(current === "helsinki")}>Helsinki</a>
 </div>
-
-<script>
-  import { initChurchSwitch } from "../scripts/church-switch";
-  initChurchSwitch(document);
-</script>
 
 <style>
   .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 15px; }

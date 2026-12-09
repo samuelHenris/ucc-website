@@ -2,10 +2,9 @@
 import { content } from "../../content/site";
 import { url } from "../../lib/url";
 
-const mapsLink = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 ---
 <section id="sunday" class="strip" aria-label="Sunday services">
-  <div class="row" data-for="all" data-kind="sunday">
+  <div class="row">
     {content.churches.map((c) => (
       <a class="cell" href={url(`/${c.slug}/`)}>
         <span class="t-eyebrow label">{c.name}</span>
@@ -14,24 +13,6 @@ const mapsLink = (address: string) => `https://www.google.com/maps/search/?api=1
       </a>
     ))}
   </div>
-  {content.churches.map((c) => (
-    <div class="row" data-for={c.slug} data-kind="sunday">
-      <div class="cell">
-        <span class="t-eyebrow label">{c.name} meets</span>
-        <span class="big">{c.service.day}s {c.service.time}</span>
-      </div>
-      <a class="cell" href={mapsLink(c.service.address)} rel="noopener">
-        <span class="t-eyebrow label">Where</span>
-        <span class="small strong">{c.service.venue ? `${c.service.venue}, ` : ""}{c.service.address}</span>
-        <span class="small link">Open in Google Maps</span>
-      </a>
-      <a class="cell" href={url(`/${c.slug}/`)}>
-        <span class="t-eyebrow label">New here?</span>
-        <span class="small strong">{c.cardText}</span>
-        <span class="small link">Visit {c.name}</span>
-      </a>
-    </div>
-  ))}
 </section>
 
 <style>

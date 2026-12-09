@@ -118,12 +118,15 @@ describe("logo and church switch", () => {
     }
   });
 
-  it("Home has a Sunday strip and an events list for each choice", async () => {
-    const html = (await readDist()).get("index.html")!;
-    for (const c of ["all", "espoo", "helsinki"]) {
-      expect(html).toContain(`data-for="${c}" data-kind="sunday"`);
-      expect(html).toContain(`data-for="${c}" data-kind="events"`);
+  it("the switch links go straight to the church pages, on every page", async () => {
+    for (const [page, html] of await readDist()) {
+      const sw = html.slice(html.indexOf("data-church-switch"), html.indexOf("</div>", html.indexOf("data-church-switch")));
+      expect(sw, page).not.toContain("data-home");
+      expect(sw, page).toMatch(/href="\/ucc-website\/espoo\/"[^>]*aria-current="(true|false)"/);
     }
+    const espoo = (await readDist()).get("espoo/index.html")!;
+    const sw = espoo.slice(espoo.indexOf("data-church-switch"));
+    expect(sw).toMatch(/href="\/ucc-website\/espoo\/"[^>]*aria-current="true"/);
   });
 });
 
@@ -170,8 +173,8 @@ describe("Home opens on the Töölönlahti video", () => {
     expect(hero).toContain('src="/ucc-website/videos/home.mp4"');
     expect(hero).toMatch(/<button[^>]*data-hero-pause/);
     expect(hero).toMatch(/<video[^>]*poster="[^"]*toolonlahti/);
-    expect(home).toContain('data-video-espoo="/ucc-website/videos/espoo.mp4"');
-    expect(home).toContain('data-video-helsinki="/ucc-website/videos/helsinki.mp4"');
+    // The switch opens the church pages now; Home keeps its own video.
+    expect(home).not.toContain("data-video-espoo");
   });
   it("uses no photo that needs a credit, so the footer has no credit line", async () => {
     const home = (await readDist()).get("index.html")!;
@@ -197,14 +200,6 @@ describe("home polish", () => {
     }
   });
 
-  it("hero church buttons look the same until a church is chosen", async () => {
-    const html = (await readDist()).get("index.html")!;
-    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="sunday"'));
-    const btns = [...hero.matchAll(/<a[^>]+data-hero-church="(espoo|helsinki)"[^>]*>/g)].map((m) => m[0]);
-    expect(btns.length).toBe(2);
-    const cls = btns.map((b) => b.match(/class="([^"]+)"/)![1].split(/\s+/).filter((c) => c.startsWith("btn--")).join());
-    expect(cls[0]).toBe(cls[1]);
-  });
 
   it("Espoo and Helsinki each have their own video", async () => {
     const pages = await readDist();
@@ -214,21 +209,17 @@ describe("home polish", () => {
     expect(new Set(files).size, String(files)).toBe(2);
   });
 
-  it("Home events are a month heading beside a list, for every choice", async () => {
+  it("Home events are a month heading beside one list of every event", async () => {
     const html = (await readDist()).get("index.html")!;
-    for (const c of ["all", "espoo", "helsinki"]) {
-      const start = html.indexOf(`data-for="${c}" data-kind="events"`);
-      expect(start, c).toBeGreaterThan(0);
-      const end = html.indexOf(`data-kind="events"`, start + 30);
-      const block = html.slice(start, end > 0 ? end : html.indexOf("</section>", start));
-      expect(block, c).toContain("data-month");
-      expect(block, c).toMatch(/data-date="2026-12-\d\d"/);
-      expect(block, c).toMatch(/<img[^>]+data-photo/);
-      expect(block, c).toContain('href="data:text/calendar');
-      expect(block, c).toContain("Every week");
-    }
-    const helsinki = html.slice(html.indexOf('data-for="helsinki" data-kind="events"'));
-    expect(helsinki.slice(0, helsinki.indexOf("</section>"))).not.toContain("Youth Christmas Party");
+    const block = html.slice(html.indexOf('id="events"'), html.indexOf("</section>", html.indexOf('id="events"')));
+    expect(block).toContain("data-month");
+    expect(block).toMatch(/<img[^>]+data-photo/);
+    expect(block).toContain('href="data:text/calendar');
+    expect(block).toContain("Every week");
+    expect(block).toContain("Youth Christmas Party");
+    expect(block).toContain("Carols by Candlelight");
+    const helsinki = (await readDist()).get("helsinki/index.html")!;
+    expect(helsinki.slice(helsinki.indexOf('id="events"'))).not.toContain("Youth Christmas Party");
   });
 });
 
@@ -305,13 +296,6 @@ describe("see-through header over the video", () => {
     const css = readdirSync(`${DIST}/_astro`).filter((f) => f.endsWith(".css")).map((f) => readFileSync(`${DIST}/_astro/${f}`, "utf8")).join("");
     expect(css).toMatch(/\.header-links\[[^\]]+\]\{[^}]*justify-self:center/);
     expect(css).toMatch(/\.header\[[^\]]+\]\{[^}]*grid-template-columns:1fr auto 1fr/);
-  });
-});
-
-describe("Espoo | Helsinki switch on Home", () => {
-  it("does not bring back an earlier choice before the page shows", async () => {
-    const home = (await readDist()).get("index.html")!;
-    expect(home).not.toContain('localStorage.getItem("ucc-church")');
   });
 });
 
