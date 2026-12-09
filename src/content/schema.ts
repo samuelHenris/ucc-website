@@ -1,0 +1,109 @@
+import { z } from "zod";
+
+/** Ids of images in src/content/media.ts. */
+export const mediaIdSchema = z.enum([
+  "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
+  "study", "candles", "motherChild", "shaun", "daniel", "miriam", "sean",
+]);
+export type MediaId = z.infer<typeof mediaIdSchema>;
+
+/** Wording the church has not confirmed yet. */
+const placeholder = <T extends z.ZodType>(inner: T) => z.object({ value: inner, placeholder: z.boolean() });
+
+const link = z.object({ label: z.string().min(1), href: z.string().min(1) });
+const churchSlug = z.enum(["espoo", "helsinki"]);
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const time = z.string().regex(/^\d{2}:\d{2}$/);
+
+export const eventSchema = z.object({
+  name: z.string().min(1),
+  date: isoDate,
+  start: time.optional(),
+  end: time.optional(),
+  place: z.string().min(1),
+  church: z.enum(["espoo", "helsinki", "both"]),
+});
+export type Event = z.infer<typeof eventSchema>;
+
+export const churchSchema = z.object({
+  slug: churchSlug,
+  name: z.string().min(1),
+  tagline: z.string().min(1),
+  subtitle: z.string().min(1),
+  about: z.array(z.string().min(1)).min(1),
+  cardText: z.string().min(1),
+  heroImage: mediaIdSchema,
+  cardImage: mediaIdSchema,
+  welcomeImage: mediaIdSchema,
+  welcomeVideo: z.string().optional(),
+  service: z.object({
+    day: z.string().min(1),
+    time,
+    venue: z.string().optional(),
+    address: z.string().min(1),
+    directions: z.array(z.string().min(1)),
+  }),
+  ministries: z.array(z.object({ name: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
+});
+export type Church = z.infer<typeof churchSchema>;
+
+export const siteSchema = z.object({
+  site: z.object({
+    name: z.string().min(1),
+    tagline: placeholder(z.string().min(1)),
+    subtitle: z.string().min(1),
+    copyright: z.string().min(1),
+    social: z.object({ instagram: z.url(), facebook: z.url() }),
+    bulletinUrl: z.url(),
+    nav: z.array(link),
+    footer: z.array(link),
+  }),
+  homeHeroImage: mediaIdSchema,
+  mission: placeholder(z.object({ statement: z.string().min(1), reference: z.string().optional() })),
+  aboutIntro: z.string().min(1),
+  pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), icon: z.enum(["word", "community", "world"]) })).length(3),
+  churches: z.array(churchSchema).length(2),
+  events: z.array(eventSchema),
+  recurring: z.array(z.object({ name: z.string().min(1), when: z.string().min(1), place: z.string().min(1) })),
+  about: z.object({
+    story: z.array(z.string().min(1)).min(1),
+    beliefs: z.object({
+      intro: z.string().min(1),
+      distinctives: z.array(z.string().min(1)),
+      statementHeadings: z.array(z.string().min(1)),
+    }),
+    leadership: z.array(z.object({
+      name: z.string().min(1),
+      role: z.string().min(1),
+      congregation: z.string().optional(),
+      image: mediaIdSchema.optional(),
+      email: z.email().optional(),
+    })),
+    visitors: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })),
+  }),
+  giving: z.object({
+    accountName: z.string().min(1),
+    iban: z.string().regex(/^FI\d{2}( \d{4}){3} \d{2}$/),
+    permit: z.string().min(1),
+    mobilePayNote: z.string().min(1),
+    cashNote: z.string().min(1),
+  }),
+  contact: z.object({ emails: z.array(z.object({ label: z.string().min(1), address: z.email() })).min(1) }),
+});
+export type SiteContent = z.infer<typeof siteSchema>;
+
+/** Dotted paths of every field still marked as placeholder wording. */
+export function placeholderReport(c: SiteContent): string[] {
+  const out: string[] = [];
+  const walk = (node: unknown, path: string) => {
+    if (node && typeof node === "object") {
+      if ("placeholder" in node && "value" in node) {
+        if ((node as { placeholder: boolean }).placeholder) out.push(path);
+        return;
+      }
+      for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
+    }
+  };
+  walk(c, "");
+  return out;
+}

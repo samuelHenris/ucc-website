@@ -107,6 +107,7 @@ Astro moves to Cloudflare Workers; the content file becomes D1 tables with the s
 1. **Real content.** Use real facts from the current ucclife.fi: service times, addresses, staff names and roles, the current about text, beliefs, and upcoming events. Placeholder wording only where the pastor still has to write it: the tagline and the mission statement (both marked `placeholder: true`).
 2. **Pages beyond the design.** Add simple **Giving** (`/giving/`) and **Contact** (`/contact/`) pages in the same visual style, with real details from ucclife.fi. **Visitors** is a section of the About page. **Bulletin** and **Announcements** are removed from the footer and menu (they move to the planned app).
 3. Footer links therefore: Home, Beliefs (About#beliefs), Visitors (About#visitors), Give, Contact.
+4. **Content decisions from the ucclife.fi review (2026-12-09).** No welcome video or public sermon videos exist (past sermons are password-protected; services are livestreamed through the digital bulletin, ucclife.fi/bulletin/). The church pages keep the designed sections but fill them truthfully: Welcome shows a photo and a "Watch the livestream on Sundays" link; This Sunday shows the next service (date, time, place) with a "Watch live" button. `welcomeVideo` stays optional for when the church records one. Staff on today's site list personal Gmail addresses and phone numbers; the demo shows names and roles but only @ucclife.fi addresses (the senior pastor's external address is also left out).
 
 ## Left to the builder
 
