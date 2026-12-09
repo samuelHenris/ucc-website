@@ -1,10 +1,13 @@
 ---
 import { Image } from "astro:assets";
-import logo from "../assets/logo/logo-white.png";
-import mark from "../assets/logo/mark-white.png";
+import logoBlue from "../assets/logo/logo-blue.png";
+import logoWhite from "../assets/logo/logo-white.png";
+import markBlue from "../assets/logo/mark-blue.png";
+import markWhite from "../assets/logo/mark-white.png";
 import { content } from "../content/site";
 import { url } from "../lib/url";
 import ChurchSwitch from "./ChurchSwitch.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 
 interface Props {
   variant: "home" | "page";
@@ -13,51 +16,76 @@ interface Props {
 
 const { variant, church } = Astro.props;
 const here = Astro.url.pathname;
+const alt = "United Community Church logo";
 ---
-<header class:list={["header", `header--${variant}`]}>
+<header class="header">
   <a class="brand" href={url("/")} aria-label={`${content.site.name}, home`}>
-    <Image class="logo" src={logo} alt="United Community Church logo" height={44} densities={[1, 2]} />
-    <Image class="mark" src={mark} alt="United Community Church logo" width={40} densities={[1, 2]} />
+    <Image class="logo logo-day" src={logoBlue} alt={alt} height={46} densities={[1, 2]} />
+    <Image class="logo logo-night" src={logoWhite} alt={alt} height={46} densities={[1, 2]} />
+    <Image class="mark logo-day" src={markBlue} alt={alt} width={40} densities={[1, 2]} />
+    <Image class="mark logo-night" src={markWhite} alt={alt} width={40} densities={[1, 2]} />
   </a>
-  <nav class="nav t-nav" aria-label="Main">
-    {content.site.nav.map((item) => (
-      <a href={url(item.href)} aria-current={here === url(item.href) ? "page" : undefined}>{item.label}</a>
-    ))}
-    <button type="button" class="t-nav" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
-  </nav>
-  <div class="end">
+  <div class="centre" data-header-center>
+    <nav class="nav t-nav" aria-label="Main">
+      {content.site.nav.map((item) => (
+        <a href={url(item.href)} aria-current={here === url(item.href) ? "page" : undefined}>{item.label}</a>
+      ))}
+      <button type="button" class="t-nav" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
+    </nav>
     <ChurchSwitch home={variant === "home"} current={church} />
+  </div>
+  <div class="end">
+    <ThemeToggle />
     <button type="button" class="menu-button t-nav" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
   </div>
 </header>
 
 <style>
   .header {
+    position: sticky; top: 0; z-index: 40; min-height: var(--header-h);
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
-    padding: 18px 64px; background: var(--navy-deep); color: var(--white);
+    padding: 12px 48px; background: var(--page); color: var(--heading);
+    border-bottom: 1px solid var(--line);
   }
   .brand { justify-self: start; display: flex; align-items: center; }
-  .logo { height: 44px; width: auto; }
-  .mark { display: none; width: 40px; height: 40px; }
-  .nav { display: flex; gap: 40px; align-items: center; }
-  .nav a, .nav button, .menu-button {
-    color: var(--white); text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer;
+  .logo { height: 46px; width: auto; }
+  .mark { width: 40px; height: 40px; }
+  .logo-night { display: none; }
+  .mark { display: none !important; }
+  :global(html[data-theme="dark"]) .logo-day { display: none; }
+  :global(html[data-theme="dark"]) .logo.logo-night { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .logo-day { display: none; }
+    :global(html:not([data-theme="light"])) .logo.logo-night { display: block; }
   }
-  .nav a[aria-current="page"] { color: var(--soft); }
-  .nav a:hover, .nav button:hover { color: var(--soft); }
-  .end { justify-self: end; display: flex; align-items: center; gap: 20px; }
+  .centre { display: flex; align-items: center; gap: 36px; }
+  .nav { display: flex; gap: 32px; align-items: center; }
+  .nav a, .nav button, .menu-button {
+    color: var(--heading); text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer;
+  }
+  .nav a[aria-current="page"] { color: var(--muted); text-decoration: underline; text-underline-offset: 6px; }
+  .nav a:hover, .nav button:hover, .menu-button:hover { color: var(--muted); }
+  .end { justify-self: end; display: flex; align-items: center; gap: 14px; }
   .menu-button { display: none; min-height: 44px; }
 
-  @media (max-width: 1100px) {
-    .header { padding: 16px 32px; }
-    .nav { gap: 28px; }
-    .logo { display: none; }
-    .mark { display: block; }
+  @media (max-width: 1150px) {
+    .header { padding: 12px 24px; }
+    .logo { display: none !important; }
+    .mark.logo-day { display: block !important; }
+    :global(html[data-theme="dark"]) .mark.logo-day { display: none !important; }
+    :global(html[data-theme="dark"]) .mark.logo-night { display: block !important; }
+    .centre { gap: 24px; }
+    .nav { gap: 22px; }
   }
-  @media (max-width: 700px) {
-    .header { grid-template-columns: auto 1fr; padding: 12px 16px; }
+  @media (max-width: 1150px) and (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .mark.logo-day { display: none !important; }
+    :global(html:not([data-theme="light"])) .mark.logo-night { display: block !important; }
+  }
+  @media (max-width: 760px) {
+    .header { grid-template-columns: auto 1fr auto; padding: 10px 14px; gap: 10px; }
     .nav { display: none; }
-    .end { gap: 14px; }
+    .centre { justify-self: center; }
+    .end { gap: 8px; }
     .menu-button { display: block; }
   }
 </style>

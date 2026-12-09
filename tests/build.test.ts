@@ -126,3 +126,23 @@ describe("logo and church switch", () => {
     }
   });
 });
+
+describe("warm header", () => {
+  it("every page has both logos, the day/night toggle, and the switch beside the nav", async () => {
+    for (const [page, html] of await readDist()) {
+      expect(html, page).toMatch(/<img[^>]+class="[^"]*logo-day/);
+      expect(html, page).toMatch(/<img[^>]+class="[^"]*logo-night/);
+      expect(html, page).toContain("data-theme-toggle");
+      const start = html.indexOf("data-header-center");
+      const centre = html.slice(start, html.indexOf("data-theme-toggle"));
+      expect(start, page).toBeGreaterThan(0);
+      expect(centre, page).toContain("Giving");
+      expect(centre, page).toContain("data-church-switch");
+    }
+  });
+
+  it("Home has a full-screen hero", async () => {
+    const html = (await readDist()).get("index.html")!;
+    expect(html).toMatch(/id="hero"[^>]*class="[^"]*hero--full|class="[^"]*hero--full[^"]*"[^>]*id="hero"/);
+  });
+});

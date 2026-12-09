@@ -38,14 +38,14 @@ const mapsLink = (address: string) => `https://www.google.com/maps/search/?api=1
 
 <style>
   .places { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; text-align: left; }
-  .place { background: var(--white); border-radius: var(--radius-card); padding: 40px; display: flex; flex-direction: column; gap: 12px; }
-  .place h3 { color: var(--navy); }
-  .when { color: var(--slate); }
+  .place { background: var(--surface); border-radius: var(--radius-card); padding: 40px; display: flex; flex-direction: column; gap: 12px; }
+  .place h3 { color: var(--heading); }
+  .when { color: var(--muted); }
   .address { font-weight: 700; }
   .directions { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-  .map { margin-top: auto; padding-top: 8px; color: var(--navy); font-weight: 700; }
+  .map { margin-top: auto; padding-top: 8px; color: var(--heading); font-weight: 700; }
   .emails { list-style: none; padding: 0; margin: 0 auto 32px; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 64px; }
-  .emails .t-eyebrow { color: var(--slate); margin-bottom: 6px; }
-  .emails a, .social a { color: var(--navy); }
+  .emails .t-eyebrow { color: var(--muted); margin-bottom: 6px; }
+  .emails a, .social a { color: var(--heading); }
   @media (max-width: 900px) { .places { grid-template-columns: 1fr; } .place { padding: 24px; } }
 </style>

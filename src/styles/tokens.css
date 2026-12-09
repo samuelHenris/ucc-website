@@ -16,3 +16,51 @@
   --section-y: clamp(64px, 8vw, 120px);
   --content: 1200px;
 }
+
+/*
+ * Role colours: what light sections use, so night mode can swap them in one place.
+ * Photo areas, the footer and the menu keep the fixed brand colours above in both modes.
+ */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #ffffff;
+  --band: #e1e5ea;
+  --heading: #314660;
+  --text: #4d4d4d;
+  --muted: #597291;
+  --line: #e1e5ea;
+  --accent: #314660;
+  --accent-hover: #18222f;
+  --on-accent: #ffffff;
+  --header-h: 80px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0f1620;
+  --surface: #1a2432;
+  --band: #141d29;
+  --heading: #dde6f0;
+  --text: #c3ccd7;
+  --muted: #a3b4c8;
+  --line: #273446;
+  --accent: #dde6f0;
+  --accent-hover: #ffffff;
+  --on-accent: #18222f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0f1620;
+    --surface: #1a2432;
+    --band: #141d29;
+    --heading: #dde6f0;
+    --text: #c3ccd7;
+    --muted: #a3b4c8;
+    --line: #273446;
+    --accent: #dde6f0;
+    --accent-hover: #ffffff;
+    --on-accent: #18222f;
+  }
+}
+@media (max-width: 700px) { :root { --header-h: 68px; } }

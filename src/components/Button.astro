@@ -25,10 +25,10 @@ const { href, variant, size = "md", ...rest } = Astro.props;
     transition: background-color 0.15s, color 0.15s;
   }
   .btn--sm { padding: 14px 28px; }
-  .btn--solid { background: var(--navy); color: var(--white); }
-  .btn--solid:hover { background: var(--navy-deep); }
-  .btn--outline { border-color: var(--navy); color: var(--navy); }
-  .btn--outline:hover { background: var(--navy); color: var(--white); }
+  .btn--solid { background: var(--accent); color: var(--on-accent); }
+  .btn--solid:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn--outline { border-color: var(--accent); color: var(--heading); }
+  .btn--outline:hover { background: var(--accent); color: var(--on-accent); }
   .btn--solid-light { background: var(--white); color: var(--navy); }
   .btn--solid-light:hover { background: var(--mist); }
   .btn--outline-light { border-color: var(--white); color: var(--white); }

@@ -35,22 +35,22 @@ const mapsLink = (address: string) => `https://www.google.com/maps/search/?api=1
 </section>
 
 <style>
-  .strip { background: var(--white); border-bottom: 1px solid var(--mist); }
+  .strip { background: var(--surface); border-bottom: 1px solid var(--line); }
   .row { max-width: var(--content); margin: 0 auto; display: flex; justify-content: center; }
   .cell {
     flex: 1 1 0; max-width: 420px; padding: 28px 32px; display: flex; flex-direction: column; gap: 6px;
-    text-align: center; align-items: center; color: var(--ink); text-decoration: none;
+    text-align: center; align-items: center; color: var(--text); text-decoration: none;
   }
-  .cell + .cell { border-left: 1px solid var(--mist); }
-  a.cell:hover .big, a.cell:hover .link { color: var(--slate); }
-  .label { color: var(--slate); }
-  .big { font-family: var(--font-serif); font-weight: 600; font-size: clamp(26px, 2.4vw, 32px); color: var(--navy); line-height: 1.1; }
+  .cell + .cell { border-left: 1px solid var(--line); }
+  a.cell:hover .big, a.cell:hover .link { color: var(--muted); }
+  .label { color: var(--muted); }
+  .big { font-family: var(--font-serif); font-weight: 600; font-size: clamp(26px, 2.4vw, 32px); color: var(--heading); line-height: 1.1; }
   .small { font-size: 15px; line-height: 1.5; }
-  .strong { color: var(--navy); }
-  .link { font-weight: 700; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+  .strong { color: var(--heading); }
+  .link { font-weight: 700; color: var(--heading); text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 800px) {
     .row { flex-direction: column; }
     .cell { max-width: none; padding: 20px 24px; }
-    .cell + .cell { border-left: 0; border-top: 1px solid var(--mist); }
+    .cell + .cell { border-left: 0; border-top: 1px solid var(--line); }
   }
 </style>

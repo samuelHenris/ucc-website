@@ -31,6 +31,10 @@ const {
     <link rel="icon" href={url("/favicon.ico")} sizes="any" />
     <link rel="icon" type="image/png" href={url("/favicon-32.png")} />
     <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
+    <script is:inline>
+      // Apply the saved day/night choice before the page paints.
+      try { var t = localStorage.getItem("ucc-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
     {headerVariant === "home" && (
       <script is:inline>
         // Apply the remembered church before the page paints, so Home never flickers.

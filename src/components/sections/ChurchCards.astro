@@ -27,11 +27,11 @@ const churches = [...content.churches].sort((a) => (a.slug === "helsinki" ? -1 :
 
 <style>
   .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; text-align: left; }
-  .card { background: var(--white); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; }
+  .card { background: var(--surface); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; }
   .card-photo { width: 100%; height: 280px; object-fit: cover; }
   .card-body { padding: 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; flex: 1; }
   .card-body :global(.btn) { margin-top: auto; }
-  .card-meta { color: var(--slate); }
+  .card-meta { color: var(--muted); }
   @media (max-width: 900px) {
     .cards { grid-template-columns: 1fr; gap: 28px; }
     .card-photo { height: 180px; }

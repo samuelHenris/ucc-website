@@ -58,19 +58,19 @@ const g = content.giving;
 
 <style>
   .bank {
-    max-width: 720px; margin: 0 auto; background: var(--mist); border-radius: var(--radius-card);
+    max-width: 720px; margin: 0 auto; background: var(--band); border-radius: var(--radius-card);
     padding: clamp(28px, 5vw, 56px); display: flex; flex-direction: column; align-items: center; gap: 10px;
   }
-  .label { color: var(--slate); margin-top: 12px; }
+  .label { color: var(--muted); margin-top: 12px; }
   .iban {
-    font-family: var(--font-sans); font-weight: 700; color: var(--navy); font-variant-numeric: lining-nums tabular-nums;
+    font-family: var(--font-sans); font-weight: 700; color: var(--heading); font-variant-numeric: lining-nums tabular-nums;
     font-size: clamp(22px, 3.4vw, 34px); letter-spacing: 0.1em; line-height: 1.2; user-select: all;
   }
   .copy {
-    margin-top: 8px; background: var(--navy); color: var(--white); border: 1.5px solid var(--navy);
+    margin-top: 8px; background: var(--accent); color: var(--on-accent); border: 1.5px solid var(--accent);
     border-radius: 999px; padding: 14px 28px; cursor: pointer;
   }
-  .copy:hover { background: var(--navy-deep); }
-  .status { min-height: 1.7em; color: var(--slate); }
-  .permit { color: var(--slate); }
+  .copy:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .status { min-height: 1.7em; color: var(--muted); }
+  .permit { color: var(--muted); }
 </style>

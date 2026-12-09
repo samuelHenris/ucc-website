@@ -18,14 +18,14 @@ const { home, current } = Astro.props;
 </script>
 
 <style>
-  .switch { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.35); font-size: 12px; letter-spacing: 0.14em; }
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font-size: 12px; letter-spacing: 0.14em; }
   .switch a {
-    display: grid; place-items: center; min-height: 44px; padding: 0 16px;
-    color: var(--soft); text-decoration: none; transition: background-color 0.2s, color 0.2s;
+    display: grid; place-items: center; min-height: 38px; padding: 0 16px; border-radius: 999px;
+    color: var(--muted); text-decoration: none; transition: background-color 0.2s, color 0.2s;
   }
-  .switch a:hover { color: var(--white); }
-  .switch a[aria-current="true"] { background: var(--white); color: var(--navy-deep); }
-  .switch a:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-  @media (max-width: 700px) { .switch a { padding: 0 10px; font-size: 11px; letter-spacing: 0.1em; } }
+  .switch a:hover { color: var(--heading); }
+  .switch a[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
+  .switch a:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+  @media (max-width: 760px) { .switch a { padding: 0 11px; font-size: 11px; letter-spacing: 0.1em; } }
   @media (prefers-reduced-motion: reduce) { .switch a { transition: none; } }
 </style>
