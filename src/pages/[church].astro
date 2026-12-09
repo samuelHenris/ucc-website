@@ -1,0 +1,40 @@
+---
+import ChurchAbout from "../components/sections/ChurchAbout.astro";
+import EventCards from "../components/sections/EventCards.astro";
+import Hero from "../components/sections/Hero.astro";
+import Ministries from "../components/sections/Ministries.astro";
+import ThisSunday from "../components/sections/ThisSunday.astro";
+import Welcome from "../components/sections/Welcome.astro";
+import type { Church } from "../content/schema";
+import { content } from "../content/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { upcomingEvents } from "../lib/events";
+
+export function getStaticPaths() {
+  return content.churches.map((church) => ({ params: { church: church.slug }, props: { church } }));
+}
+
+const { church } = Astro.props as { church: Church };
+const events = upcomingEvents(content.events.filter((e) => e.church === church.slug || e.church === "both"), new Date(), 3);
+---
+<BaseLayout title={church.name} description={`${church.name}: ${church.tagline}. ${church.service.day}s at ${church.service.time}.`}>
+  <Hero
+    id="top"
+    title={church.name}
+    tagline={church.tagline}
+    subtitle={church.subtitle}
+    image={church.heroImage}
+    height="medium"
+    buttons={[
+      { label: "About", href: "#about", variant: "solid-light" },
+      { label: "Welcome", href: "#welcome", variant: "outline-light" },
+      { label: "Sermons", href: "#this-sunday", variant: "outline-light" },
+      { label: "Ministries", href: "#ministries", variant: "outline-light" },
+    ]}
+  />
+  <ChurchAbout church={church} />
+  <Welcome church={church} />
+  <ThisSunday church={church} />
+  <Ministries church={church} />
+  <EventCards events={events} />
+</BaseLayout>

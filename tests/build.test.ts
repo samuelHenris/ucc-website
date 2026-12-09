@@ -44,3 +44,35 @@ describe("home page", () => {
     expect(hero).toContain('href="/ucc-website/helsinki/"');
   });
 });
+
+describe("church pages", () => {
+  it("builds a page for each congregation", async () => {
+    const pages = await readDist();
+    expect(pages.has("espoo/index.html")).toBe(true);
+    expect(pages.has("helsinki/index.html")).toBe(true);
+  });
+
+  it("has the designed sections in order", async () => {
+    const pages = await readDist();
+    for (const page of ["espoo/index.html", "helsinki/index.html"]) {
+      const pos = idOrder(pages.get(page) ?? "", ["about", "welcome", "this-sunday", "ministries", "events"]);
+      expect(pos.every((p) => p >= 0), `${page} ${pos}`).toBe(true);
+      expect([...pos].sort((a, b) => a - b), page).toEqual(pos);
+    }
+  });
+
+  it("shows each congregation's service time and address", async () => {
+    const pages = await readDist();
+    const espoo = pages.get("espoo/index.html") ?? "";
+    const helsinki = pages.get("helsinki/index.html") ?? "";
+    expect(espoo).toContain("10:30");
+    expect(espoo).toContain("Matinkartanontie 13 C");
+    expect(helsinki).toContain("16:00");
+    expect(helsinki).toContain("Annankatu 7");
+  });
+
+  it("embeds no YouTube player while no welcome video is set", async () => {
+    const pages = await readDist();
+    for (const page of ["espoo/index.html", "helsinki/index.html"]) expect(pages.get(page) ?? "").not.toContain("<iframe");
+  });
+});

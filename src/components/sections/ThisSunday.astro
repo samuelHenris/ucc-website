@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import { media } from "../../content/media";
+import type { Church } from "../../content/schema";
+import { content } from "../../content/site";
+import { nextSunday } from "../../lib/events";
+import Button from "../Button.astro";
+
+interface Props { church: Church }
+const { church } = Astro.props;
+const photo = media[church.heroImage];
+const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(nextSunday(new Date()));
+---
+<section id="this-sunday" class="section">
+  <h2 class="t-section section-title">This Sunday</h2>
+  <article class="card container">
+    <Image class="thumb" src={photo.src} alt={photo.alt} widths={[560, 780]} sizes="(max-width: 900px) 100vw, 560px" />
+    <div class="info">
+      <p class="t-eyebrow meta">{date} · {church.service.time}</p>
+      <h3 class="t-card">Sunday Service</h3>
+      <p>{church.service.venue ? `${church.service.venue}, ` : ""}{church.service.address}</p>
+      <Button href={content.site.bulletinUrl} variant="solid">Watch live</Button>
+    </div>
+  </article>
+</section>
+
+<style>
+  .card {
+    max-width: 960px; display: grid; grid-template-columns: 560px 1fr; text-align: left;
+    background: var(--mist); border-radius: var(--radius-card); overflow: hidden;
+  }
+  .thumb { width: 100%; height: 100%; min-height: 320px; object-fit: cover; }
+  .info { padding: 40px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; }
+  .meta { color: var(--slate); }
+  @media (max-width: 900px) {
+    .card { grid-template-columns: 1fr; }
+    .thumb { min-height: 0; height: 200px; }
+    .info { padding: 24px; }
+  }
+</style>

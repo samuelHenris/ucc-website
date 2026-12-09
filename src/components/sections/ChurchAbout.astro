@@ -1,0 +1,19 @@
+---
+import type { Church } from "../../content/schema";
+
+interface Props { church: Church }
+const { church } = Astro.props;
+const s = church.service;
+---
+<section id="about" class="section">
+  <h2 class="t-section section-title">About {church.name}</h2>
+  <div class="text">
+    {church.about.map((p) => <p class="t-body-lg">{p}</p>)}
+  </div>
+  <p class="t-eyebrow when">{s.day}s at {s.time}{s.venue ? ` · ${s.venue}` : ""} · {s.address}</p>
+</section>
+
+<style>
+  .text { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
+  .when { color: var(--slate); margin-top: 32px; line-height: 1.8; }
+</style>
