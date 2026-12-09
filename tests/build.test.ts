@@ -336,4 +336,10 @@ describe("Our Churches on one metro line", () => {
     expect(sec).toContain("Kamppi, downtown");
     expect(sec).toContain("About 20 minutes apart on the west metro");
   });
+  it("lines the two churches up row by row (shared subgrid rows), not by text length", async () => {
+    await readDist();
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const css = readdirSync(`${DIST}/_astro`).filter((f) => f.endsWith(".css")).map((f) => readFileSync(`${DIST}/_astro/${f}`, "utf8")).join("");
+    expect(css).toMatch(/\.card\[[^\]]+\]\{[^}]*grid-template-rows:subgrid/);
+  });
 });

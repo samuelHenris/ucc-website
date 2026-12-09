@@ -132,4 +132,29 @@ const icons: Record<Icon, string> = {
     .card { flex-direction: column; align-items: stretch; }
     .card-photo { width: 100%; max-width: 260px; height: 300px; border-radius: 130px 130px 12px 12px; }
   }
+
+  /* Side by side: both churches share one set of rows (subgrid), so the names,
+     descriptions, details, buttons and photos line up across the two columns
+     however much each text wraps. */
+  @media (min-width: 801px) {
+    .cards { grid-template-rows: repeat(6, auto); row-gap: 0; }
+    .card {
+      display: grid; grid-row: span 6; grid-template-rows: subgrid;
+      grid-template-columns: auto minmax(0, 1fr); row-gap: 0; column-gap: clamp(24px, 3vw, 40px); align-items: start;
+    }
+    .card-body { display: contents; }
+    .card-body > * { grid-column: 2; }
+    .card-photo { grid-column: 1; grid-row: 1 / span 5; align-self: stretch; height: 100%; min-height: 330px; }
+    .meta { grid-row: 1; margin-bottom: 10px; }
+    .name { grid-row: 2; margin-bottom: 10px; }
+    .feel { grid-row: 3; margin-bottom: 16px; }
+    .details { grid-row: 4; }
+    .plan { grid-row: 5; margin-top: 20px; justify-self: start; }
+  }
+  @media (min-width: 801px) and (max-width: 1100px) {
+    .card { grid-template-columns: minmax(0, 1fr); }
+    .card-body > * { grid-column: 1; }
+    .card-photo { grid-row: 1; align-self: start; margin-bottom: 24px; }
+    .meta { grid-row: 2; } .name { grid-row: 3; } .feel { grid-row: 4; } .details { grid-row: 5; } .plan { grid-row: 6; }
+  }
 </style>
