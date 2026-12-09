@@ -23,7 +23,7 @@ const icons: Record<Icon, string> = {
     <div class="cards">
       {churches.map((c) => (
         <article class="card" data-church={c.slug}>
-          <Image class="card-photo" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[200, 400]} sizes="(max-width: 800px) 96px, 168px" />
+          <Image class="card-photo" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[240, 480]} sizes="(max-width: 520px) 100vw, 230px" />
           <div class="card-body">
             <p class="t-eyebrow meta">{c.map.area} · {c.service.day}s {c.service.time}</p>
             <h3 class="t-card name">{c.name}</h3>
@@ -54,37 +54,44 @@ const icons: Record<Icon, string> = {
 </section>
 
 <style>
-  .churches { background: var(--navy-deep); color: var(--soft); --gap: clamp(24px, 4vw, 64px); }
+  .churches {
+    background: var(--navy-deep); color: var(--soft); --gap: clamp(24px, 4vw, 64px);
+    /* Middle of the arched photo (230px + 6px frame each side): the stem and stop sit under it. */
+    --photo-mid: 121px;
+  }
   .eyebrow { margin: 0 0 14px; color: #a3b4c8; }
   .churches .section-title { color: var(--white); }
   .map { max-width: var(--content); margin: 0 auto; text-align: left; }
 
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-  .card {
-    position: relative; display: flex; gap: 24px; align-items: flex-start;
-    padding: 24px; background: var(--surface); border-radius: var(--radius-card); color: var(--text);
-    border: 1px solid rgba(194, 203, 214, 0.16);
-  }
-  /* A short stem from the card down to its stop on the line. */
+  /* No box: an arched church-window photo with the words beside it on the navy. */
+  .card { position: relative; display: flex; gap: clamp(24px, 3vw, 40px); align-items: flex-end; color: var(--soft); }
+  /* A short stem from the middle of each church down to its stop on the line. */
   .card::after {
-    content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 44px; margin-left: -1px; background: var(--slate);
+    content: ""; position: absolute; left: var(--photo-mid); top: 100%; width: 2px; height: 44px; margin-left: -1px; background: var(--slate);
   }
-  .card-photo { width: 168px; height: 168px; flex-shrink: 0; border-radius: 12px; object-fit: cover; }
-  .card-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .meta { margin: 0; color: var(--muted); }
-  .name { margin: 0; }
-  .feel { margin: 0; font: italic 600 19px/1.35 var(--font-serif); color: var(--text); }
-  .details { list-style: none; margin: 8px 0 4px; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-  .details li { display: flex; gap: 10px; align-items: flex-start; font: 400 15px/1.45 var(--font-sans); }
-  .details svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--muted); }
+  .card-photo {
+    width: 230px; height: 330px; flex-shrink: 0; object-fit: cover;
+    border-radius: 115px 115px 14px 14px; border: 6px solid #2a3a50;
+  }
+  .card-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .meta { margin: 0; color: #a3b4c8; }
+  .name { margin: 0; font: 600 clamp(36px, 3.4vw, 48px)/1 var(--font-serif); color: var(--white); }
+  .feel { margin: 0 0 6px; font: italic 600 21px/1.35 var(--font-serif); color: var(--soft); }
+  .details { list-style: none; margin: 0; padding: 0; }
+  .details li {
+    display: flex; gap: 12px; align-items: center; padding: 12px 0;
+    border-top: 1px solid rgba(194, 203, 214, 0.22); font: 400 16px/1.45 var(--font-sans); color: var(--mist);
+  }
+  .details svg { width: 20px; height: 20px; flex-shrink: 0; color: #a3b4c8; }
   .plan {
-    align-self: flex-start; margin-top: 6px; color: var(--heading);
-    text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px;
+    align-self: flex-start; margin-top: 10px; padding: 13px 26px; border: 1.5px solid var(--white); border-radius: 999px;
+    color: var(--white); text-decoration: none; transition: background-color 0.15s, color 0.15s;
   }
-  .plan:hover { color: var(--muted); }
+  .plan:hover { background: var(--white); color: var(--navy); }
 
   /* The metro line: pins sit under the middle of each card. */
-  .rail { position: relative; height: 96px; margin: 44px calc(25% - var(--gap) / 4) 0; }
+  .rail { position: relative; height: 96px; margin: 44px calc((100% - var(--gap)) / 2 - var(--photo-mid)) 0 var(--photo-mid); }
   .line { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 3px; background: var(--slate); }
   .stop {
     position: absolute; top: 10px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box;
@@ -101,26 +108,28 @@ const icons: Record<Icon, string> = {
   .label--end { left: 100%; }
   .note { margin: 8px 0 0; text-align: center; color: var(--soft); }
 
-  @media (max-width: 1000px) {
-    .card { flex-direction: column; }
-    .card-photo { width: 100%; height: 180px; }
+  @media (max-width: 1100px) {
+    .churches { --photo-mid: 106px; }
+    .card::after { display: none; }
+    .card { flex-direction: column; align-items: flex-start; }
+    .card-photo { width: 200px; height: 270px; border-radius: 100px 100px 14px 14px; }
   }
 
   /* Phones: the line runs down the left, one stop per church. */
   @media (max-width: 800px) {
-    .cards { grid-template-columns: 1fr; gap: 28px; position: relative; padding-left: 36px; }
+    .cards { grid-template-columns: 1fr; gap: 48px; position: relative; padding-left: 36px; }
     .cards::before { content: ""; position: absolute; left: 9px; top: 40px; bottom: 40px; width: 5px; border-radius: 3px; background: var(--slate); }
-    .card { flex-direction: row; padding: 18px; gap: 16px; }
+    .card { flex-direction: row; align-items: flex-end; gap: 20px; }
     .card::after {
-      left: -36px; top: 28px; width: 24px; height: 24px; margin: 0; box-sizing: border-box;
+      display: block; left: -36px; top: 28px; width: 24px; height: 24px; margin: 0; box-sizing: border-box;
       border-radius: 50%; background: var(--white); border: 6px solid var(--navy); box-shadow: 0 0 0 3px var(--white);
     }
-    .card-photo { width: 96px; height: 96px; }
+    .card-photo { width: 140px; height: 200px; border-radius: 70px 70px 12px 12px; border-width: 4px; }
     .rail { display: none; }
-    .note { margin-top: 24px; }
+    .note { margin-top: 32px; }
   }
-  @media (max-width: 520px) {
-    .card { flex-direction: column; }
-    .card-photo { width: 100%; height: 150px; }
+  @media (max-width: 560px) {
+    .card { flex-direction: column; align-items: stretch; }
+    .card-photo { width: 100%; max-width: 260px; height: 300px; border-radius: 130px 130px 12px 12px; }
   }
 </style>
