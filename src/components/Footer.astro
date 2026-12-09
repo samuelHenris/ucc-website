@@ -1,22 +1,68 @@
 ---
 import { media } from "../content/media";
 import { content } from "../content/site";
+import { url } from "../lib/url";
 
 const credits = Object.values(media).flatMap((m) => (m.credit ? [m.credit] : []));
-import { url } from "../lib/url";
+// West to east, as on the metro line: Espoo first.
+const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
+const year = content.site.copyright;
 ---
 <footer class="footer">
-  <p class="t-wordmark">{content.site.name}</p>
-  <nav aria-label="Footer">
-    <ul class="links t-nav">
-      {content.site.footer.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}
-    </ul>
-  </nav>
-  <ul class="links social t-nav">
-    <li><a href={content.site.social.instagram} rel="noopener">Instagram</a></li>
-    <li><a href={content.site.social.facebook} rel="noopener">Facebook</a></li>
-  </ul>
-  <p class="copyright">{content.site.copyright}</p>
+  <div class="inner">
+    <div class="brand">
+      <a class="logo-link" href={url("/")}>
+        <img class="logo" src={url("/logo/logo-white.png")} alt="United Community Church logo" width="226" height="56" loading="lazy" />
+      </a>
+      <p class="about">{content.site.subtitle}.</p>
+      <ul class="social">
+        <li>
+          <a href={content.site.social.instagram} rel="noopener" aria-label="UCC on Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </li>
+        <li>
+          <a href={content.site.social.facebook} rel="noopener" aria-label="UCC on Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <h2 class="t-eyebrow head">Sundays</h2>
+      <ol class="stops">
+        {churches.map((c) => (
+          <li class="stop">
+            <a class="church" href={url(`/${c.slug}/`)}>{c.name}</a>
+            <span class="time">{c.service.day}s {c.service.time}</span>
+            <span class="where">{c.service.venue ? `${c.service.venue}, ` : ""}{c.service.address}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <nav class="col" aria-label="Footer">
+      <h2 class="t-eyebrow head">Explore</h2>
+      <ul class="list">
+        {content.site.footer.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="col">
+      <h2 class="t-eyebrow head">Get in touch</h2>
+      <ul class="list mail">
+        {content.contact.emails.map((e) => (
+          <li><span class="label">{e.label}</span><a href={`mailto:${e.address}`}>{e.address}</a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <p class="copyright">{year}</p>
+    <a class="top" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
   {credits.length > 0 && (
     <p class="credits">
       {credits.map((c) => (
@@ -28,20 +74,68 @@ import { url } from "../lib/url";
 
 <style>
   .footer {
-    background: var(--navy-deep); color: var(--white);
-    padding: 64px var(--pad-x); text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 24px;
+    /* A shade deeper than the navy bands above, so it reads as its own place. */
+    background: #111923; color: var(--soft); border-top: 1px solid rgba(194, 203, 214, 0.12);
+    padding: clamp(56px, 7vw, 88px) var(--pad-x) 28px; text-align: left;
   }
-  .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 32px; }
-  .links a { color: var(--soft); text-decoration: none; }
-  .links a:hover { color: var(--white); }
-  .social { gap: 16px 24px; font-size: 12px; }
-  .copyright { color: var(--soft); }
-  .credits { margin: -8px 0 0; font-size: 12px; color: var(--soft); opacity: 0.8; }
+  .inner {
+    max-width: var(--content); margin: 0 auto;
+    display: grid; grid-template-columns: 1.35fr 1.25fr 0.7fr 1fr; gap: clamp(32px, 4vw, 64px);
+  }
+  .logo-link { display: inline-block; }
+  .logo { display: block; height: 56px; width: auto; }
+  .about { margin: 22px 0 0; max-width: 30ch; font: italic 600 19px/1.4 var(--font-serif); color: var(--soft); }
+  .social { list-style: none; display: flex; gap: 12px; margin: 26px 0 0; padding: 0; }
+  .social a {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 1.5px solid rgba(194, 203, 214, 0.35); color: var(--white); transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .social a:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+  .social svg { width: 20px; height: 20px; }
+
+  .head { margin: 6px 0 22px; color: #a3b4c8; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .list a, .church { color: var(--white); text-decoration: none; text-underline-offset: 5px; }
+  .list a:hover, .church:hover { text-decoration: underline; }
+  .mail li { display: flex; flex-direction: column; gap: 4px; }
+  .label { font-size: 13px; color: #8ea0b6; }
+
+  /* The two Sunday services as two stops on a little metro line, like Our Churches. */
+  .stops { list-style: none; margin: 0; padding: 0 0 0 30px; position: relative; display: flex; flex-direction: column; gap: 26px; }
+  .stop { position: relative; display: flex; flex-direction: column; gap: 4px; }
+  .stop::before {
+    content: ""; position: absolute; left: -30px; top: 3px; width: 17px; height: 17px; box-sizing: border-box;
+    border-radius: 50%; background: var(--white); border: 5px solid var(--navy); box-shadow: 0 0 0 2px var(--white);
+  }
+  /* Line from each stop down to the next one, ending at the last stop. */
+  .stop:not(:last-child)::after {
+    content: ""; position: absolute; left: -23px; top: 11px; width: 3px; height: calc(100% + 26px); background: var(--slate);
+  }
+  .stop::before { z-index: 1; }
+  .church { font: 600 23px/1.1 var(--font-serif); }
+  .time { font: 700 11px/1.4 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: #a3b4c8; }
+  .where { font-size: 14px; line-height: 1.5; color: var(--soft); }
+
+  .bottom {
+    max-width: var(--content); margin: clamp(48px, 6vw, 72px) auto 0; padding-top: 24px;
+    border-top: 1px solid rgba(194, 203, 214, 0.14);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px;
+    font-size: 13px; color: #8ea0b6;
+  }
+  .copyright { margin: 0; }
+  .top { color: #a3b4c8; text-decoration: none; letter-spacing: 0.04em; padding: 10px 0; }
+  .top:hover { color: var(--white); }
+  .credits { max-width: var(--content); margin: 8px auto 0; font-size: 12px; color: var(--soft); opacity: 0.8; }
   .credits a { color: inherit; }
-  @media (max-width: 700px) {
-    .footer { padding: 48px 20px; }
-    .footer > .t-wordmark { font-size: 18px; }
-    .links { gap: 12px 16px; font-size: 11px; }
+
+  @media (max-width: 1023px) {
+    .inner { grid-template-columns: 1fr 1fr; }
   }
+  @media (max-width: 600px) {
+    .inner { grid-template-columns: 1fr; gap: 40px; }
+    .logo { height: 48px; }
+    nav .list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
+    .bottom { flex-direction: column-reverse; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .social a { transition: none; } }
 </style>
