@@ -133,11 +133,11 @@ describe("warm header", () => {
       expect(html, page).toMatch(/<img[^>]+class="[^"]*logo-day/);
       expect(html, page).toMatch(/<img[^>]+class="[^"]*logo-night/);
       expect(html, page).toContain("data-theme-toggle");
-      const start = html.indexOf("data-header-center");
-      const centre = html.slice(start, html.indexOf("data-theme-toggle"));
+      const start = html.indexOf("data-header-links");
+      const links = html.slice(start, html.indexOf("data-theme-toggle"));
       expect(start, page).toBeGreaterThan(0);
-      expect(centre, page).toContain("Giving");
-      expect(centre, page).toContain("data-church-switch");
+      expect(links, page).toContain("Giving");
+      expect(links, page).toContain("data-church-switch");
     }
   });
 
@@ -268,12 +268,15 @@ describe("see-through header over the video", () => {
       expect(pages.get(p)!, p).not.toMatch(/<header[^>]*data-overlay/);
     }
   });
-  it("keeps the links centred, with the tagline beside the logo", async () => {
+  it("puts the links on the right, with the tagline beside the logo", async () => {
     const home = (await readDist()).get("index.html")!;
     const header = home.slice(home.indexOf("<header"), home.indexOf("</header>"));
-    expect(header).toContain("data-header-center");
+    expect(header).toContain("data-header-links");
     expect(header).toContain("One family, two congregations");
     expect(header).toContain("in Espoo and Helsinki");
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const css = readdirSync(`${DIST}/_astro`).filter((f) => f.endsWith(".css")).map((f) => readFileSync(`${DIST}/_astro/${f}`, "utf8")).join("");
+    expect(css).toMatch(/\.header-links\[[^\]]+\]\{[^}]*justify-self:end/);
   });
 });
 

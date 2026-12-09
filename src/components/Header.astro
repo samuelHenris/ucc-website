@@ -24,7 +24,7 @@ const alt = "United Community Church logo";
     <img class="mark logo-night" src={url("/logo/mark-white.png")} alt={alt} width="40" height="40" />
     <span class="tag" aria-hidden="true">{content.site.tagline.value}<br />in Espoo and Helsinki</span>
   </a>
-  <div class="centre" data-header-center>
+  <div class="header-links" data-header-links>
     <nav class="nav t-link" aria-label="Main">
       {content.site.nav.map((item) => (
         <a href={url(item.href)} aria-current={here === url(item.href) ? "page" : undefined}>{item.label}</a>
@@ -54,7 +54,7 @@ const alt = "United Community Church logo";
 <style>
   .header {
     position: sticky; top: 0; z-index: 40; min-height: var(--header-h);
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px;
     padding: 12px 48px; background: var(--page); color: var(--heading);
     border-bottom: 1px solid var(--line);
   }
@@ -69,7 +69,7 @@ const alt = "United Community Church logo";
     :global(html:not([data-theme="light"])) .logo-day { display: none; }
     :global(html:not([data-theme="light"])) .logo.logo-night { display: block; }
   }
-  .centre { display: flex; align-items: center; gap: 36px; }
+  .header-links { justify-self: end; display: flex; align-items: center; gap: 36px; }
   .nav { display: flex; gap: 32px; align-items: center; }
   .nav a, .nav button, .menu-button {
     color: var(--heading); text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer;
@@ -84,7 +84,7 @@ const alt = "United Community Church logo";
     display: none; margin-left: 16px; padding-left: 16px; border-left: 1px solid currentColor;
     font: 400 12px/1.35 var(--font-sans); letter-spacing: 0.02em; color: var(--muted); white-space: nowrap;
   }
-  @media (min-width: 1440px) { .tag { display: block; } }
+  @media (min-width: 1280px) { .tag { display: block; } }
 
   /* See-through over the opening video; same layout, white again after scrolling. */
   .header[data-overlay] { transition: background-color 0.35s ease, border-color 0.35s ease; }
@@ -108,33 +108,33 @@ const alt = "United Community Church logo";
   .header[data-overlay="on"] :global(.switch a[aria-current="true"]) { background: var(--white); color: var(--navy); }
   .header[data-overlay="on"] :global(.theme) { color: var(--white); border-color: rgba(255, 255, 255, 0.55); }
   .header[data-overlay="on"] :global(.theme:hover) { background: rgba(255, 255, 255, 0.14); }
-  @media (min-width: 1151px) {
+  @media (min-width: 901px) {
     .header[data-overlay="on"] .logo.logo-day { display: none !important; }
     .header[data-overlay="on"] .logo.logo-night { display: block !important; }
   }
-  @media (max-width: 1150px) {
+  @media (max-width: 900px) {
     .header[data-overlay="on"] .mark.logo-day { display: none !important; }
     .header[data-overlay="on"] .mark.logo-night { display: block !important; }
   }
   @media (prefers-reduced-motion: reduce) { .header[data-overlay] { transition: none; } }
 
-  @media (max-width: 1150px) {
+  @media (max-width: 900px) {
     .header { padding: 12px 24px; }
     .logo { display: none !important; }
     .mark.logo-day { display: block !important; }
     :global(html[data-theme="dark"]) .mark.logo-day { display: none !important; }
     :global(html[data-theme="dark"]) .mark.logo-night { display: block !important; }
-    .centre { gap: 24px; }
+    .header-links { gap: 24px; }
     .nav { gap: 22px; }
   }
-  @media (max-width: 1150px) and (prefers-color-scheme: dark) {
+  @media (max-width: 900px) and (prefers-color-scheme: dark) {
     :global(html:not([data-theme="light"])) .mark.logo-day { display: none !important; }
     :global(html:not([data-theme="light"])) .mark.logo-night { display: block !important; }
   }
   @media (max-width: 760px) {
     .header { grid-template-columns: auto 1fr auto; padding: 10px 14px; gap: 10px; }
     .nav { display: none; }
-    .centre { justify-self: center; }
+    .header-links { justify-self: center; }
     .end { gap: 8px; }
     .menu-button { display: block; }
   }
