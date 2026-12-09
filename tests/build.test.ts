@@ -214,15 +214,16 @@ describe("home polish", () => {
     expect(new Set(files).size, String(files)).toBe(2);
   });
 
-  it("Home events are a two-week metro line with a card per event day, for every choice", async () => {
+  it("Home events are a month heading beside a list, for every choice", async () => {
     const html = (await readDist()).get("index.html")!;
     for (const c of ["all", "espoo", "helsinki"]) {
       const start = html.indexOf(`data-for="${c}" data-kind="events"`);
       expect(start, c).toBeGreaterThan(0);
       const end = html.indexOf(`data-kind="events"`, start + 30);
       const block = html.slice(start, end > 0 ? end : html.indexOf("</section>", start));
-      expect((block.match(/data-day-index=/g) ?? []).length, c).toBe(14);
-      expect(block, c).toMatch(/data-date="2026-12-\d\d"[\s\S]*<img/);
+      expect(block, c).toContain("data-month");
+      expect(block, c).toMatch(/data-date="2026-12-\d\d"/);
+      expect(block, c).toMatch(/<img[^>]+data-photo/);
       expect(block, c).toContain('href="data:text/calendar');
       expect(block, c).toContain("Every week");
     }

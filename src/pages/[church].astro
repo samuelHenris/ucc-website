@@ -36,5 +36,5 @@ const events = content.events.filter((e) => e.church === church.slug || e.church
   <Welcome church={church} />
   <ThisSunday church={church} />
   <Ministries church={church} />
-  <EventCards lists={[{ key: church.slug, events }]} />
+  <EventCards lists={[{ key: church.slug, events }]} band={false} />
 </BaseLayout>

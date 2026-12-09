@@ -1,43 +1,36 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { initEventLine } from "../src/scripts/event-strip";
+import { initEventList } from "../src/scripts/event-strip";
 
+const DATES = ["2026-12-08", "2026-12-11", "2026-12-13", "2026-12-30"];
 function setup() {
-  const days = Array.from({ length: 14 }, (_, i) => `<span data-day-index="${i}"><span data-num></span><span data-wd></span></span>`).join("");
-  const card = (d: string) => `<li data-date="${d}" data-side="up" style="--start: 1"><p data-label></p></li>`;
-  document.body.innerHTML = `<div data-event-line><p data-range></p>${days}<ol>${
-    ["2026-12-08", "2026-12-11", "2026-12-13", "2026-12-30"].map(card).join("")}</ol></div>`;
-  return document.querySelector<HTMLElement>("[data-event-line]")!;
+  const rows = DATES.map((d) => `<li data-date="${d}"><span data-wd></span><p data-label></p></li>`).join("");
+  const photos = DATES.map((_, i) => `<img data-photo="${i}">`).join("");
+  document.body.innerHTML = `<div data-event-list><p data-month></p>${photos}<ol>${rows}</ol></div>`;
+  return document.querySelector<HTMLElement>("[data-event-list]")!;
 }
-const visible = (b: HTMLElement) => Array.from(b.querySelectorAll<HTMLElement>("[data-date]")).filter((c) => !c.hidden).map((c) => c.dataset.date);
+const visible = (b: HTMLElement) => Array.from(b.querySelectorAll<HTMLElement>("[data-date]")).filter((r) => !r.hidden).map((r) => r.dataset.date);
+const photo = (b: HTMLElement) => Array.from(b.querySelectorAll<HTMLElement>("[data-photo]")).filter((p) => !p.hidden).map((p) => p.dataset.photo);
 
-describe("events metro line", () => {
-  it("lays out the visitor's two weeks and hangs the coming events on it", () => {
+describe("events list", () => {
+  it("shows the coming events from the visitor's date, with the next one's photo", () => {
     const b = setup();
-    initEventLine(b, new Date("2026-12-09T10:00:00"));
-    expect(b.querySelector("[data-range]")!.textContent).toBe("7 – 20 December");
-    const days = b.querySelectorAll<HTMLElement>("[data-day-index]");
-    expect(days[0].dataset.day).toBe("2026-12-07");
-    expect(days[2].querySelector("[data-wd]")!.textContent).toBe("Today");
-    expect(days[1].hasAttribute("data-past")).toBe(true);
-    expect(visible(b)).toEqual(["2026-12-11", "2026-12-13"]); // the 8th has passed, the 30th is too far off
-    expect(days[4].dataset.stem).toBe("up");
-    expect(days[6].dataset.stem).toBe("down");
-    expect(days[1].dataset.stem).toBeUndefined();
-    const fri = b.querySelector<HTMLElement>('[data-date="2026-12-11"]')!;
-    expect(fri.style.getPropertyValue("--start")).toBe("4");
-    expect(fri.querySelector("[data-label]")!.textContent).toBe("Fri 11 Dec");
+    initEventList(b, new Date("2026-12-11T10:00:00"));
+    expect(visible(b)).toEqual(["2026-12-11", "2026-12-13", "2026-12-30"]);
+    expect(b.querySelector("[data-month]")!.textContent).toBe("December");
+    expect(photo(b)).toEqual(["1"]);
+    const rows = b.querySelectorAll<HTMLElement>("[data-date]");
+    expect(rows[1].querySelector("[data-wd]")!.textContent).toBe("Today");
+    expect(rows[2].querySelector("[data-wd]")!.textContent).toBe("Sun");
+    expect(rows[2].querySelector("[data-label]")!.textContent).toBe("Sun 13 Dec");
     expect(b.hasAttribute("data-empty")).toBe(false);
   });
 
-  it("moves with the real date and says so when nothing is planned", () => {
+  it("says so when nothing is planned", () => {
     const b = setup();
-    initEventLine(b, new Date("2026-12-21T10:00:00"));
-    expect(b.querySelector<HTMLElement>("[data-day-index]")!.dataset.day).toBe("2026-12-21");
-    expect(visible(b)).toEqual(["2026-12-30"]);
-    const b2 = setup();
-    initEventLine(b2, new Date("2027-01-20T10:00:00"));
-    expect(visible(b2)).toEqual([]);
-    expect(b2.hasAttribute("data-empty")).toBe(true);
+    initEventList(b, new Date("2027-02-01T10:00:00"));
+    expect(visible(b)).toEqual([]);
+    expect(b.querySelector("[data-month]")!.textContent).toBe("February");
+    expect(b.hasAttribute("data-empty")).toBe(true);
   });
 });

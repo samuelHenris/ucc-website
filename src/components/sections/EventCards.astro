@@ -3,197 +3,143 @@ import { Image } from "astro:assets";
 import { media } from "../../content/media";
 import type { Event, MediaId } from "../../content/schema";
 import { content } from "../../content/site";
-import { dayLabel, icsFor, layoutLine, rangeLabel, stripDays, toIso, weekdayIndex, weeklyByDay, WEEKDAYS } from "../../lib/event-strip";
+import { icsFor, monthHeading, pickUpcoming, shortDay, toIso, weekdayIndex, weeklyByDay, WEEKDAYS } from "../../lib/event-strip";
 
 interface Props {
   /** One list, or several (Home: all / espoo / helsinki), shown by html[data-church]. */
   lists: { key: string; events: Event[] }[];
-  title?: string;
+  /** Grey band (Home) or plain page colour (church pages, after a grey section). */
+  band?: boolean;
 }
 
-const { lists, title = "Upcoming Events" } = Astro.props;
+const { lists, band = true } = Astro.props;
 const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-// Laid out here for the build date, then again in the browser from the visitor's own date
-// (scripts/event-strip.ts), so the two weeks always start on this week's Monday.
-const now = new Date();
-const days = stripDays(now);
-const todayIso = toIso(now);
+// Picked here for the build date, then again in the browser from the visitor's own date
+// (scripts/event-strip.ts), so past events drop off by themselves.
+const todayIso = toIso(new Date());
 
 const timeLabel = (e: Event) => (e.start ? (e.end ? `${e.start}–${e.end}` : e.start) : "Time to be confirmed");
+const churchLabel = (e: Event) => (e.church === "both" ? "Both churches" : e.church === "espoo" ? "UCC Espoo" : "UCC Helsinki");
 const fallback: Record<Event["church"], MediaId> = { espoo: "espooService", helsinki: "helsinkiService", both: "baptism" };
 const icsHref = (e: Event) => `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor(e, `${e.date}-${e.name.replace(/\W+/g, "-")}@ucclife.fi`))}`;
 const icsName = (e: Event) => `${e.name.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase()}.ics`;
-const shortDate = (iso: string) => `${SHORT[weekdayIndex(iso)]} ${Number(iso.slice(8))} ${dayLabel(iso).split(" ").pop()!.slice(0, 3)}`;
 
 const blocks = lists.map(({ key, events }) => {
   const churches = content.churches.filter((c) => key === "all" || c.slug === key);
-  const weekly = weeklyByDay(content.recurring, []);
-  const byDate = new Map<string, Event[]>();
-  for (const e of [...events].sort((a, b) => (a.date + (a.start ?? "")).localeCompare(b.date + (b.start ?? "")))) {
-    byDate.set(e.date, [...(byDate.get(e.date) ?? []), e]);
-  }
-  const placed = new Map(layoutLine(days, todayIso, byDate.keys()).map((p) => [p.date, p]));
+  const sorted = [...events].sort((a, b) => (a.date + (a.start ?? "")).localeCompare(b.date + (b.start ?? "")));
+  const shown = new Set(pickUpcoming(sorted.map((e) => e.date), todayIso));
   const everyWeek = [
     `Sundays: ${churches.map((c) => `${c.name.replace("UCC ", "")} ${c.service.time}`).join(", ")}`,
-    ...weekly.flatMap((items, i) => (items.length ? [`${WEEKDAYS[i]}s: ${items.map((w) => `${w.name} ${w.when}`).join(", ")}`] : [])),
+    ...weeklyByDay(content.recurring, []).flatMap((items, i) => (items.length ? [`${WEEKDAYS[i]}s: ${items.map((w) => `${w.name} ${w.when}`).join(", ")}`] : [])),
   ];
-  return { key, byDate, placed, everyWeek };
+  return { key, sorted, shown, everyWeek, month: monthHeading(sorted.filter((_, i) => shown.has(i)).map((e) => e.date), todayIso) };
 });
 ---
-<section id="events" class="section events">
-  <div class="container head">
-    <div>
-      <p class="t-eyebrow eyebrow">The next two weeks</p>
-      <h2 class="t-section section-title">{title}</h2>
-    </div>
-  </div>
-  {blocks.map(({ key, byDate, placed, everyWeek }) => (
-    <div class="container block" data-for={lists.length > 1 ? key : undefined} data-kind="events" data-event-line data-empty={placed.size ? undefined : ""}>
-      <p class="t-eyebrow range" data-range>{rangeLabel(days)}</p>
-      <div class="track">
-        <span class="line" aria-hidden="true"></span>
-        {days.map((iso, i) => {
-          const p = [...placed.values()].find((x) => x.col === i);
-          return (
-            <span
-              class="day" style={`--col: ${i + 1}`} aria-hidden="true" data-day-index={i} data-day={iso}
-              data-stem={p?.side} data-today={iso === todayIso ? "" : undefined} data-past={iso < todayIso ? "" : undefined}
-            >
-              <span class="stop"></span>
-              <span class="num" data-num>{Number(iso.slice(8))}</span>
-              <span class="wd" data-wd>{iso === todayIso ? "Today" : SHORT[i % 7]}</span>
-            </span>
-          );
-        })}
+<section id="events" class:list={["section events", band && "section--mist"]}>
+  {blocks.map(({ key, sorted, shown, everyWeek, month }) => {
+    const first = [...shown][0] ?? -1;
+    return (
+      <div class="container block" data-for={lists.length > 1 ? key : undefined} data-kind="events" data-event-list data-empty={shown.size ? undefined : ""}>
+        <div class="intro">
+          <h2 class="t-eyebrow eyebrow">Upcoming Events</h2>
+          <p class="month" data-month>{month}</p>
+          <p class="lead">Gatherings, breakfasts and services across our two churches. Everyone is welcome.</p>
+          <div class="photos">
+            {sorted.map((e, i) => {
+              const photo = media[e.image ?? fallback[e.church]];
+              return <Image class="photo" data-photo={i} hidden={i !== first} src={photo.src} alt={photo.alt} widths={[440, 860]} sizes="(max-width: 899px) 90vw, 430px" loading="lazy" />;
+            })}
+          </div>
+        </div>
 
-        <ol class="events-list" role="list">
-          {[...byDate].map(([date, list]) => {
-            const p = placed.get(date);
-            const photo = media[list[0].image ?? fallback[list[0].church]];
-            return (
-              <li
-                class="ev" data-date={date} data-side={p?.side ?? "up"} hidden={!p}
-                style={`--start: ${(p?.start ?? 0) + 1}`}
-              >
-                <span class="pin" aria-hidden="true"></span>
-                <Image class="ev-photo" src={photo.src} alt={photo.alt} widths={[300, 560]} sizes="(max-width: 959px) 120px, 280px" loading="lazy" />
-                <div class="ev-text">
-                  <p class="t-eyebrow ev-date" data-label>{date === todayIso ? `Today · ${shortDate(date)}` : shortDate(date)}</p>
-                  {list.map((e) => (
-                    <div class="ev-item">
-                      <h3 class="ev-name">{e.name}</h3>
-                      <p class="ev-meta">{timeLabel(e)} · {e.place}</p>
-                      <a class="add" href={icsHref(e)} download={icsName(e)}>Add to calendar<span class="sr-only">: {e.name}</span></a>
-                    </div>
-                  ))}
+        <div class="list-wrap">
+          <ol class="list" role="list">
+            {sorted.map((e, i) => (
+              <li class="ev" data-date={e.date} data-index={i} hidden={!shown.has(i)}>
+                <p class="date" aria-hidden="true">
+                  <span class="num">{Number(e.date.slice(8))}</span>
+                  <span class="wd" data-wd>{e.date === todayIso ? "Today" : SHORT[weekdayIndex(e.date)]}</span>
+                </p>
+                <div class="text">
+                  <p class="sr-only" data-label>{shortDay(e.date)}</p>
+                  <h3 class="name">{e.name}</h3>
+                  <p class="meta">{timeLabel(e)} · {e.place} · <span class="church">{churchLabel(e)}</span></p>
                 </div>
+                <a class="add" href={icsHref(e)} download={icsName(e)}>Add to calendar<span class="sr-only">: {e.name}</span></a>
               </li>
-            );
-          })}
-        </ol>
+            ))}
+          </ol>
+          <p class="empty">Nothing special planned in the next few weeks. Our weekly gatherings carry on as usual.</p>
+          <p class="weekly"><span class="t-eyebrow">Every week</span> {everyWeek.join(" · ")}</p>
+        </div>
       </div>
-      <p class="empty">Nothing special planned in these two weeks. Our weekly gatherings carry on as usual.</p>
-      <p class="weekly"><span class="t-eyebrow">Every week</span> {everyWeek.join(" · ")}</p>
-    </div>
-  ))}
+    );
+  })}
 </section>
 
 <script>
-  import { initEventLine } from "../../scripts/event-strip";
-  document.querySelectorAll<HTMLElement>("[data-event-line]").forEach((b) => initEventLine(b));
+  import { initEventList } from "../../scripts/event-strip";
+  document.querySelectorAll<HTMLElement>("[data-event-list]").forEach((b) => initEventList(b));
 </script>
 
 <style>
-  .events {
-    --gap: 26px; /* stem between the line and a card */
-    background: var(--navy-deep); color: var(--soft); text-align: left;
+  .events { text-align: left; }
+  .block {
+    display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: clamp(48px, 7vw, 96px); align-items: start;
   }
-  .eyebrow { margin: 0 0 14px; color: #a3b4c8; }
-  .events .section-title { margin: 0 0 clamp(20px, 2.4vw, 32px); color: var(--white); }
-  .range { margin: 0 0 clamp(24px, 3vw, 36px); color: #a3b4c8; }
+  .intro { display: flex; flex-direction: column; gap: 18px; position: sticky; top: calc(var(--header-h) + 32px); }
+  .eyebrow { margin: 0; color: var(--muted); }
+  .month { margin: 0; font: 500 clamp(64px, 8.2vw, 118px)/0.9 var(--font-serif); color: var(--heading); }
+  .lead { margin: 6px 0 0; max-width: 26ch; font: italic 600 clamp(20px, 1.8vw, 24px)/1.35 var(--font-serif); color: var(--muted); }
+  .photos { margin-top: 18px; }
+  .photo {
+    display: block; width: 100%; height: clamp(220px, 20vw, 270px); object-fit: cover;
+    border-radius: 215px 215px 14px 14px;
+  }
+  .photo[hidden] { display: none; }
 
-  /* Wide screens: one metro line across the two weeks, a stop for every day and the
-     event cards hanging above and below it on stems, as on Our Churches. */
-  .track {
-    position: relative; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr));
-    grid-template-rows: auto 84px auto; column-gap: 0;
+  .list-wrap { border-top: 2px solid var(--heading); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .ev {
+    display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: clamp(18px, 2.4vw, 32px); align-items: center;
+    padding: 22px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 16%, transparent);
   }
-  .line { grid-row: 2; grid-column: 1 / -1; align-self: start; margin: 15px calc(100% / 28) 0; height: 6px; border-radius: 3px; background: var(--slate); }
-  .day { grid-row: 2; grid-column: var(--col); position: relative; display: flex; flex-direction: column; align-items: center; color: #8ea0b6; }
-  .stop {
-    width: 14px; height: 14px; margin-top: 11px; box-sizing: border-box; border-radius: 50%;
-    background: var(--navy-deep); border: 3px solid var(--slate); transition: transform 0.2s;
-  }
-  .num { margin-top: 10px; font: 600 24px/1 var(--font-serif); }
-  .wd { margin-top: 5px; font: 700 9px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; }
-  .day[data-past] { opacity: 0.45; }
-  .day[data-today] { color: var(--white); }
-  .day[data-today] .stop { border-color: var(--white); }
-  /* A day with an event: a big white pin, like a church's stop. */
-  .day[data-stem] { color: var(--white); }
-  .day[data-stem] .stop {
-    width: 28px; height: 28px; margin-top: 4px; margin-bottom: -7px; background: var(--white);
-    border: 7px solid var(--navy); box-shadow: 0 0 0 3px var(--white);
-  }
-  .day[data-stem]::before { content: ""; position: absolute; left: 50%; width: 2px; margin-left: -1px; background: var(--slate); }
-  .day[data-stem="up"]::before { bottom: calc(100% - 4px); height: var(--gap); }
-  .day[data-stem="down"]::before { top: 100%; height: var(--gap); }
-
-  .events-list { display: contents; list-style: none; }
-  .ev { grid-column: var(--start) / span 3; display: flex; flex-direction: column; gap: 12px; padding: 0 10px; min-width: 0; }
   .ev[hidden] { display: none; }
-  .ev[data-side="up"] { grid-row: 1; align-self: end; margin-bottom: var(--gap); }
-  .ev[data-side="down"] { grid-row: 3; margin-top: var(--gap); }
-  .pin { display: none; }
-  .ev-photo {
-    width: 100%; height: clamp(110px, 10vw, 140px); object-fit: cover; box-sizing: border-box;
-    border-radius: 70px 70px 12px 12px; border: 4px solid #2a3a50; transition: border-color 0.2s, transform 0.3s;
-  }
-  .ev:hover .ev-photo { border-color: var(--slate); transform: translateY(-3px); }
-  .ev-text { display: flex; flex-direction: column; gap: 12px; }
-  .ev-date { margin: 0; color: #a3b4c8; }
-  /* The date is on the line already: keep it for screen readers only. */
-  .track .ev-date { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ev-item { display: flex; flex-direction: column; gap: 5px; }
-  .ev-name { margin: 0; font: 600 clamp(19px, 1.6vw, 23px)/1.1 var(--font-serif); color: var(--white); }
-  .ev-meta { margin: 0; font-size: 14px; line-height: 1.4; color: var(--soft); }
+  .date { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .num { font: 600 42px/1 var(--font-serif); color: var(--heading); }
+  .wd { font: 700 10px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .name { margin: 0; font: 600 clamp(24px, 2.2vw, 29px)/1.1 var(--font-serif); color: var(--heading); }
+  .meta { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text); }
+  .church { color: var(--muted); white-space: nowrap; }
   .add {
-    align-self: flex-start; margin-top: 2px; padding: 6px 0; font: 700 11px/1 var(--font-sans); letter-spacing: 0.16em;
-    text-transform: uppercase; color: #a3b4c8; text-decoration: underline; text-underline-offset: 5px;
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; white-space: nowrap;
+    border: 1.5px solid color-mix(in srgb, var(--heading) 30%, transparent); color: var(--heading); text-decoration: none;
+    font: 700 11px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
   }
-  .add:hover { color: var(--white); }
+  .add:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-  .empty { display: none; margin: 32px 0 0; font: italic 600 clamp(22px, 2.2vw, 28px)/1.3 var(--font-serif); color: var(--white); }
+  .empty { display: none; margin: 28px 0 0; font: italic 600 clamp(22px, 2.2vw, 28px)/1.3 var(--font-serif); color: var(--heading); }
   [data-empty] .empty { display: block; }
-  .weekly {
-    margin: clamp(32px, 4vw, 48px) 0 0; padding-top: 22px; border-top: 1px solid rgba(194, 203, 214, 0.18);
-    font-size: 15px; line-height: 1.7; color: var(--soft);
-  }
-  .weekly .t-eyebrow { margin-right: 10px; color: #a3b4c8; }
+  .weekly { margin: 24px 0 0; font-size: 15px; line-height: 1.7; color: var(--muted); }
+  .weekly .t-eyebrow { margin-right: 10px; color: var(--heading); }
 
-  /* Tablets and phones: the line runs down the left, one stop per event day. */
-  @media (max-width: 959px) {
-    .track { display: block; padding-left: 40px; }
-    .line { position: absolute; left: 11px; top: 14px; bottom: 14px; width: 5px; height: auto; margin: 0; align-self: stretch; }
-    .day { display: none; }
-    .events-list { display: flex; flex-direction: column; gap: 34px; margin: 0; padding: 0; }
-    .ev { position: relative; flex-direction: row; align-items: flex-start; gap: 20px; padding: 0; }
-    .ev[data-side] { margin: 0; align-self: stretch; }
-    .pin {
-      display: block; position: absolute; left: -40px; top: 2px; width: 26px; height: 26px; box-sizing: border-box;
-      border-radius: 50%; background: var(--white); border: 7px solid var(--navy); box-shadow: 0 0 0 3px var(--white);
+  /* Tablets and phones: the month on top, the list below. */
+  @media (max-width: 899px) {
+    .block { grid-template-columns: 1fr; gap: 36px; }
+    .intro { position: static; }
+    .photos { display: none; }
+  }
+  /* Phones: "Add to calendar" moves under the event's words. */
+  @media (max-width: 560px) {
+    .ev { grid-template-columns: 56px minmax(0, 1fr); align-items: start; row-gap: 12px; }
+    .num { font-size: 36px; }
+    .add {
+      grid-column: 2; justify-self: start; min-height: 32px; padding: 0; border: 0; border-radius: 0;
+      text-decoration: underline; text-underline-offset: 5px; color: var(--muted);
     }
-    .ev-photo { width: 120px; height: 150px; flex-shrink: 0; border-radius: 60px 60px 10px 10px; }
-    .ev:hover .ev-photo { transform: none; }
-    .ev-text { padding-top: 6px; min-width: 0; }
-    .track .ev-date { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-    .ev-name { font-size: 24px; }
-    .ev-meta { font-size: 15px; }
+    .add:hover { background: none; color: var(--heading); }
   }
-  @media (max-width: 480px) {
-    .ev { flex-direction: column; gap: 14px; }
-    .ev-photo { width: 100%; max-width: 320px; height: 170px; border-radius: 85px 85px 10px 10px; }
-    .ev-text { padding-top: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) { .ev-photo, .stop { transition: none; } .ev:hover .ev-photo { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .add { transition: none; } }
 </style>

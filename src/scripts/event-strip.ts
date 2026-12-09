@@ -1,44 +1,30 @@
-import { layoutLine, rangeLabel, stripDays, toIso } from "../lib/event-strip";
+import { monthHeading, pickUpcoming, shortDay, toIso, weekdayIndex } from "../lib/event-strip";
 
 const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
- * The two-week events line. The page is built ahead of time, so the 14 days are worked out
- * again here from the visitor's real "today": each day's number, which days have passed,
- * and where each event card hangs. Events that have passed or are further off are hidden.
+ * The events list. The page is built ahead of time, so which events to show is worked out
+ * again here from the visitor's real "today": past ones drop off, the month heading follows
+ * the list, and the photo is the next event's.
  */
-export function initEventLine(block: HTMLElement, now: Date = new Date()): void {
-  const days = stripDays(now);
+export function initEventList(block: HTMLElement, now: Date = new Date()): void {
   const todayIso = toIso(now);
-  const cards = Array.from(block.querySelectorAll<HTMLElement>("[data-date]"));
-  const placed = new Map(layoutLine(days, todayIso, cards.map((c) => c.dataset.date!)).map((p) => [p.date, p]));
-  const range = block.querySelector<HTMLElement>("[data-range]");
-  if (range) range.textContent = rangeLabel(days);
+  const rows = Array.from(block.querySelectorAll<HTMLElement>("[data-date]"));
+  const dates = rows.map((r) => r.dataset.date!);
+  const shown = new Set(pickUpcoming(dates, todayIso));
 
-  block.querySelectorAll<HTMLElement>("[data-day-index]").forEach((d, i) => {
-    const iso = days[i];
-    d.dataset.day = iso;
-    d.querySelector("[data-num]")!.textContent = String(Number(iso.slice(8)));
-    d.querySelector("[data-wd]")!.textContent = iso === todayIso ? "Today" : SHORT[i % 7];
-    d.toggleAttribute("data-today", iso === todayIso);
-    d.toggleAttribute("data-past", iso < todayIso);
-    const p = [...placed.values()].find((x) => x.col === i);
-    if (p) d.dataset.stem = p.side;
-    else delete d.dataset.stem;
+  rows.forEach((r, i) => {
+    const iso = dates[i];
+    r.hidden = !shown.has(i);
+    const wd = r.querySelector<HTMLElement>("[data-wd]");
+    if (wd) wd.textContent = iso === todayIso ? "Today" : SHORT[weekdayIndex(iso)];
+    const label = r.querySelector<HTMLElement>("[data-label]");
+    if (label) label.textContent = iso === todayIso ? `Today, ${shortDay(iso)}` : shortDay(iso);
   });
 
-  for (const c of cards) {
-    const iso = c.dataset.date!;
-    const p = placed.get(iso);
-    c.hidden = !p;
-    if (!p) continue;
-    c.dataset.side = p.side;
-    c.style.setProperty("--start", String(p.start + 1));
-    const label = c.querySelector<HTMLElement>("[data-label]");
-    const d = new Date(`${iso}T12:00:00`);
-    const short = `${SHORT[(d.getDay() + 6) % 7]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-    if (label) label.textContent = iso === todayIso ? `Today · ${short}` : short;
-  }
-  block.toggleAttribute("data-empty", placed.size === 0);
+  const month = block.querySelector<HTMLElement>("[data-month]");
+  if (month) month.textContent = monthHeading(dates.filter((_, i) => shown.has(i)), todayIso);
+  const first = [...shown][0];
+  block.querySelectorAll<HTMLElement>("[data-photo]").forEach((p) => { p.hidden = Number(p.dataset.photo) !== first; });
+  block.toggleAttribute("data-empty", shown.size === 0);
 }

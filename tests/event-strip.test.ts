@@ -1,56 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { content } from "../src/content/site";
-import { dayLabel, icsFor, layoutLine, rangeLabel, stripDays, toIso, weekdayIndex, weeklyByDay } from "../src/lib/event-strip";
+import { icsFor, monthHeading, pickUpcoming, shortDay, toIso, weekdayIndex, weeklyByDay } from "../src/lib/event-strip";
 
-describe("two-week strip", () => {
-  it("starts on the Monday of this week and runs 14 days", () => {
-    const days = stripDays(new Date("2026-12-09T15:00:00")); // a Wednesday
-    expect(days).toHaveLength(14);
-    expect(days[0]).toBe("2026-12-07");
-    expect(days[13]).toBe("2026-12-20");
-    expect(weekdayIndex(days[0])).toBe(0);
+describe("upcoming list", () => {
+  it("lists events from today for four weeks, six at most", () => {
+    const dates = ["2026-12-08", "2026-12-09", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-19", "2026-12-20", "2026-12-23", "2027-01-20"];
+    expect(pickUpcoming(dates, "2026-12-09")).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(pickUpcoming(dates, "2026-12-21")).toEqual([7]);
+    expect(pickUpcoming(dates, "2027-02-01")).toEqual([]);
   });
 
-  it("starts on the same day when today is Monday, and the previous Monday on Sunday", () => {
-    expect(stripDays(new Date("2026-12-07T09:00:00"))[0]).toBe("2026-12-07");
-    expect(stripDays(new Date("2026-12-13T09:00:00"))[0]).toBe("2026-12-07");
+  it("heads the list with its month, or two months across a month end", () => {
+    expect(monthHeading(["2026-12-11", "2026-12-20"], "2026-12-09")).toBe("December");
+    expect(monthHeading(["2026-12-30", "2027-01-04"], "2026-12-28")).toBe("December & January");
+    expect(monthHeading([], "2027-02-03")).toBe("February");
   });
 
-  it("crosses into the new year", () => {
-    const days = stripDays(new Date("2026-12-30T09:00:00"));
-    expect(days[0]).toBe("2026-12-28");
-    expect(days[13]).toBe("2027-01-10");
-    expect(rangeLabel(days)).toBe("28 December – 10 January");
+  it("writes short dates in full words", () => {
+    expect(shortDay("2026-12-13")).toBe("Sun 13 Dec");
   });
 
-  it("labels a range inside one month", () => {
-    expect(rangeLabel(stripDays(new Date("2026-12-09T09:00:00")))).toBe("7 – 20 December");
-  });
-
-  it("hangs event cards above and below the line in turn, never overlapping", () => {
-    const days = stripDays(new Date("2026-12-09T09:00:00"));
-    const dates = ["2026-12-09", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-19", "2026-12-20", "2026-12-23"];
-    const placed = layoutLine(days, "2026-12-09", dates);
-    expect(placed.map((p) => p.date)).toEqual(dates.slice(0, 6)); // the 23rd is past the two weeks
-    expect(placed.map((p) => p.side)).toEqual(["up", "down", "up", "down", "up", "down"]);
-    for (const side of ["up", "down"]) {
-      const s = placed.filter((p) => p.side === side);
-      s.slice(1).forEach((p, i) => expect(p.start, p.date).toBeGreaterThan(s[i].start + 2));
-    }
-    for (const p of placed) {
-      expect(p.col).toBeGreaterThanOrEqual(p.start);
-      expect(p.col).toBeLessThanOrEqual(p.start + 2);
-      expect(p.start + 2).toBeLessThanOrEqual(13);
-    }
-  });
-
-  it("leaves out days that have passed", () => {
-    const days = stripDays(new Date("2026-12-12T09:00:00"));
-    expect(layoutLine(days, "2026-12-12", ["2026-12-09", "2026-12-11", "2026-12-12"]).map((p) => p.date)).toEqual(["2026-12-12"]);
-  });
-
-  it("names a day in full", () => {
-    expect(dayLabel("2026-12-13")).toBe("Sunday 13 December");
+  it("numbers weekdays from Monday", () => {
+    expect(weekdayIndex("2026-12-07")).toBe(0);
+    expect(weekdayIndex("2026-12-13")).toBe(6);
   });
 
   it("uses the local date, not UTC", () => {

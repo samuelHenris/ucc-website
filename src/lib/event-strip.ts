@@ -13,60 +13,29 @@ export const weekdayIndex = (iso: string) => (fromIso(iso).getDay() + 6) % 7;
 
 export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 
-/** `n` days from the Monday of the week holding `today`. */
-export function stripDays(today: Date, n = 14): string[] {
-  const start = fromIso(toIso(today));
-  start.setDate(start.getDate() - weekdayIndex(toIso(today)));
-  return Array.from({ length: n }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return toIso(d);
-  });
-}
-
-export interface LinePlace { date: string; side: "up" | "down"; col: number; start: number }
-
 /**
- * Where each event day sits on the two-week line: its day column (0-13), the first of the
- * three columns its card covers, and whether the card hangs above or below the line.
- * Sides take turns; a card moves to the other side, or along, when it would touch the
- * card before it on that side. Days before today and outside the two weeks are left out.
+ * Which events to list, given each one's date in date order: those from `today` on and
+ * within `days` days, at most `max`. Returns their positions in the list.
  */
-export function layoutLine(days: string[], today: string, eventDates: Iterable<string>, span = 3): LinePlace[] {
-  const last = days.length - span;
-  const end = { up: -1, down: -1 };
-  let prefer: LinePlace["side"] = "up";
-  const out: LinePlace[] = [];
-  for (const date of [...new Set(eventDates)].sort()) {
-    const col = days.indexOf(date);
-    if (col < 0 || date < today) continue;
-    const ideal = Math.min(Math.max(col - 1, 0), last);
-    const other = prefer === "up" ? "down" : "up";
-    const side = ideal > end[prefer] ? prefer : ideal > end[other] ? other : end.up <= end.down ? "up" : "down";
-    // Slide right if it still covers its own day; past that the cards may touch.
-    const start = Math.min(Math.max(ideal, Math.min(end[side] + 1, col)), last);
-    out.push({ date, side, col, start });
-    end[side] = start + span - 1;
-    prefer = side === "up" ? "down" : "up";
-  }
-  return out;
+export function pickUpcoming(dates: string[], today: string, days = 28, max = 6): number[] {
+  const end = fromIso(today);
+  end.setDate(end.getDate() + days);
+  const last = toIso(end);
+  return dates.flatMap((d, i) => (d >= today && d < last ? [i] : [])).slice(0, max);
 }
 
-const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long" });
+const MONTH_ONLY = new Intl.DateTimeFormat("en-GB", { month: "long" });
 
-/** "7 – 20 December", or "28 December – 10 January" across a month end. */
-export function rangeLabel(days: string[]): string {
-  const a = fromIso(days[0]);
-  const b = fromIso(days[days.length - 1]);
-  return a.getMonth() === b.getMonth()
-    ? `${a.getDate()} – ${b.getDate()} ${MONTH.format(b)}`
-    : `${a.getDate()} ${MONTH.format(a)} – ${b.getDate()} ${MONTH.format(b)}`;
+/** The big heading: "December", or "December & January" when the list crosses a month. */
+export function monthHeading(dates: string[], today: string): string {
+  const months = [...new Set((dates.length ? dates : [today]).map((d) => MONTH_ONLY.format(fromIso(d))))];
+  return months.slice(0, 2).join(" & ");
 }
 
-/** "Sunday 13 December". */
-export function dayLabel(iso: string): string {
+/** "Sun 13 Dec". */
+export function shortDay(iso: string): string {
   const d = fromIso(iso);
-  return `${WEEKDAYS[weekdayIndex(iso)]} ${d.getDate()} ${MONTH.format(d)}`;
+  return `${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][weekdayIndex(iso)]} ${d.getDate()} ${MONTH_ONLY.format(d).slice(0, 3)}`;
 }
 
 export interface Weekly { name: string; when: string; place: string }
