@@ -31,9 +31,9 @@ const alt = "United Community Church logo";
       ))}
       <button type="button" class="t-link" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
     </nav>
+    <ChurchSwitch home={variant === "home"} current={church} />
   </div>
   <div class="end">
-    <ChurchSwitch home={variant === "home"} current={church} />
     <ThemeToggle />
     <button type="button" class="menu-button t-link" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
   </div>
@@ -58,7 +58,7 @@ const alt = "United Community Church logo";
     padding: 12px 48px; background: var(--page); color: var(--heading);
     border-bottom: 1px solid var(--line);
   }
-  .brand { justify-self: start; display: flex; align-items: center; text-decoration: none; }
+  .brand { justify-self: start; min-width: max-content; display: flex; align-items: center; text-decoration: none; }
   .logo { height: 46px; width: auto; }
   .mark { width: 40px; height: 40px; }
   .logo-night { display: none; }
@@ -76,7 +76,7 @@ const alt = "United Community Church logo";
   }
   .nav a[aria-current="page"] { color: var(--muted); text-decoration: underline; text-underline-offset: 6px; }
   .nav a:hover, .nav button:hover, .menu-button:hover { color: var(--muted); }
-  .end { justify-self: end; display: flex; align-items: center; gap: 20px; }
+  .end { justify-self: end; display: flex; align-items: center; gap: 14px; }
   .menu-button { display: none; min-height: 44px; }
 
   /* Tagline beside the logo, on wide screens. */
@@ -84,7 +84,7 @@ const alt = "United Community Church logo";
     display: none; margin-left: 16px; padding-left: 16px; border-left: 1px solid currentColor;
     font: 400 12px/1.35 var(--font-sans); letter-spacing: 0.02em; color: var(--muted); white-space: nowrap;
   }
-  @media (min-width: 1280px) { .tag { display: block; } }
+  @media (min-width: 1440px) { .tag { display: block; } }
 
   /* See-through over the opening video; same layout, white again after scrolling. */
   .header[data-overlay] { transition: background-color 0.35s ease, border-color 0.35s ease; }

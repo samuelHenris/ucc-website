@@ -137,8 +137,8 @@ describe("warm header", () => {
       const links = html.slice(start, html.indexOf('class="end'));
       expect(start, page).toBeGreaterThan(0);
       expect(links, page).toContain("Giving");
+      expect(links, page).toContain("data-church-switch");
       const end = html.slice(html.indexOf('class="end'), html.indexOf("</header>"));
-      expect(end, page).toContain("data-church-switch");
       expect(end, page).toContain("data-theme-toggle");
     }
   });
