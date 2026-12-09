@@ -10,8 +10,8 @@ import lifegroup from "../assets/photos/lifegroup.jpg";
 import miriam from "../assets/photos/miriam.jpg";
 import motherChild from "../assets/photos/mother-child.jpg";
 import sean from "../assets/photos/sean.jpg";
-import seurasaari from "../assets/photos/seurasaari.jpg";
 import shaun from "../assets/photos/shaun.jpg";
+import toolonlahti from "../assets/photos/toolonlahti.jpg";
 import study from "../assets/photos/study.jpg";
 import youth from "../assets/photos/youth.jpg";
 import type { MediaId } from "./schema";
@@ -28,17 +28,7 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   lifegroup: { src: lifegroup, alt: "Young adults relaxing on sofas with Bibles" },
   breakfast: { src: breakfast, alt: "Pancakes and hot drinks on a breakfast table" },
   study: { src: study, alt: "A small group reading the Bible together around a table" },
-  seurasaari: {
-    src: seurasaari,
-    alt: "Soft white clouds over a calm bay by the Seurasaari bridge in Helsinki",
-    credit: {
-      title: "Kaunis maisema Seurasaaren sillalta",
-      href: "https://commons.wikimedia.org/wiki/File:Kaunis_maisema_seurasaaren_sillalta.jpg",
-      author: "JKorpimies",
-      license: "CC BY-SA 4.0",
-      licenseHref: "https://creativecommons.org/licenses/by-sa/4.0/",
-    },
-  },
+  toolonlahti: { src: toolonlahti, alt: "Autumn trees around Töölönlahti bay in Helsinki, seen from the air" },
   landscape: { src: landscape, alt: "Landscape in Scotland by Gustave Doré: light breaking through clouds over a highland valley" },
   candles: { src: candles, alt: "Lit candles in brass candlesticks" },
   motherChild: { src: motherChild, alt: "A mother and her young child" },

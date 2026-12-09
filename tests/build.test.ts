@@ -163,23 +163,22 @@ describe("hero videos", () => {
 });
 
 describe("Home opens on the Töölönlahti video", () => {
-  it("plays a muted looping video with a pause button, the Seurasaari photo as its poster", async () => {
+  it("plays a muted looping video with a pause button, a still from the same video as its poster", async () => {
     const home = (await readDist()).get("index.html")!;
     const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="sunday"'));
     expect(hero).toMatch(/<video[^>]*autoplay[^>]*muted[^>]*loop[^>]*playsinline/);
     expect(hero).toContain('src="/ucc-website/videos/home.mp4"');
     expect(hero).toMatch(/<button[^>]*data-hero-pause/);
-    expect(hero).toMatch(/<video[^>]*poster="[^"]*seurasaari/);
+    expect(hero).toMatch(/<video[^>]*poster="[^"]*toolonlahti/);
     expect(home).toContain('data-video-espoo="/ucc-website/videos/espoo.mp4"');
     expect(home).toContain('data-video-helsinki="/ucc-website/videos/helsinki.mp4"');
   });
-  it("credits the photographer in the footer, as the licence asks", async () => {
+  it("uses no photo that needs a credit, so the footer has no credit line", async () => {
     const home = (await readDist()).get("index.html")!;
     const footer = home.slice(home.indexOf("<footer"));
-    expect(footer).toContain("JKorpimies");
-    expect(footer).not.toContain("KFP");
-    expect(footer).toContain('href="https://creativecommons.org/licenses/by-sa/4.0/"');
-    expect(footer).toContain("commons.wikimedia.org/wiki/File:Kaunis_maisema_seurasaaren_sillalta.jpg");
+    expect(footer).not.toContain("JKorpimies");
+    expect(footer).not.toContain('class="credits"');
+    expect(home).not.toContain("seurasaari");
   });
 });
 
