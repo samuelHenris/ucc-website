@@ -3,267 +3,300 @@ import { Image } from "astro:assets";
 import Button from "../components/Button.astro";
 import PageHero from "../components/sections/PageHero.astro";
 import { media } from "../content/media";
+import type { MediaId } from "../content/schema";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
 
 const { history, distinctives, beliefs, family, leadership, visitors } = content.about;
 const mission = content.mission.value;
-const roman = ["i", "ii", "iii", "iv", "v", "vi", "vii"];
-const chapters = [
-  { id: "mission", label: "Our mission" },
-  { id: "distinctives", label: "What makes us distinct" },
-  { id: "beliefs", label: "What we believe" },
-  { id: "story", label: "Our story" },
-  { id: "family", label: "One family" },
-  { id: "leadership", label: "Our leaders" },
-  { id: "visitors", label: "Your first visit" },
+
+// Each chapter is a two-page spread: a photo on one half that stays put while the text on the other half scrolls.
+// Sides swap every chapter; the text page is white, mist or navy.
+type Chapter = { id: string; label: string; title: string; photo: MediaId; caption: string; tone: "white" | "mist" | "navy" };
+const chapters: Chapter[] = [
+  { id: "mission", label: "Mission", title: "Our mission", photo: "bibles", caption: "Reading the Word together", tone: "white" },
+  { id: "distinctives", label: "Distinctives", title: "What makes us distinct", photo: "study", caption: "Around the open Bible", tone: "mist" },
+  { id: "beliefs", label: "Beliefs", title: "What we believe", photo: "candles", caption: "Light in the darkness", tone: "white" },
+  { id: "story", label: "History", title: "Our story", photo: "uccBuilding", caption: "Our church building", tone: "navy" },
+  { id: "family", label: "Family", title: "One family", photo: "baptismDay", caption: "A baptism day", tone: "white" },
+  { id: "leadership", label: "Leadership", title: "Our leaders", photo: "worshipCourtyard", caption: "Worship in the courtyard", tone: "mist" },
+  { id: "visitors", label: "Visitors", title: "Your first visit", photo: "courtyard", caption: "After a summer service", tone: "navy" },
 ];
+const roman = ["i", "ii", "iii", "iv", "v", "vi", "vii"];
+const words = ["one", "two", "three", "four", "five", "six", "seven"];
 const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("");
 ---
 <BaseLayout title="About" description="UCC's mission, distinctives, statement of faith, history and leadership: a family of congregations in Espoo and Helsinki.">
   <PageHero title="About Us" subtitle="Our mission · Our beliefs · Our history" image="landscape" />
 
-  <div class="book">
-    <nav class="toc" aria-label="Contents" data-subnav="side">
-      <span class="toc-title">Contents</span>
-      <ol>
-        {chapters.map((c, i) => (
-          <li><a href={`#${c.id}`}><em aria-hidden="true">{roman[i]}</em><span>{c.label}</span></a></li>
-        ))}
-      </ol>
-    </nav>
+  <nav class="tabs" aria-label="Chapters" data-subnav>
+    {chapters.map((c) => <a href={`#${c.id}`}>{c.label}</a>)}
+  </nav>
 
-    <div class="pages">
-      <section id="mission" class="chapter">
-        <p class="kicker">Chapter {roman[0]}</p>
-        <h2>Our mission</h2>
-        <p class="drop lead">{mission.statement}</p>
-        <p class="words" aria-hidden="true">{mission.points.map((p) => p.title).join(" · ")}</p>
-        {mission.points.map((p) => (
-          <div class="part">
-            <h3>{p.title}</h3>
-            <p>{p.short}</p>
-            <details class="more"><summary><span class="m">Read more</span><span class="l">Read less</span></summary><p>{p.long}</p></details>
-          </div>
-        ))}
-      </section>
+  {chapters.map((c, i) => (
+    <section id={c.id} class:list={["spread", `tone-${c.tone}`, { flip: i % 2 === 1 }]} aria-labelledby={`${c.id}-title`}>
+      <figure class="pic">
+        <Image class="photo" src={media[c.photo].src} alt={media[c.photo].alt} widths={[700, 1000, 1400]} sizes="(max-width: 900px) 100vw, 50vw" />
+        <figcaption>{c.caption}</figcaption>
+      </figure>
+      <div class="page">
+        <span class="num" aria-hidden="true">{roman[i]}</span>
+        <p class="kicker">Chapter {words[i]}</p>
+        <h2 id={`${c.id}-title`}>{c.title}</h2>
 
-      <section id="distinctives" class="chapter">
-        <p class="kicker">Chapter {roman[1]}</p>
-        <h2>What makes us distinct</h2>
-        {distinctives.map((d) => (
-          <div class="part">
-            <h3>{d.title}</h3>
-            <p>{d.short}</p>
-            {d.long && <details class="more"><summary><span class="m">Read more</span><span class="l">Read less</span></summary><p>{d.long}</p></details>}
-          </div>
-        ))}
-      </section>
+        {c.id === "mission" && (
+          <>
+            <p class="statement">{mission.statement}</p>
+            <ol class="points">
+              {mission.points.map((p) => (
+                <li>
+                  <h3>{p.title}</h3>
+                  <p>{p.short}</p>
+                  <details class="more"><summary><span class="m">Read more</span><span class="l">Read less</span></summary><p>{p.long}</p></details>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
 
-      <section id="beliefs" class="chapter">
-        <p class="kicker">Chapter {roman[2]}</p>
-        <h2>What we believe</h2>
-        <p class="drop">{beliefs.intro}</p>
-        <div class="articles">
-          {beliefs.articles.map((a, i) => (
-            <details open={i === 0}>
-              <summary><span class="n">{i + 1}.</span><span class="t">{a.title}</span><span class="pm" aria-hidden="true"></span></summary>
-              <div class="body">
-                {a.paragraphs.map((p) => <p>{p}</p>)}
-                <p class="refs">{a.refs}</p>
-              </div>
-            </details>
-          ))}
-        </div>
-      </section>
+        {c.id === "distinctives" && (
+          <ol class="points">
+            {distinctives.map((d) => (
+              <li>
+                <h3>{d.title}</h3>
+                <p>{d.short}</p>
+                {d.long && <details class="more"><summary><span class="m">Read more</span><span class="l">Read less</span></summary><p>{d.long}</p></details>}
+              </li>
+            ))}
+          </ol>
+        )}
 
-      <section id="story" class="chapter">
-        <p class="kicker">Chapter {roman[3]}</p>
-        <h2>Our story</h2>
-        <p class="intro">{history.intro}</p>
-        <ol class="years">
-          {history.timeline.map((t) => <li><span class="yr">{t.year}</span><p>{t.text}</p></li>)}
-        </ol>
-      </section>
+        {c.id === "beliefs" && (
+          <>
+            <p class="intro">{beliefs.intro}</p>
+            <div class="articles">
+              {beliefs.articles.map((a, n) => (
+                <details open={n === 0}>
+                  <summary><span class="n">{n + 1}</span><span class="t">{a.title}</span><span class="pm" aria-hidden="true"></span></summary>
+                  <div class="body">
+                    {a.paragraphs.map((p) => <p>{p}</p>)}
+                    <p class="refs">{a.refs}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </>
+        )}
 
-      <section id="family" class="chapter">
-        <p class="kicker">Chapter {roman[4]}</p>
-        <h2>One family</h2>
-        <p class="drop">{family.intro}</p>
-        <ul class="congs">
-          {content.churches.map((c) => (
-            <li>
-              <h3>{c.name}</h3>
-              <p>{c.tagline}. {c.service.day}s at {c.service.time}.</p>
-              <a href={url(`/${c.slug}/`)}>Visit {c.name}</a>
-            </li>
-          ))}
-        </ul>
-        <p class="united"><em>United by</em> {family.unitedBy.join(" · ")}</p>
-      </section>
+        {c.id === "story" && (
+          <>
+            <p class="intro">{history.intro}</p>
+            <ol class="years">
+              {history.timeline.map((t) => <li><span class="yr">{t.year}</span><p>{t.text}</p></li>)}
+            </ol>
+          </>
+        )}
 
-      <section id="leadership" class="chapter">
-        <p class="kicker">Chapter {roman[5]}</p>
-        <h2>Our leaders</h2>
-        <ul class="people">
-          {leadership.map((p) => (
-            <li>
-              {p.image ? (
-                <Image class="face" src={media[p.image].src} alt={media[p.image].alt} width={128} height={128} />
-              ) : (
-                <span class="face initials" aria-hidden="true">{initials(p.name)}</span>
-              )}
-              <div>
-                <h3>{p.name}</h3>
-                <p class="role">{p.role}</p>
-                {p.congregation && <p class="where">{p.congregation}</p>}
-                {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        {c.id === "family" && (
+          <>
+            <p class="intro">{family.intro}</p>
+            <ul class="congs">
+              {content.churches.map((ch) => (
+                <li>
+                  <h3>{ch.name}</h3>
+                  <p>{ch.tagline}. {ch.service.day}s at {ch.service.time}.</p>
+                  <a href={url(`/${ch.slug}/`)}>Visit {ch.name}</a>
+                </li>
+              ))}
+            </ul>
+            <p class="united"><span>United by</span>{family.unitedBy.join(" · ")}</p>
+          </>
+        )}
 
-      <section id="visitors" class="chapter">
-        <p class="kicker">Chapter {roman[6]}</p>
-        <h2>Your first visit</h2>
-        <p class="intro">You are very welcome. This is what to expect on a Sunday.</p>
-        <dl class="visit">
-          {visitors.map((v) => <div><dt>{v.title}</dt><dd>{v.text}</dd></div>)}
-        </dl>
-      </section>
+        {c.id === "leadership" && (
+          <ul class="people">
+            {leadership.map((p) => (
+              <li>
+                {p.image ? (
+                  <Image class="face" src={media[p.image].src} alt={media[p.image].alt} width={144} height={144} />
+                ) : (
+                  <span class="face initials" aria-hidden="true">{initials(p.name)}</span>
+                )}
+                <div>
+                  <h3>{p.name}</h3>
+                  <p class="role">{p.role}{p.congregation && <span> · {p.congregation}</span>}</p>
+                  {p.email && <a href={`mailto:${p.email}`}>{p.email}</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <section class="close">
-        <p class="end">We would love to meet you.</p>
-        <div class="btns">
-          <Button href={url("/contact/")} variant="solid">Get in touch</Button>
-          <Button href={url("/espoo/")} variant="outline">Sunday services</Button>
-        </div>
-      </section>
-    </div>
-  </div>
+        {c.id === "visitors" && (
+          <>
+            <p class="intro">You are very welcome. This is what to expect on a Sunday.</p>
+            <dl class="visit">
+              {visitors.map((v) => <div><dt>{v.title}</dt><dd>{v.text}</dd></div>)}
+            </dl>
+            <div class="btns">
+              <Button href={url("/contact/")} variant="solid-light">Get in touch</Button>
+              <Button href={url("/espoo/")} variant="outline-light">Sunday services</Button>
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  ))}
 </BaseLayout>
 
 <script>
   import { initScrollspy } from "../scripts/scrollspy";
   initScrollspy(document);
+
+  // One gentle motion: each photo settles from a slight zoom as its chapter comes into view.
+  const pics = document.querySelectorAll<HTMLElement>(".pic");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("settle");
+    const picObserver = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); picObserver.unobserve(e.target); }
+    }, { threshold: 0.2 });
+    pics.forEach((p) => picObserver.observe(p));
+  }
 </script>
 
 <style>
-  /* The page reads like a book: a contents list on the left, each section a chapter on the right. */
-  .book {
-    display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 720px); gap: clamp(40px, 6vw, 96px);
-    justify-content: center; max-width: 1180px; margin: 0 auto; padding: clamp(56px, 7vw, 96px) 24px clamp(64px, 8vw, 110px);
-  }
-  ul, ol, dl { list-style: none; margin: 0; padding: 0; }
+  .spread { --bar: 58px; --stage: calc(100svh - var(--header-h) - var(--bar)); }
 
-  /* Contents */
-  .toc { position: sticky; top: calc(var(--header-h) + 32px); align-self: start; }
-  .toc-title { display: block; margin-bottom: 14px; font: 600 14px/1 var(--font-sans); color: var(--muted); }
-  .toc ol { border-left: 1px solid var(--line); }
-  .toc a {
-    display: flex; gap: 14px; align-items: baseline; min-height: 44px; padding: 10px 0 10px 18px; margin-left: -1px;
-    border-left: 2px solid transparent; text-decoration: none; color: var(--text); transition: color 0.25s, border-color 0.25s;
+  /* Chapter tabs */
+  .tabs {
+    position: sticky; top: var(--header-h); z-index: 30; height: 58px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 16px; overflow-x: auto; scrollbar-width: none;
+    background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
   }
-  .toc a em { flex: 0 0 26px; font: italic 500 19px/1 var(--font-serif); color: var(--muted); }
-  .toc a:hover { color: var(--heading); }
-  .toc a.on { border-left-color: var(--accent); color: var(--heading); font-weight: 700; }
-  .toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a {
+    flex: none; padding: 9px 18px; border-radius: 999px; text-decoration: none; color: var(--heading);
+    font: 700 12px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; transition: background-color 0.3s, color 0.3s;
+  }
+  .tabs a:hover { background: var(--band); }
+  .tabs a.on { background: var(--accent); color: var(--on-accent); }
+  .tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* Chapters */
-  .chapter { padding-bottom: clamp(56px, 6vw, 80px); margin-bottom: clamp(56px, 6vw, 80px); border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 32px); }
-  .kicker { margin: 0 0 6px; font: italic 500 20px/1.2 var(--font-serif); color: var(--muted); }
-  .chapter h2 { margin: 0 0 26px; font: 500 clamp(36px, 4vw, 50px)/1.08 var(--font-serif); color: var(--heading); text-wrap: balance; }
-  .chapter p { font-size: 17px; line-height: 1.85; }
-  .lead { font: 500 clamp(22px, 2.2vw, 26px)/1.55 var(--font-serif) !important; color: var(--heading); }
-  .drop { display: flow-root; }
-  .intro { margin: 0; font: italic 500 clamp(21px, 2vw, 24px)/1.5 var(--font-serif) !important; color: var(--heading); }
-  .drop::first-letter { float: left; margin: 8px 12px 0 0; font: 600 84px/0.78 var(--font-serif); color: var(--heading); }
-  .lead.drop::first-letter { font-size: 96px; }
-  .words { margin: 26px 0 8px; padding-left: 20px; border-left: 2px solid var(--accent); font: italic 500 26px/1.3 var(--font-serif) !important; color: var(--heading); }
-  .part { margin-top: 30px; }
-  .chapter h3 { margin: 0 0 8px; font: 600 clamp(24px, 2.2vw, 28px)/1.2 var(--font-serif); color: var(--heading); }
+  /* Spread: photo half stays on screen while the text half scrolls */
+  .spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); scroll-margin-top: calc(var(--header-h) + var(--bar)); }
+  .pic { position: sticky; top: calc(var(--header-h) + var(--bar)); height: var(--stage); margin: 0; overflow: hidden; background: var(--navy-deep); }
+  .flip .pic { order: 2; }
+  .photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  figcaption {
+    position: absolute; left: 24px; bottom: 22px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(24, 34, 47, 0.55); backdrop-filter: blur(6px); color: var(--white); font: italic 500 17px/1.2 var(--font-serif);
+  }
+  .flip figcaption { left: auto; right: 24px; }
+  :global(html.settle) .photo { transform: scale(1.08); transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  :global(html.settle) .pic:global(.in) .photo { transform: none; }
+
+  .page { position: relative; min-height: var(--stage); padding: clamp(64px, 7vw, 112px) clamp(28px, 6vw, 96px); overflow: hidden; }
+  .page > * { position: relative; max-width: 560px; }
+  .tone-white .page { background: var(--page); }
+  .tone-mist .page { background: var(--band); }
+  .tone-navy .page { background: linear-gradient(165deg, #2b3f58, #18222f); color: #c9d3df; }
+
+  .num { position: absolute !important; top: -0.12em; right: 0.18em; font: 500 clamp(180px, 20vw, 300px)/1 var(--font-serif); color: var(--heading); opacity: 0.06; pointer-events: none; user-select: none; }
+  .tone-navy .num { color: var(--white); opacity: 0.07; }
+  .kicker { margin: 0 0 8px; font: italic 500 20px/1.2 var(--font-serif); color: var(--muted); }
+  h2 { margin: 0 0 30px; font: 500 clamp(38px, 4vw, 54px)/1.05 var(--font-serif); color: var(--heading); text-wrap: balance; }
+  .page p { font-size: 17px; line-height: 1.8; }
+  h3 { margin: 0 0 6px; font: 600 clamp(23px, 2vw, 27px)/1.2 var(--font-serif); color: var(--heading); }
+  .tone-navy h2, .tone-navy h3, .tone-navy .yr, .tone-navy dt { color: var(--white); }
+  .tone-navy .kicker { color: #a9bad0; }
+
+  .statement { margin: 0 0 36px; padding-left: 22px; border-left: 2px solid var(--accent); font: italic 500 clamp(23px, 2.2vw, 28px)/1.45 var(--font-serif) !important; color: var(--heading); }
+  .intro { margin: 0 0 30px; font: italic 500 clamp(21px, 1.9vw, 24px)/1.5 var(--font-serif) !important; color: var(--heading); }
+  .tone-navy .intro { color: var(--white); }
+  ol, ul, dl { list-style: none; margin: 0; padding: 0; }
+
+  /* Numbered points (mission, distinctives) */
+  .points { counter-reset: pt; }
+  .points li { counter-increment: pt; position: relative; padding: 22px 0 22px 56px; border-top: 1px solid color-mix(in srgb, var(--heading) 16%, transparent); }
+  .points li::before { content: counter(pt, decimal-leading-zero); position: absolute; left: 0; top: 24px; font: 500 24px/1 var(--font-serif); color: var(--muted); }
+  .points p { margin: 0; }
 
   /* Read more */
   .more { margin-top: 6px; }
-  .more summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font: 700 14px/1 var(--font-sans); color: var(--muted); }
+  .more summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
   .more summary::-webkit-details-marker { display: none; }
-  .more summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.3s; }
+  .more summary::after { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.3s; }
   .more[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
   .more .l, .more[open] .m { display: none; }
   .more[open] .l { display: inline; }
+  .more > p { margin-top: 10px !important; }
 
   /* Beliefs */
-  .articles { margin-top: 30px; border-top: 1px solid var(--line); }
+  .articles { border-top: 1px solid var(--line); }
   .articles details { border-bottom: 1px solid var(--line); }
-  .articles summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 16px; min-height: 44px; padding: 18px 2px; }
+  .articles summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 18px; min-height: 60px; padding: 12px 2px; }
   .articles summary::-webkit-details-marker { display: none; }
-  .n { flex: 0 0 30px; font: italic 500 22px/1 var(--font-serif); color: var(--muted); }
-  .t { flex: 1; font: 500 clamp(23px, 2.2vw, 28px)/1.2 var(--font-serif); color: var(--heading); }
-  .pm { position: relative; flex: 0 0 16px; height: 16px; align-self: center; }
+  .n { flex: 0 0 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); font: 600 17px/1 var(--font-serif); color: var(--muted); transition: background-color 0.3s, color 0.3s; }
+  .articles details[open] .n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .t { flex: 1; font: 500 clamp(23px, 2vw, 27px)/1.2 var(--font-serif); color: var(--heading); }
+  .pm { position: relative; flex: 0 0 14px; height: 14px; }
   .pm::before, .pm::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--heading); transition: transform 0.3s; }
   .pm::after { transform: rotate(90deg); }
   .articles details[open] .pm::after { transform: rotate(0deg); }
-  .body { padding: 0 2px 22px 46px; }
+  .body { padding: 0 2px 20px 52px; }
   .body p { margin: 0 0 12px; }
   .refs { font: italic 500 18px/1.5 var(--font-serif) !important; color: var(--muted); }
 
   /* Story */
-  .years { margin-top: 30px; }
-  .years li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; padding: 18px 0; border-top: 1px solid var(--line); }
-  .yr { font: 600 26px/1.3 var(--font-serif); color: var(--heading); white-space: nowrap; }
-  .years p { margin: 0; }
+  .years { position: relative; padding-left: 28px; }
+  .years::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: rgba(255, 255, 255, 0.28); }
+  .years li { position: relative; padding: 0 0 28px; }
+  .years li::before { content: ""; position: absolute; left: -28px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.14); }
+  .yr { display: block; font: 600 28px/1.2 var(--font-serif); white-space: nowrap; }
+  .years p { margin: 4px 0 0; }
 
   /* Family */
-  .congs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin: 30px 0 24px; }
+  .congs { display: grid; gap: 14px; margin-bottom: 26px; }
+  .congs li { padding: 24px 26px; border-radius: 14px; background: var(--band); }
   .congs p { margin: 0 0 8px; }
   .congs a, .people a { font-weight: 700; color: var(--heading); text-underline-offset: 4px; }
-  .united { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--heading); }
-  .united em { font: italic 500 20px var(--font-serif); color: var(--muted); margin-right: 8px; }
+  .united { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--heading); }
+  .united span { font: italic 500 20px var(--font-serif); color: var(--muted); }
 
   /* Leaders */
-  .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
-  .people li { display: flex; gap: 18px; align-items: flex-start; }
-  .face { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
-  .initials { display: grid; place-items: center; background: var(--band); color: var(--heading); font: 600 24px/1 var(--font-serif); }
-  .people h3 { margin: 4px 0 2px !important; font-size: 23px !important; }
-  .people p { margin: 0; font-size: 15px !important; line-height: 1.5 !important; }
-  .where { color: var(--muted); }
+  .people { display: grid; gap: 4px; }
+  .people li { display: flex; gap: 20px; align-items: center; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--heading) 16%, transparent); }
+  .people li:first-child { border-top: 0; }
+  .face { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--page); }
+  .initials { display: grid; place-items: center; background: var(--page); color: var(--heading); font: 600 24px/1 var(--font-serif); }
+  .people h3 { margin: 0; font-size: 24px; }
+  .people p { margin: 0; font-size: 15px; line-height: 1.5; }
+  .people p span { color: var(--muted); }
   .people a { font-size: 15px; }
 
   /* First visit */
-  .visit { margin-top: 26px; }
-  .visit div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 24px; padding: 16px 0; border-top: 1px solid var(--line); }
-  .visit dt { font: 600 22px/1.4 var(--font-serif); color: var(--heading); }
-  .visit dd { margin: 0; font-size: 17px; line-height: 1.75; }
+  .visit div { padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+  .visit dt { font: 600 24px/1.3 var(--font-serif); }
+  .visit dd { margin: 4px 0 0; font-size: 17px; line-height: 1.75; }
+  .btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
 
-  /* Closing */
-  .close { text-align: center; }
-  .end { margin: 0; font: italic 500 clamp(30px, 3.6vw, 42px)/1.2 var(--font-serif); color: var(--heading); }
-  .btns { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
-
-  /* Tablets and phones: the contents list becomes a bar along the top. */
-  @media (max-width: 960px) {
-    .book { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 0; }
-    .toc {
-      top: var(--header-h); z-index: 30; margin: 0 -24px; padding: 8px 16px;
-      background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
-    }
-    .toc-title { display: none; }
-    .toc ol { display: flex; gap: 4px; overflow-x: auto; border-left: 0; scrollbar-width: none; }
-    .toc ol::-webkit-scrollbar { display: none; }
-    .toc li { flex: none; }
-    .toc a { padding: 10px 12px; margin: 0; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
-    .toc a.on { border-bottom-color: var(--accent); }
-    .chapter { scroll-margin-top: calc(var(--header-h) + 72px); }
+  /* Tablets and phones: photo on top, text below */
+  @media (max-width: 900px) {
+    .spread { grid-template-columns: minmax(0, 1fr); }
+    .pic, .flip .pic { position: relative; top: auto; order: 0; height: min(62vw, 440px); }
+    .flip figcaption { left: 20px; right: auto; }
+    figcaption { left: 20px; bottom: 16px; font-size: 15px; }
+    .page { min-height: 0; padding: 48px 22px 64px; }
+    .tabs { justify-content: flex-start; }
+    .tabs a { padding: 9px 14px; letter-spacing: 0.1em; }
   }
   @media (max-width: 600px) {
-    .congs, .people { grid-template-columns: minmax(0, 1fr); }
-    .years li, .visit div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .points li { padding-left: 44px; }
     .body { padding-left: 2px; }
-    .drop::first-letter { font-size: 68px; }
-    .lead.drop::first-letter { font-size: 76px; }
+    .face { flex-basis: 60px; width: 60px; height: 60px; }
   }
-  @media (prefers-reduced-motion: reduce) { .toc a, .pm::before, .pm::after, .more summary::after { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tabs a, .n, .pm::before, .pm::after, .more summary::after { transition: none; }
+  }
 </style>
