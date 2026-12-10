@@ -286,12 +286,12 @@ describe("see-through header over the video", () => {
       expect(pages.get(p)!, p).not.toMatch(/<header[^>]*data-overlay/);
     }
   });
-  it("puts the links in the middle, with the tagline beside the logo", async () => {
+  it("puts the links in the middle, with no tagline beside the logo", async () => {
     const home = (await readDist()).get("index.html")!;
     const header = home.slice(home.indexOf("<header"), home.indexOf("</header>"));
     expect(header).toContain("data-header-links");
-    expect(header).toContain("One family, two congregations");
-    expect(header).toContain("in Espoo and Helsinki");
+    expect(header).not.toContain("One family, two congregations");
+    expect(header).not.toContain("in Espoo and Helsinki");
     const { readdirSync, readFileSync } = await import("node:fs");
     const css = readdirSync(`${DIST}/_astro`).filter((f) => f.endsWith(".css")).map((f) => readFileSync(`${DIST}/_astro/${f}`, "utf8")).join("");
     expect(css).toMatch(/\.header-links\[[^\]]+\]\{[^}]*justify-self:center/);
