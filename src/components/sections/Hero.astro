@@ -17,12 +17,14 @@ interface Props {
   image: MediaId;
   /** Optional looping background video (a path under public/), shown over the photo. */
   video?: string;
+  /** Which part of the photo to keep when it is cropped (CSS object-position). */
+  focus?: string;
   height?: "full" | "tall" | "medium";
   /** "light" keeps a bright photo bright: only a soft shade behind the text. */
   shade?: "normal" | "light";
 }
 
-const { id = "hero", eyebrow, title, tagline, statement, subtitle, buttons, image, video, height = "tall", shade = "normal" } = Astro.props;
+const { id = "hero", eyebrow, title, tagline, statement, subtitle, buttons, image, video, focus, height = "tall", shade = "normal" } = Astro.props;
 const photo = media[image];
 const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : undefined;
 ---
@@ -34,7 +36,7 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
       <source src={url(video)} type="video/mp4" />
     </video>
   ) : (
-    <Image class="hero-photo" src={photo.src} alt={photo.alt} widths={[780, 1200, 1600, 2400, 3200]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <Image class="hero-photo" src={photo.src} alt={photo.alt} widths={[780, 1200, 1600, 2400, 3200]} sizes="100vw" loading="eager" fetchpriority="high" style={focus ? `object-position: ${focus}` : undefined} />
   )}
   <div class="hero-inner">
     {eyebrow && <p class="t-wordmark eyebrow">{eyebrow}</p>}

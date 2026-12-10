@@ -1,6 +1,7 @@
 import type { ImageMetadata } from "astro";
 import advent from "../assets/photos/advent.jpg";
 import baptism from "../assets/photos/baptism.jpg";
+import baptismDay from "../assets/photos/baptism-day.jpg";
 import bibles from "../assets/photos/bibles.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
@@ -27,6 +28,7 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   espooService: { src: espooService, alt: "People gathered for a Sunday service at UCC Espoo" },
   youth: { src: youth, alt: "The UCC youth group smiling together" },
   baptism: { src: baptism, alt: "A joyful outdoor baptism with the congregation watching" },
+  baptismDay: { src: baptismDay, alt: "A woman raises her arms in joy as she is baptised outdoors, with the congregation clapping around her" },
   lifegroup: { src: lifegroup, alt: "Young adults relaxing on sofas with Bibles" },
   breakfast: { src: breakfast, alt: "Pancakes and hot drinks on a breakfast table" },
   study: { src: study, alt: "A small group reading the Bible together around a table" },

@@ -43,9 +43,9 @@ const data: SiteContent = {
       { label: "Contact", href: "/contact/" },
     ],
   },
-  homeHeroImage: "toolonlahti",
-  // Autumn drone view over Töölönlahti (Pexels clip 14028862); the photo shows until it loads.
-  homeHeroVideo: "/videos/home.mp4",
+  // A still photo for now: a summer baptism at UCC Espoo (church's own photo).
+  // To bring back the Töölönlahti drone video: homeHeroImage "toolonlahti" + homeHeroVideo "/videos/home.mp4".
+  homeHeroImage: "baptismDay",
   // Christmas season; swap for another photo in January (Pexels 14745924, free to use, no credit needed).
   eventsImage: "advent",
   mission: {

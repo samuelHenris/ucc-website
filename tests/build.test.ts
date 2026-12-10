@@ -194,14 +194,13 @@ describe("hero videos", () => {
   });
 });
 
-describe("Home opens on the Töölönlahti video", () => {
-  it("plays a muted looping video with a pause button, a still from the same video as its poster", async () => {
+describe("Home opens on a still photo", () => {
+  it("shows the baptism photo with no video and no pause button", async () => {
     const home = (await readDist()).get("index.html")!;
-    const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="sunday"'));
-    expect(hero).toMatch(/<video[^>]*autoplay[^>]*muted[^>]*loop[^>]*playsinline/);
-    expect(hero).toContain('src="/ucc-website/videos/home.mp4"');
-    expect(hero).toMatch(/<button[^>]*data-hero-pause/);
-    expect(hero).toMatch(/<video[^>]*poster="[^"]*toolonlahti/);
+    const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="mission"'));
+    expect(hero).toMatch(/<img[^>]*baptism-day[^>]*class="hero-photo"|<img[^>]*class="hero-photo"[^>]*baptism-day/);
+    expect(hero).not.toContain("<video");
+    expect(hero).not.toMatch(/<button[^>]*data-hero-pause/);
     // The switch opens the church pages now; Home keeps its own video.
     expect(home).not.toContain("data-video-espoo");
   });
