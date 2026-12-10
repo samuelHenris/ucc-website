@@ -1,0 +1,46 @@
+---
+import Button from "../components/Button.astro";
+import PageHero from "../components/sections/PageHero.astro";
+import { content } from "../content/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { url } from "../lib/url";
+
+const { beliefs } = content.about;
+const two = (n: number) => String(n + 1).padStart(2, "0");
+---
+<BaseLayout title="What We Believe" description="UCC's full statement of faith: God, the Father, the Son, the Holy Spirit, humanity, salvation, the Scriptures, the church and the future.">
+  <PageHero title="What We Believe" subtitle="Our statement of faith" image="landscape" />
+
+  <section class="creed">
+    <p class="intro">{beliefs.intro}</p>
+    <ol class="articles">
+      {beliefs.articles.map((a, i) => (
+        <li id={a.title.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")}>
+          <div class="head"><span class="n">{two(i)}</span><h2>{a.title}</h2></div>
+          <div class="text">
+            {a.paragraphs.map((p) => <p>{p}</p>)}
+            <p class="refs">{a.refs}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="back">
+      <Button href={url("/about/")} variant="outline">Back to About</Button>
+      <Button href={url("/contact/")} variant="solid">Ask us a question</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .creed { max-width: 980px; margin: 0 auto; padding: clamp(56px, 7vw, 96px) 24px clamp(64px, 8vw, 110px); }
+  .intro { max-width: 720px; margin: 0 auto 56px; text-align: center; font: italic 500 clamp(21px, 2vw, 25px)/1.55 var(--font-serif); color: var(--heading); }
+  .articles { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .articles li { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 32px; padding: 34px 0; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 24px); }
+  .head { display: flex; gap: 16px; align-items: baseline; }
+  .n { font: 500 22px/1 var(--font-serif); color: var(--muted); }
+  h2 { margin: 0; font: 500 clamp(28px, 2.6vw, 34px)/1.15 var(--font-serif); color: var(--heading); }
+  .text p { margin: 0 0 14px; font-size: 17px; line-height: 1.8; }
+  .refs { margin: 4px 0 0 !important; font: italic 500 18px/1.5 var(--font-serif) !important; color: var(--muted); }
+  .back { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 52px; }
+  @media (max-width: 760px) { .articles li { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+</style>

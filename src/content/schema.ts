@@ -116,6 +116,8 @@ export const siteSchema = z.object({
   events: z.array(eventSchema),
   recurring: z.array(z.object({ name: z.string().min(1), when: z.string().min(1), place: z.string().min(1) })),
   about: z.object({
+    /** Big headline at the top of About: plain text, the middle part set in italic. */
+    headline: z.tuple([z.string(), z.string().min(1), z.string()]),
     history: z.object({
       intro: z.string().min(1),
       timeline: z.array(z.object({ year: z.string().min(4), text: z.string().min(1) })).min(1),
@@ -129,6 +131,8 @@ export const siteSchema = z.object({
     beliefs: z.object({
       intro: z.string().min(1),
       articles: z.array(z.object({ title: z.string().min(1), paragraphs: z.array(z.string().min(1)).min(1), refs: z.string().min(1) })).length(9),
+      /** One-line versions for the About page; the full articles live on /beliefs/. */
+      summary: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })).min(5).max(7),
     }),
     family: z.object({ intro: z.string().min(1), unitedBy: z.array(z.string().min(1)) }),
     leadership: z.array(z.object({

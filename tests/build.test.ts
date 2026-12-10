@@ -266,39 +266,49 @@ describe("home polish", () => {
   });
 });
 
-describe("about page redesign", () => {
+describe("about page (short, editorial)", () => {
   const about = async () => (await readDist()).get("about/index.html") ?? "";
 
-  it("has a sticky bar linking to every section", async () => {
-    const html = await about();
-    const bar = html.slice(html.indexOf("data-subnav"), html.indexOf("</nav>", html.indexOf("data-subnav")));
-    for (const id of ["mission", "distinctives", "beliefs", "story", "family", "leadership", "visitors"]) expect(bar, id).toContain(`href="#${id}"`);
-  });
-
-  it("shows the full mission statement on About and Home", async () => {
+  it("opens with the headline and the full mission statement, on About and Home", async () => {
     const pages = await readDist();
     const words = "forming disciples in community, on mission to extend God";
     expect(pages.get("about/index.html")).toContain(words);
     expect(pages.get("index.html")).toContain(words);
+    expect(await about()).toMatch(/<h1[^>]*>A church for every nation/);
   });
 
-  it("lists all nine beliefs as open-and-close items, each with Bible references", async () => {
+  it("keeps beliefs to one line each and links to the full statement of faith", async () => {
     const html = await about();
     const beliefs = html.slice(html.indexOf('id="beliefs"'), html.indexOf('id="story"'));
-    const items = beliefs.match(/<details/g) ?? [];
-    expect(items.length).toBe(9);
-    expect((beliefs.match(/class="refs/g) ?? []).length).toBe(9);
-    expect(beliefs).toContain("Deuteronomy 6:4");
+    expect(beliefs).toContain('href="/ucc-website/beliefs/"');
+    expect(beliefs).not.toContain("Deuteronomy 6:4");
+    expect((beliefs.match(/<li/g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
 
-  it("tells the history as a timeline from 2007 to 2019", async () => {
+  it("tells the history from 2007 to 2019", async () => {
     const html = await about();
     const story = html.slice(html.indexOf('id="story"'), html.indexOf('id="family"'));
     for (const y of ["2007", "2008", "2009", "2013", "2019"]) expect(story, y).toContain(y);
   });
 
-  it("uses the Doré landscape behind the title", async () => {
-    expect(await about()).toMatch(/<img[^>]+landscape[^>]+alt="[^"]+"/);
+  it("gives every photo a description", async () => {
+    const imgs = (await about()).match(/<img[^>]*>/g) ?? [];
+    expect(imgs.length).toBeGreaterThan(6);
+    for (const img of imgs) expect(img).toMatch(/alt="[^"]+"/);
+  });
+});
+
+describe("statement of faith page", () => {
+  it("lists all nine articles, each with Bible references", async () => {
+    const html = (await readDist()).get("beliefs/index.html") ?? "";
+    for (const t of ["God", "The Father", "The Son", "The Holy Spirit", "Humanity", "Salvation", "The Scriptures", "The Church", "The Future"]) expect(html, t).toContain(`>${t}</h2>`);
+    expect((html.match(/class="refs/g) ?? []).length).toBe(9);
+    expect(html).toContain("Deuteronomy 6:4");
+  });
+
+  it("is linked from the menu and footer", async () => {
+    const home = (await readDist()).get("index.html") ?? "";
+    expect(home).toContain('href="/ucc-website/beliefs/"');
   });
 });
 

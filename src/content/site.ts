@@ -26,7 +26,7 @@ const data: SiteContent = {
         href: "/about/",
         children: [
           { label: "Mission", href: "/about/#mission" },
-          { label: "Beliefs", href: "/about/#beliefs" },
+          { label: "Beliefs", href: "/beliefs/" },
           { label: "History", href: "/about/#story" },
           { label: "Leadership", href: "/about/#leadership" },
           { label: "Visitors", href: "/about/#visitors" },
@@ -37,7 +37,7 @@ const data: SiteContent = {
     ],
     footer: [
       { label: "Home", href: "/" },
-      { label: "Beliefs", href: "/about/#beliefs" },
+      { label: "Beliefs", href: "/beliefs/" },
       { label: "Visitors", href: "/about/#visitors" },
       { label: "Give", href: "/giving/" },
       { label: "Contact", href: "/contact/" },
@@ -216,6 +216,8 @@ const data: SiteContent = {
     { name: "Mother & Child Club", when: "Wednesdays, 10:00", place: "UCC Espoo" },
   ],
   about: {
+    // PLACEHOLDER wording by Claude, for the church to approve.
+    headline: ["A church for every nation, ", "grounded in the gospel", ", at home in Finland."],
     history: {
       intro: "From a small team in Leppävaara to a family of congregations across the capital region.",
       timeline: [
@@ -287,6 +289,15 @@ const data: SiteContent = {
           ],
           refs: "Matthew 24:36; I Thessalonians 4:15-17; John 14:1-3; Matthew 24-25",
         },
+      ],
+      // Short lines condensed by Claude from the articles above, for the church to check.
+      summary: [
+        { title: "God", text: "One living and true God: Father, Son and Holy Spirit." },
+        { title: "Jesus", text: "Fully God and fully man. He died for our sins, rose bodily and will return." },
+        { title: "The Holy Spirit", text: "A person, who leads, teaches and gives gifts to believers." },
+        { title: "The Bible", text: "God’s inspired word, the foundation of our faith and life." },
+        { title: "Salvation", text: "A free gift of grace, received by faith in Christ, apart from works." },
+        { title: "The church", text: "All believers are one body, gathered in local churches to grow in Christ." },
       ],
     },
     family: {
