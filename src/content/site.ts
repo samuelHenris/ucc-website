@@ -89,7 +89,7 @@ const data: SiteContent = {
     ],
   },
   ministries: {
-    image: "baptism",
+    image: "bibles",
     items: [
       { label: "Children", icon: "children" },
       { label: "Youth", icon: "youth" },

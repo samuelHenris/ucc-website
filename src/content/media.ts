@@ -1,6 +1,7 @@
 import type { ImageMetadata } from "astro";
 import advent from "../assets/photos/advent.jpg";
 import baptism from "../assets/photos/baptism.jpg";
+import bibles from "../assets/photos/bibles.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
 import daniel from "../assets/photos/daniel.jpg";
@@ -37,5 +38,7 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   daniel: { src: daniel, alt: "Daniel Ottoson" },
   miriam: { src: miriam, alt: "Miriam Brown" },
   sean: { src: sean, alt: "Sean de Villiers" },
+  // Pexels 8674206 (free to use, no credit needed): the Ministries band.
+  bibles: { src: bibles, alt: "Three people reading Bibles together in wooden church pews" },
   advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
 };
