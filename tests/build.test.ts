@@ -32,19 +32,20 @@ function idOrder(html: string, ids: string[]): number[] {
 describe("home page", () => {
   it("has the designed sections in order", async () => {
     const html = (await readDist()).get("index.html")!;
-    const pos = idOrder(html, ["hero", "sunday", "churches", "about", "events"]);
+    const pos = idOrder(html, ["hero", "mission", "churches", "about", "events"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
 
-  it("puts the mission and four buttons in the hero, without the tagline", async () => {
+  it("has four buttons in the hero, no tagline, and the mission right below instead of the Sunday strip", async () => {
     const html = (await readDist()).get("index.html")!;
-    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="sunday"'));
-    expect(hero).toContain("forming disciples in community");
+    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="mission"'));
+    expect(hero).not.toContain("forming disciples in community");
     expect(hero).not.toContain("One family, two congregations");
     expect((hero.match(/class="btn /g) ?? []).length).toBe(4);
     for (const label of ["Visit", "Watch live", "Give", "Contact"]) expect(hero, label).toContain(`>${label}</a>`);
-    expect(html).not.toContain('id="mission"');
+    expect(hero).toContain('href="#mission"');
+    expect(html).not.toContain('id="sunday"');
     expect(html).not.toContain('id="life"');
   });
 });
