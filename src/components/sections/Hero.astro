@@ -109,7 +109,8 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   .tagline { color: var(--white); }
   .statement { color: var(--white); max-width: 900px; font-size: clamp(22px, 2.5vw, 34px); }
   .title-block { display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 100%; }
-  .rule { color: var(--white); opacity: 0.7; width: calc(100% + 64px); max-width: calc(100vw - 32px); }
+  /* Equal overhang on both sides of the name. */
+  .title-block .rule { color: var(--white); opacity: 0.7; align-self: stretch; width: auto; max-width: none; margin: 0 -56px; }
   .buttons :global(.btn) { padding: 13px 24px; font-size: 11px; }
   .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; text-shadow: none; }
   /* Small and quiet, but there for anyone who finds moving video distracting. */
@@ -133,7 +134,7 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
     .hero { padding: 64px 24px 96px; }
     .hero-inner, .title-block { gap: 16px; }
     .buttons { gap: 10px; display: grid; grid-template-columns: repeat(2, auto); justify-content: center; }
-    .rule { width: 100%; }
+    .title-block .rule { margin: 0; }
     .hero--tall, .hero--medium { min-height: 560px; }
   }
 </style>
