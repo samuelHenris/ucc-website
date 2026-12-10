@@ -2,6 +2,7 @@
 import AboutPillars from "../components/sections/AboutPillars.astro";
 import ChurchCards from "../components/sections/ChurchCards.astro";
 import EventCards from "../components/sections/EventCards.astro";
+import PhotoBand from "../components/sections/PhotoBand.astro";
 import Hero from "../components/sections/Hero.astro";
 import Mission from "../components/sections/Mission.astro";
 import { content } from "../content/site";
@@ -27,5 +28,6 @@ import { url } from "../lib/url";
   <Mission />
   <ChurchCards />
   <AboutPillars />
+  <PhotoBand />
   <EventCards events={content.events} />
 </BaseLayout>

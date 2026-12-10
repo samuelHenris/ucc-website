@@ -1,19 +1,32 @@
 ---
 import { content } from "../../content/site";
+import { url } from "../../lib/url";
 
 const { statement, reference } = content.mission.value;
+const mark = `url("${url("/logo/mark-blue.png")}")`;
 ---
-<section id="mission" class="section mission">
+<section id="mission" class="section section--mist mission" style={`--mark: ${mark}`}>
+  {/* The cross from the logo: drawn in the heading colour, so it follows day and night mode. */}
+  <span class="watermark" aria-hidden="true"></span>
+  <span class="mark" aria-hidden="true"></span>
   <p class="t-eyebrow eyebrow">Our Mission</p>
-  <hr class="rule" />
   <p class="t-tagline statement">{statement}</p>
-  {reference && <p class="t-body-lg reference">{reference}</p>}
+  {reference && <p class="reference">{reference}</p>}
 </section>
 
 <style>
-  .mission { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .mission { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .mission > :not(.watermark) { position: relative; }
+  .watermark, .mark {
+    background: var(--heading);
+    -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
+  }
+  .watermark {
+    position: absolute; left: 50%; top: 50%; width: min(560px, 90vw); aspect-ratio: 1; transform: translate(-50%, -50%);
+    opacity: 0.06; pointer-events: none;
+  }
+  .mark { width: 44px; height: 44px; }
   .eyebrow { color: var(--heading); font-size: clamp(15px, 1.3vw, 18px); }
-  .rule { width: 48px; color: var(--heading); }
   .statement { color: var(--heading); max-width: 960px; font-size: clamp(24px, 2.6vw, 36px); }
-  .reference { color: var(--muted); }
+  .reference { margin: 0; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
 </style>

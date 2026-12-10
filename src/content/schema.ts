@@ -90,7 +90,15 @@ export const siteSchema = z.object({
     intro: z.string().min(1),
     photos: z.array(z.object({ image: mediaIdSchema, title: z.string().min(1), note: z.string().optional() })).min(6),
   }),
-  pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), icon: z.enum(["word", "community", "world"]) })).length(3),
+  pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
+  /** Full-width photo break on Home, between About and Upcoming Events. */
+  photoBand: z.object({
+    image: mediaIdSchema,
+    eyebrow: z.string().min(1),
+    title: z.string().min(1),
+    text: z.string().min(1),
+    link: z.object({ label: z.string().min(1), href: z.string().url() }),
+  }),
   /** Home section that shows both churches on one metro line. */
   churchesSection: z.object({
     eyebrow: z.string().min(1), title: z.string().min(1), metroNote: z.string().min(1),

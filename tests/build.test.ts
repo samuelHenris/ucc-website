@@ -32,7 +32,7 @@ function idOrder(html: string, ids: string[]): number[] {
 describe("home page", () => {
   it("has the designed sections in order", async () => {
     const html = (await readDist()).get("index.html")!;
-    const pos = idOrder(html, ["hero", "mission", "churches", "about", "events"]);
+    const pos = idOrder(html, ["hero", "mission", "churches", "about", "life", "events"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
@@ -46,7 +46,29 @@ describe("home page", () => {
     for (const label of ["Visit", "Watch live", "Give", "Contact"]) expect(hero, label).toContain(`>${label}</a>`);
     expect(hero).toContain('href="#mission"');
     expect(html).not.toContain('id="sunday"');
-    expect(html).not.toContain('id="life"');
+  });
+});
+
+describe("home page looks (2, 3, 4)", () => {
+  it("shows the About pillars as arched photos, not icons", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const about = html.slice(html.indexOf('id="about"'), html.indexOf('id="life"'));
+    expect((about.match(/<img[^>]*class="photo/g) ?? []).length).toBe(3);
+    expect(about).not.toContain("<svg");
+  });
+  it("puts a full-width photo band with a link to more photos before the events", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const band = html.slice(html.indexOf('id="life"'), html.indexOf('id="events"'));
+    expect(band).toMatch(/<img[^>]+alt="A joyful outdoor baptism/);
+    expect(band).toContain("Many nations, one family");
+    expect(band).toContain('href="https://www.instagram.com/uccfinland/"');
+  });
+  it("sets the mission on the grey band with the cross mark", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const mission = html.slice(html.indexOf('id="mission"'), html.indexOf('id="churches"'));
+    expect(mission).toContain("section--mist");
+    expect(mission).toContain('class="watermark');
+    expect(mission).toContain("mark-blue.png");
   });
 });
 

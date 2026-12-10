@@ -1,8 +1,9 @@
 ---
+import { Image } from "astro:assets";
+import { media } from "../../content/media";
 import { content } from "../../content/site";
 import { url } from "../../lib/url";
 import Button from "../Button.astro";
-import PillarIcon from "./PillarIcon.astro";
 ---
 <section id="about" class="section">
   <h2 class="t-section section-title">About {content.site.name}</h2>
@@ -10,7 +11,8 @@ import PillarIcon from "./PillarIcon.astro";
   <ul class="pillars">
     {content.pillars.map((p) => (
       <li>
-        <PillarIcon icon={p.icon} />
+        {/* Arched photos, the same shape as Our Churches. */}
+        <Image class="photo" src={media[p.image].src} alt={media[p.image].alt} widths={[400, 800]} sizes="(max-width: 800px) 90vw, 340px" />
         <h3 class="t-small">{p.title}</h3>
         <p>{p.text}</p>
       </li>
@@ -20,12 +22,19 @@ import PillarIcon from "./PillarIcon.astro";
 </section>
 
 <style>
-  .intro { max-width: 860px; margin: 0 auto 40px; }
+  .intro { max-width: 860px; margin: 0 auto 48px; }
   .pillars {
-    list-style: none; margin: 0 auto 40px; padding: 0; max-width: 936px;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px;
+    list-style: none; margin: 0 auto 48px; padding: 0; max-width: 1140px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px);
   }
   .pillars li { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .photo {
+    width: 100%; height: clamp(240px, 21vw, 300px); object-fit: cover; margin-bottom: 8px;
+    border-radius: 999px 999px 12px 12px;
+  }
   .pillars h3 { color: var(--heading); }
-  @media (max-width: 800px) { .pillars { grid-template-columns: 1fr; gap: 20px; } }
+  .pillars p { margin: 0; }
+  @media (max-width: 800px) {
+    .pillars { grid-template-columns: 1fr; gap: 40px; max-width: 420px; }
+  }
 </style>
