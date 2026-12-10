@@ -3,6 +3,7 @@ import advent from "../assets/photos/advent.jpg";
 import baptism from "../assets/photos/baptism.jpg";
 import baptismDay from "../assets/photos/baptism-day.jpg";
 import courtyard from "../assets/photos/courtyard.jpg";
+import uccBuilding from "../assets/photos/ucc-building.jpg";
 import worshipCourtyard from "../assets/photos/worship-courtyard.jpg";
 import bibles from "../assets/photos/bibles.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
@@ -32,6 +33,7 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   baptism: { src: baptism, alt: "A joyful outdoor baptism with the congregation watching" },
   baptismDay: { src: baptismDay, alt: "A woman raises her arms in joy as she is baptised outdoors, with the congregation clapping around her" },
   worshipCourtyard: { src: worshipCourtyard, alt: "Musicians playing guitar, violin and cajón to the church gathered in a sunny courtyard" },
+  uccBuilding: { src: uccBuilding, alt: "The church building, white with bright coloured stripes on its walls, under a blue sky" },
   courtyard: { src: courtyard, alt: "The church family talking together in the courtyard after a summer service" },
   lifegroup: { src: lifegroup, alt: "Young adults relaxing on sofas with Bibles" },
   breakfast: { src: breakfast, alt: "Pancakes and hot drinks on a breakfast table" },

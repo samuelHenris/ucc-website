@@ -51,7 +51,7 @@ const data: SiteContent = {
     { image: "baptismDay", focus: "center 30%" },
     { image: "worshipCourtyard", focus: "center 55%" },
     { image: "courtyard", focus: "center 50%" },
-    { image: "advent", focus: "center" }, // seasonal: swap after Christmas
+    { image: "uccBuilding", focus: "center 40%" },
   ],
   // Christmas season; swap for another photo in January (Pexels 14745924, free to use, no credit needed).
   eventsImage: "advent",
