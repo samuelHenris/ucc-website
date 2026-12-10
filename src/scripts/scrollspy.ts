@@ -16,7 +16,10 @@ export function initScrollspy(root: Document): void {
   const update = () => {
     ticking = false;
     const y = window.scrollY;
-    const offset = bar.getBoundingClientRect().bottom + 24;
+    // A bar along the top: a section counts once it reaches the bar's bottom edge.
+    // A tall contents column at the side: once it reaches a quarter of the way down the screen.
+    const r = bar.getBoundingClientRect();
+    const offset = r.height > 120 ? window.innerHeight * 0.25 : r.bottom + 24;
     const id = pickActive(targets.map((t) => ({ id: t.id, top: t.getBoundingClientRect().top + y })), y, offset);
     if (id === last) return;
     last = id;
