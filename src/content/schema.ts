@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -96,7 +96,13 @@ export const siteSchema = z.object({
       label: z.string().min(1),
       icon: z.enum(["children", "youth", "youngAdults", "women", "men", "music", "groups", "missions", "seniors", "prayer"]),
       href: z.string().optional(),
+      /** Photo that fades into the circle on hover or tap. Without one the circle turns navy. */
+      image: mediaIdSchema.optional(),
+      /** Short "when", shown inside the circle on hover (e.g. "Fridays"). */
+      when: z.string().optional(),
     })).min(1),
+    /** A verse under the section title. */
+    verse: z.object({ text: z.string().min(1), ref: z.string().min(1) }).optional(),
   }),
   /** Home section that shows both churches on one metro line. */
   churchesSection: z.object({

@@ -5,6 +5,10 @@ import { content } from "../../content/site";
 
 const band = content.ministries;
 const bg = await getImage({ src: media[band.image].src, width: 1920, format: "webp" });
+// Small square-ish photos for inside the circles (shown on hover or tap).
+const photos = await Promise.all(
+  band.items.map((m) => (m.image ? getImage({ src: media[m.image].src, width: 320, format: "webp" }) : null)),
+);
 // Line icons from the ucclife.fi staging design, 48×48, drawn in the navy.
 const icons: Record<string, string> = {
   children: `<circle cx="24" cy="24" r="16"/><circle cx="18" cy="20" r="1.3" fill="currentColor"/><circle cx="30" cy="20" r="1.3" fill="currentColor"/><path d="M16 28c2.5 4.5 13.5 4.5 16 0"/>`,
@@ -22,20 +26,46 @@ const icons: Record<string, string> = {
 <section id="ministries" class="section ministries" style={`--bg: url("${bg.src}")`}>
   <h2 class="t-section title">Ministries</h2>
   <hr class="rule" />
-  <ul class="grid">
-    {band.items.map((m) => {
-      const Tag = m.href ? "a" : "div";
+  {band.verse && (
+    <p class="verse">“{band.verse.text}”<cite>{band.verse.ref}</cite></p>
+  )}
+  <ul class="grid" data-ministries>
+    {band.items.map((m, i) => {
+      const photo = photos[i];
+      const inner = (
+        <>
+          <span class:list={["circle", !photo && "circle--plain"]}>
+            {photo && m.image && <img src={photo.src} alt={media[m.image].alt} loading="lazy" decoding="async" />}
+            <span class="wash"></span>
+            <svg viewBox="0 0 48 48" aria-hidden="true" set:html={icons[m.icon]} />
+            {m.when && <span class="when">{m.when}</span>}
+          </span>
+          <span class="lbl">{m.label}</span>
+        </>
+      );
+      const name = m.when ? `${m.label}: ${m.when}` : m.label;
       return (
         <li>
-          <Tag class="tile" href={m.href}>
-            <span class="circle"><svg viewBox="0 0 48 48" aria-hidden="true" set:html={icons[m.icon]} /></span>
-            <span class="lbl">{m.label}</span>
-          </Tag>
+          {m.href
+            ? <a class="tile" href={m.href} aria-label={name}>{inner}</a>
+            : <button class="tile" type="button" aria-label={name}>{inner}</button>}
         </li>
       );
     })}
   </ul>
 </section>
+
+<script>
+  // Touch screens have no hover: a tap opens one circle at a time.
+  const grid = document.querySelector<HTMLElement>("[data-ministries]");
+  grid?.addEventListener("click", (e) => {
+    const tile = (e.target as Element).closest("button.tile");
+    if (!tile) return;
+    const was = tile.classList.contains("is-open");
+    grid.querySelectorAll(".tile.is-open").forEach((t) => t.classList.remove("is-open"));
+    if (!was) tile.classList.add("is-open");
+  });
+</script>
 
 <style>
   /* A warm charcoal shade, not navy, so it stands apart from the dark blue Our Churches band above. */
@@ -48,23 +78,71 @@ const icons: Record<string, string> = {
   }
   .title { color: var(--white); }
   .rule { width: 56px; height: 2px; border: 0; background: rgba(255, 255, 255, 0.7); opacity: 1; margin: 22px auto 56px; }
+  .verse {
+    max-width: 640px; margin: -28px auto 56px; text-align: center;
+    font: italic 500 clamp(20px, 1.9vw, 25px)/1.45 var(--font-serif); color: #efe7dc;
+  }
+  .verse cite {
+    display: block; margin-top: 8px; font: 700 11px/1 var(--font-sans); font-style: normal;
+    letter-spacing: 0.2em; text-transform: uppercase; color: #c9b99f;
+  }
   .grid {
     list-style: none; margin: 0 auto; padding: 0; max-width: 1100px;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px 20px;
   }
-  .tile { display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--white); text-decoration: none; }
-  .circle {
-    width: 124px; height: 124px; border-radius: 50%; background: #fff; color: #314660; padding: 26px;
-    display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  .tile {
+    display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%;
+    padding: 0; border: 0; background: none; font: inherit; color: var(--white); text-decoration: none; cursor: pointer;
   }
-  .circle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  a.tile:hover .circle { transform: translateY(-5px); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34); }
+  .tile:focus-visible { outline: 2px solid #e0c48a; outline-offset: 8px; border-radius: 16px; }
+
+  /* At rest: frosted glass, so the photo behind glows through. */
+  .circle {
+    position: relative; width: 124px; height: 124px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--white); background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s, background-color 0.4s;
+  }
+  /* The gold ring that opens around a circle on hover. */
+  .circle::after {
+    content: ""; position: absolute; inset: -9px; border-radius: 50%;
+    border: 1px solid rgba(224, 196, 138, 0); transition: border-color 0.4s, inset 0.4s;
+  }
+  .circle img, .wash { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+  .circle img { object-fit: cover; opacity: 0; transform: scale(1.15); transition: opacity 0.45s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .wash { background: transparent; transition: background-color 0.45s; }
+  .circle svg {
+    position: relative; width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 2.2;
+    stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.35s, transform 0.35s;
+  }
+  .when {
+    position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; opacity: 0; transition: opacity 0.45s;
+    font: 700 10px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--white);
+  }
   .lbl { font: 700 12px/1.4 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; text-align: center; }
+
+  /* Hover, keyboard focus or tap: the group's photo fades in with when it meets. */
+  .tile:hover .circle, .tile:focus-visible .circle, .tile.is-open .circle {
+    transform: translateY(-6px) scale(1.05); border-color: rgba(255, 255, 255, 0.9); background-color: var(--navy);
+  }
+  .tile:hover .circle::after, .tile:focus-visible .circle::after, .tile.is-open .circle::after { border-color: rgba(224, 196, 138, 0.9); inset: -13px; }
+  .tile:hover img, .tile:focus-visible img, .tile.is-open img { opacity: 1; transform: scale(1); }
+  .tile:hover .wash, .tile:focus-visible .wash, .tile.is-open .wash { background-color: rgba(24, 34, 47, 0.35); }
+  .tile:hover .when, .tile:focus-visible .when, .tile.is-open .when { opacity: 1; }
+  .tile:hover .circle:not(.circle--plain) svg, .tile:focus-visible .circle:not(.circle--plain) svg, .tile.is-open .circle:not(.circle--plain) svg { opacity: 0; transform: scale(0.8); }
+  /* No photo yet: stay navy and lift the icon to make room for the "when". */
+  .tile:hover .circle--plain svg, .tile:focus-visible .circle--plain svg, .tile.is-open .circle--plain svg { transform: scale(0.75) translateY(-8px); }
+
   @media (max-width: 960px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 680px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 12px; }
-    .circle { width: 104px; height: 104px; padding: 22px; }
+    .circle { width: 104px; height: 104px; }
+    .circle svg { width: 58px; height: 58px; }
+    .when { bottom: 16px; }
+    .verse { margin: -28px auto 44px; }
   }
-  @media (prefers-reduced-motion: reduce) { .circle { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .circle, .circle::after, .circle img, .circle svg, .wash, .when { transition: none; }
+  }
 </style>

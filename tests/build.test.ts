@@ -57,6 +57,15 @@ describe("home page looks (2, 3, 4)", () => {
     for (const label of ["Children", "Youth", "Prayer", "Outreach &amp; Missions"]) expect(band, label).toContain(label);
     expect(band).toMatch(/--bg: url\(/);
   });
+  it("frosted circles with a verse; a photo and 'when' fade into seven of them on hover", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const band = html.slice(html.indexOf('id="ministries"'), html.indexOf('id="events"'));
+    expect(band).toContain("1 Corinthians 12:27");
+    expect((band.match(/<img [^>]*src="[^"]*\.webp"/g) ?? []).length).toBe(7);
+    expect((band.match(/class="circle circle--plain/g) ?? []).length).toBe(3);
+    expect(band).toMatch(/<button class="tile"[^>]*aria-label="Youth: Fridays"/);
+    expect(band).toContain('class="when"');
+  });
   it("shows the calendar with navy date blocks and an All Events button", async () => {
     const html = (await readDist()).get("index.html")!;
     const cal = html.slice(html.indexOf('id="events"'), html.indexOf("</main>") > 0 ? html.indexOf("</main>") : undefined);

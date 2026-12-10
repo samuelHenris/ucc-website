@@ -90,15 +90,18 @@ const data: SiteContent = {
   },
   ministries: {
     image: "bibles",
+    // NIV wording; for the church to confirm.
+    verse: { text: "Now you are the body of Christ, and each one of you is a part of it.", ref: "1 Corinthians 12:27" },
+    // Youth, Seniors and Prayer have no photo yet: their circle turns navy on hover.
     items: [
-      { label: "Children", icon: "children" },
-      { label: "Youth", icon: "youth" },
-      { label: "Young Adults", icon: "youngAdults" },
-      { label: "Women", icon: "women" },
-      { label: "Men", icon: "men" },
-      { label: "Music", icon: "music" },
-      { label: "Small Groups", icon: "groups" },
-      { label: "Outreach & Missions", icon: "missions" },
+      { label: "Children", icon: "children", image: "motherChild", when: "Sundays" },
+      { label: "Youth", icon: "youth", when: "Fridays" },
+      { label: "Young Adults", icon: "youngAdults", image: "lifegroup", when: "Wednesdays" },
+      { label: "Women", icon: "women", image: "breakfast", when: "Saturdays" },
+      { label: "Men", icon: "men", image: "breakfast", when: "Saturdays" },
+      { label: "Music", icon: "music", image: "worshipCourtyard", when: "Sundays" },
+      { label: "Small Groups", icon: "groups", image: "study", when: "In homes" },
+      { label: "Outreach & Missions", icon: "missions", image: "courtyard", when: "All year" },
       { label: "Seniors", icon: "seniors" },
       { label: "Prayer", icon: "prayer" },
     ],
