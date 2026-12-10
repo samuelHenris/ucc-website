@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "ministries",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -82,7 +82,6 @@ export const siteSchema = z.object({
     /** Christ, Community, Creation: a short line, with longer text behind "Read more". */
     points: z.array(z.object({ title: z.string().min(1), short: z.string().min(1), long: z.string().min(1) })).length(3),
   })),
-  aboutIntro: z.string().min(1),
   /** "Life at UCC" photo ring on Home. */
   gallery: z.object({
     eyebrow: z.string().min(1),
@@ -90,7 +89,6 @@ export const siteSchema = z.object({
     intro: z.string().min(1),
     photos: z.array(z.object({ image: mediaIdSchema, title: z.string().min(1), note: z.string().optional() })).min(6),
   }),
-  pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
   /** Home "Ministries" band: a photo behind ten round icons. Links come later (placeholders for now). */
   ministries: z.object({
     image: mediaIdSchema,

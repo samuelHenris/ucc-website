@@ -32,7 +32,7 @@ function idOrder(html: string, ids: string[]): number[] {
 describe("home page", () => {
   it("has the designed sections in order", async () => {
     const html = (await readDist()).get("index.html")!;
-    const pos = idOrder(html, ["hero", "mission", "churches", "about", "ministries", "events"]);
+    const pos = idOrder(html, ["hero", "mission", "churches", "ministries", "events"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
@@ -50,12 +50,6 @@ describe("home page", () => {
 });
 
 describe("home page looks (2, 3, 4)", () => {
-  it("shows the About pillars as arched photos, not icons", async () => {
-    const html = (await readDist()).get("index.html")!;
-    const about = html.slice(html.indexOf('id="about"'), html.indexOf('id="ministries"'));
-    expect((about.match(/<img[^>]*class="photo/g) ?? []).length).toBe(3);
-    expect(about).not.toContain("<svg");
-  });
   it("shows ten ministries as round icons over a photo", async () => {
     const html = (await readDist()).get("index.html")!;
     const band = html.slice(html.indexOf('id="ministries"'), html.indexOf('id="events"'));

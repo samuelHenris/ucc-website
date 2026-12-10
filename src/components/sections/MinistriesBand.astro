@@ -38,17 +38,16 @@ const icons: Record<string, string> = {
 </section>
 
 <style>
+  /* A warm charcoal shade, not navy, so it stands apart from the dark blue Our Churches band above. */
   .ministries {
     color: var(--white);
     background:
-      radial-gradient(circle at 82% 18%, rgba(140, 163, 192, 0.3), transparent 55%),
-      radial-gradient(circle at 12% 88%, rgba(196, 207, 221, 0.16), transparent 50%),
-      linear-gradient(rgba(34, 49, 68, 0.62), rgba(34, 49, 68, 0.8)),
-      var(--bg) center / cover no-repeat,
-      var(--navy);
+      linear-gradient(180deg, rgba(20, 18, 16, 0.72), rgba(20, 18, 16, 0.84)),
+      var(--bg) center 35% / cover no-repeat,
+      #1f1c19;
   }
   .title { color: var(--white); }
-  .rule { width: 56px; height: 2px; border: 0; background: var(--soft); opacity: 1; margin: 22px auto 56px; }
+  .rule { width: 56px; height: 2px; border: 0; background: rgba(255, 255, 255, 0.7); opacity: 1; margin: 22px auto 56px; }
   .grid {
     list-style: none; margin: 0 auto; padding: 0; max-width: 1100px;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px 20px;

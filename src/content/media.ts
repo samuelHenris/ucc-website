@@ -8,7 +8,6 @@ import espooService from "../assets/photos/espoo-service.jpg";
 import helsinkiService from "../assets/photos/helsinki-service.jpg";
 import landscape from "../assets/photos/landscape.jpg";
 import lifegroup from "../assets/photos/lifegroup.jpg";
-import ministries from "../assets/photos/ministries.jpg";
 import miriam from "../assets/photos/miriam.jpg";
 import motherChild from "../assets/photos/mother-child.jpg";
 import sean from "../assets/photos/sean.jpg";
@@ -38,7 +37,5 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   daniel: { src: daniel, alt: "Daniel Ottoson" },
   miriam: { src: miriam, alt: "Miriam Brown" },
   sean: { src: sean, alt: "Sean de Villiers" },
-  // Carved wooden Pietà (Pexels 18733483, free to use, no credit needed); chosen for the Ministries band.
-  ministries: { src: ministries, alt: "A carved and painted wooden Pietà: Jesus taken down from the cross, held by Mary and his followers" },
   advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
 };

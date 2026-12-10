@@ -88,15 +88,8 @@ const data: SiteContent = {
       { image: "motherChild", title: "Mother & Child Club", note: "Wednesday mornings" },
     ],
   },
-  aboutIntro:
-    "We are an English-speaking family of congregations serving Finland's capital region. People from many countries and every generation worship together, hear the Bible taught, and share life during the week.",
-  pillars: [
-    { title: "Rooted in the Word", text: "Bible-based, Word-centred preaching that works through the Scriptures week by week.", image: "study" },
-    { title: "Many nations, one family", text: "An international, multicultural church where English is our shared language.", image: "lifegroup" },
-    { title: "Two congregations", text: "Espoo and Helsinki, each with its own elders, united by one statement of faith.", image: "breakfast" },
-  ],
   ministries: {
-    image: "ministries",
+    image: "baptism",
     items: [
       { label: "Children", icon: "children" },
       { label: "Youth", icon: "youth" },
