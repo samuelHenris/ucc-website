@@ -1,0 +1,71 @@
+---
+import { getImage } from "astro:assets";
+import { media } from "../../content/media";
+import { content } from "../../content/site";
+
+const band = content.ministries;
+const bg = await getImage({ src: media[band.image].src, width: 1920, format: "webp" });
+// Line icons from the ucclife.fi staging design, 48×48, drawn in the navy.
+const icons: Record<string, string> = {
+  children: `<circle cx="24" cy="24" r="16"/><circle cx="18" cy="20" r="1.3" fill="currentColor"/><circle cx="30" cy="20" r="1.3" fill="currentColor"/><path d="M16 28c2.5 4.5 13.5 4.5 16 0"/>`,
+  youth: `<path d="M27 6 13 27h10l-2 15 14-21H25z"/>`,
+  youngAdults: `<circle cx="24" cy="24" r="16"/><path d="M31 17l-4 10-10 4 4-10z"/>`,
+  women: `<path d="M24 40S8 30 8 19a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 11-16 21-16 21z"/>`,
+  men: `<path d="M24 6l14 5v11c0 9-6 15-14 20C16 37 10 31 10 22V11z"/>`,
+  music: `<path d="M19 35V12l18-4v23"/><circle cx="14" cy="35" r="5"/><circle cx="32" cy="31" r="5"/>`,
+  groups: `<circle cx="24" cy="15" r="5"/><circle cx="12" cy="19" r="4"/><circle cx="36" cy="19" r="4"/><path d="M14 38c0-6 4-10 10-10s10 4 10 10"/><path d="M4 34c0-4 3-7 8-7M44 34c0-4-3-7-8-7"/>`,
+  missions: `<circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="7" ry="17"/><path d="M7 24h34M10 14h28M10 34h28"/>`,
+  seniors: `<circle cx="24" cy="24" r="7"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/>`,
+  prayer: `<path d="M24 12c-4-3-10-4-16-3v27c6-1 12 0 16 3 4-3 10-4 16-3V9c-6-1-12 0-16 3zM24 12v27"/>`,
+};
+---
+<section id="ministries" class="section ministries" style={`--bg: url("${bg.src}")`}>
+  <h2 class="t-section title">Ministries</h2>
+  <hr class="rule" />
+  <ul class="grid">
+    {band.items.map((m) => {
+      const Tag = m.href ? "a" : "div";
+      return (
+        <li>
+          <Tag class="tile" href={m.href}>
+            <span class="circle"><svg viewBox="0 0 48 48" aria-hidden="true" set:html={icons[m.icon]} /></span>
+            <span class="lbl">{m.label}</span>
+          </Tag>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .ministries {
+    color: var(--white);
+    background:
+      radial-gradient(circle at 82% 18%, rgba(140, 163, 192, 0.3), transparent 55%),
+      radial-gradient(circle at 12% 88%, rgba(196, 207, 221, 0.16), transparent 50%),
+      linear-gradient(rgba(34, 49, 68, 0.62), rgba(34, 49, 68, 0.8)),
+      var(--bg) center / cover no-repeat,
+      var(--navy);
+  }
+  .title { color: var(--white); }
+  .rule { width: 56px; height: 2px; border: 0; background: var(--soft); opacity: 1; margin: 22px auto 56px; }
+  .grid {
+    list-style: none; margin: 0 auto; padding: 0; max-width: 1100px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 44px 20px;
+  }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 16px; color: var(--white); text-decoration: none; }
+  .circle {
+    width: 124px; height: 124px; border-radius: 50%; background: #fff; color: #314660; padding: 26px;
+    display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+  .circle svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  a.tile:hover .circle { transform: translateY(-5px); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.34); }
+  .lbl { font: 700 12px/1.4 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; text-align: center; }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 12px; }
+    .circle { width: 104px; height: 104px; padding: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .circle { transition: none; } }
+</style>

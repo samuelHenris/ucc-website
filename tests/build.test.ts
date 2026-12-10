@@ -32,7 +32,7 @@ function idOrder(html: string, ids: string[]): number[] {
 describe("home page", () => {
   it("has the designed sections in order", async () => {
     const html = (await readDist()).get("index.html")!;
-    const pos = idOrder(html, ["hero", "mission", "churches", "about", "life", "events"]);
+    const pos = idOrder(html, ["hero", "mission", "churches", "about", "ministries", "events"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
@@ -52,16 +52,24 @@ describe("home page", () => {
 describe("home page looks (2, 3, 4)", () => {
   it("shows the About pillars as arched photos, not icons", async () => {
     const html = (await readDist()).get("index.html")!;
-    const about = html.slice(html.indexOf('id="about"'), html.indexOf('id="life"'));
+    const about = html.slice(html.indexOf('id="about"'), html.indexOf('id="ministries"'));
     expect((about.match(/<img[^>]*class="photo/g) ?? []).length).toBe(3);
     expect(about).not.toContain("<svg");
   });
-  it("puts a full-width photo band with a link to more photos before the events", async () => {
+  it("shows ten ministries as round icons over a photo", async () => {
     const html = (await readDist()).get("index.html")!;
-    const band = html.slice(html.indexOf('id="life"'), html.indexOf('id="events"'));
-    expect(band).toMatch(/<img[^>]+alt="A joyful outdoor baptism/);
-    expect(band).toContain("Many nations, one family");
-    expect(band).toContain('href="https://www.instagram.com/uccfinland/"');
+    const band = html.slice(html.indexOf('id="ministries"'), html.indexOf('id="events"'));
+    expect((band.match(/class="circle/g) ?? []).length).toBe(10);
+    for (const label of ["Children", "Youth", "Prayer", "Outreach &amp; Missions"]) expect(band, label).toContain(label);
+    expect(band).toMatch(/--bg: url\(/);
+  });
+  it("shows the calendar with navy date blocks and an All Events button", async () => {
+    const html = (await readDist()).get("index.html")!;
+    const cal = html.slice(html.indexOf('id="events"'), html.indexOf("</main>") > 0 ? html.indexOf("</main>") : undefined);
+    expect(cal).toContain(">Calendar</h2>");
+    expect(cal).toMatch(/class="date"/);
+    expect(cal).toContain("All Events");
+    expect(html).not.toContain('id="life"');
   });
   it("sets the mission on the grey band with the cross mark", async () => {
     const html = (await readDist()).get("index.html")!;
@@ -236,16 +244,18 @@ describe("home polish", () => {
     expect(new Set(files).size, String(files)).toBe(2);
   });
 
-  it("Home events are a month heading beside one list of every event", async () => {
-    const html = (await readDist()).get("index.html")!;
-    const block = html.slice(html.indexOf('id="events"'), html.indexOf("</section>", html.indexOf('id="events"')));
+  it("Home calendar lists the coming events; church pages keep the month heading beside the list", async () => {
+    const pages = await readDist();
+    const html = pages.get("index.html")!;
+    const cal = html.slice(html.indexOf('id="events"'), html.indexOf("</section>", html.indexOf('id="events"')));
+    expect(cal).toContain("Youth Christmas Party");
+    expect(cal).toContain("Carols by Candlelight");
+    const espoo = pages.get("espoo/index.html")!;
+    const block = espoo.slice(espoo.indexOf('id="events"'), espoo.indexOf("</section>", espoo.indexOf('id="events"')));
     expect(block).toContain("data-month");
-    expect(block).toMatch(/<img[^>]+alt="An Advent wreath/); // the season photo, not an event's
     expect(block).toContain('href="data:text/calendar');
     expect(block).toContain("Every week");
-    expect(block).toContain("Youth Christmas Party");
-    expect(block).toContain("Carols by Candlelight");
-    const helsinki = (await readDist()).get("helsinki/index.html")!;
+    const helsinki = pages.get("helsinki/index.html")!;
     expect(helsinki.slice(helsinki.indexOf('id="events"'))).not.toContain("Youth Christmas Party");
   });
 });

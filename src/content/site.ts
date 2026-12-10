@@ -95,12 +95,20 @@ const data: SiteContent = {
     { title: "Many nations, one family", text: "An international, multicultural church where English is our shared language.", image: "lifegroup" },
     { title: "Two congregations", text: "Espoo and Helsinki, each with its own elders, united by one statement of faith.", image: "breakfast" },
   ],
-  photoBand: {
-    image: "baptism",
-    eyebrow: "Life at UCC",
-    title: "Many nations, one family",
-    text: "Baptisms, breakfasts, Bible studies and Sundays in two cities.",
-    link: { label: "See more photos", href: "https://www.instagram.com/uccfinland/" },
+  ministries: {
+    image: "ministries",
+    items: [
+      { label: "Children", icon: "children" },
+      { label: "Youth", icon: "youth" },
+      { label: "Young Adults", icon: "youngAdults" },
+      { label: "Women", icon: "women" },
+      { label: "Men", icon: "men" },
+      { label: "Music", icon: "music" },
+      { label: "Small Groups", icon: "groups" },
+      { label: "Outreach & Missions", icon: "missions" },
+      { label: "Seniors", icon: "seniors" },
+      { label: "Prayer", icon: "prayer" },
+    ],
   },
   churchesSection: {
     eyebrow: "One church, two stops on the metro",

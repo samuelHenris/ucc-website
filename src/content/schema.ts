@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "ministries",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -91,13 +91,14 @@ export const siteSchema = z.object({
     photos: z.array(z.object({ image: mediaIdSchema, title: z.string().min(1), note: z.string().optional() })).min(6),
   }),
   pillars: z.array(z.object({ title: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
-  /** Full-width photo break on Home, between About and Upcoming Events. */
-  photoBand: z.object({
+  /** Home "Ministries" band: a photo behind ten round icons. Links come later (placeholders for now). */
+  ministries: z.object({
     image: mediaIdSchema,
-    eyebrow: z.string().min(1),
-    title: z.string().min(1),
-    text: z.string().min(1),
-    link: z.object({ label: z.string().min(1), href: z.string().url() }),
+    items: z.array(z.object({
+      label: z.string().min(1),
+      icon: z.enum(["children", "youth", "youngAdults", "women", "men", "music", "groups", "missions", "seniors", "prayer"]),
+      href: z.string().optional(),
+    })).min(1),
   }),
   /** Home section that shows both churches on one metro line. */
   churchesSection: z.object({
