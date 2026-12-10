@@ -46,6 +46,13 @@ const data: SiteContent = {
   // A still photo for now: a summer baptism at UCC Espoo (church's own photo).
   // To bring back the Töölönlahti drone video: homeHeroImage "toolonlahti" + homeHeroVideo "/videos/home.mp4".
   homeHeroImage: "baptismDay",
+  // Slideshow on Home, every 6 seconds. "focus" keeps faces in view when the photo is cropped.
+  homeHeroSlides: [
+    { image: "baptismDay", focus: "center 30%" },
+    { image: "worshipCourtyard", focus: "center 55%" },
+    { image: "courtyard", focus: "center 50%" },
+    { image: "toolonlahti", focus: "center" },
+  ],
   // Christmas season; swap for another photo in January (Pexels 14745924, free to use, no credit needed).
   eventsImage: "advent",
   mission: {

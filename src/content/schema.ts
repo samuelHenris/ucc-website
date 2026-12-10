@@ -72,6 +72,8 @@ export const siteSchema = z.object({
     footer: z.array(link),
   }),
   homeHeroImage: mediaIdSchema,
+  /** Home slideshow: photos that fade one to the next. The first should match homeHeroImage. */
+  homeHeroSlides: z.array(z.object({ image: mediaIdSchema, focus: z.string().optional() })).min(2).optional(),
   /** Looping Home background video under public/, e.g. "/videos/home.mp4". The photo shows until it loads. */
   homeHeroVideo: z.string().regex(/^\/videos\/[\w-]+\.mp4$/).optional(),
   /** The photo beside the Upcoming Events list: change it with the season. */

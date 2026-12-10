@@ -17,6 +17,10 @@ interface Props {
   image: MediaId;
   /** Optional looping background video (a path under public/), shown over the photo. */
   video?: string;
+  /** A slideshow instead of one photo: each fades to the next, with a pause button and progress bars. */
+  slides?: { image: MediaId; focus?: string }[];
+  /** "low" sets the title in the lower part of the screen, leaving the top of the photo clear. */
+  align?: "center" | "low";
   /** Which part of the photo to keep when it is cropped (CSS object-position). */
   focus?: string;
   height?: "full" | "tall" | "medium";
@@ -24,12 +28,30 @@ interface Props {
   shade?: "normal" | "light";
 }
 
-const { id = "hero", eyebrow, title, tagline, statement, subtitle, buttons, image, video, focus, height = "tall", shade = "normal" } = Astro.props;
+const { id = "hero", eyebrow, title, tagline, statement, subtitle, buttons, image, video, slides, align = "center", focus, height = "tall", shade = "normal" } = Astro.props;
 const photo = media[image];
 const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : undefined;
 ---
-<section id={id} class:list={["hero", `hero--${height}`, shade === "light" && "hero--light"]}>
-  {video ? (
+<section
+  id={id}
+  class:list={["hero", `hero--${height}`, shade === "light" && "hero--light", align === "low" && "hero--low"]}
+  data-hero-slides={slides ? "" : undefined}
+  aria-roledescription={slides ? "carousel" : undefined}
+  aria-label={slides ? "Photos from church life" : undefined}
+>
+  {slides ? (
+    <div class="slides">
+      {slides.map((s, i) => (
+        <div class:list={["slide", i === 0 && "is-on"]} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
+          <Image
+            class="hero-photo" src={media[s.image].src} alt={media[s.image].alt} widths={[780, 1200, 1600, 2400]} sizes="100vw"
+            loading="eager" fetchpriority={i === 0 ? "high" : "low"}
+            style={s.focus ? `object-position: ${s.focus}` : undefined}
+          />
+        </div>
+      ))}
+    </div>
+  ) : video ? (
     <video
       class="hero-photo" autoplay muted loop playsinline preload="metadata" poster={poster} aria-label={photo.alt} data-hero-video
     >
@@ -58,7 +80,18 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
       <svg class="i-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
     </button>
   )}
-  {height === "full" && (
+  {slides && (
+    <div class="controls">
+      <button type="button" class="ctl" data-slides-pause aria-pressed="false" aria-label="Pause the slideshow">
+        <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+      </button>
+      <div class="bars">
+        {slides.map((_, i) => <button type="button" class="bar" data-slide-to={i} aria-label={`Show photo ${i + 1}`}><i><b></b></i></button>)}
+      </div>
+    </div>
+  )}
+  {height === "full" && !slides && (
     <a class="scroll-cue" href="#mission" aria-label="Scroll down">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </a>
@@ -77,6 +110,53 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
     btn.addEventListener("click", () => {
       if (video.paused) { void video.play(); set(false); } else { video.pause(); set(true); }
     });
+  }
+</script>
+
+<script>
+  // Home slideshow: one photo fades to the next every 6 s. Pauses on hover, on keyboard focus,
+  // when the visitor presses pause, and never starts for people who turn motion off.
+  const root = document.querySelector<HTMLElement>("[data-hero-slides]");
+  if (root) {
+    const DUR = 6000;
+    const slides = [...root.querySelectorAll<HTMLElement>(".slide")];
+    const bars = [...root.querySelectorAll<HTMLButtonElement>("[data-slide-to]")];
+    const pause = root.querySelector<HTMLButtonElement>("[data-slides-pause]")!;
+    let i = 0, timer = 0, userPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches, holding = false;
+    root.style.setProperty("--slide-dur", `${DUR}ms`);
+    const stopped = () => userPaused || holding;
+    const paint = () => {
+      slides.forEach((s, j) => s.classList.toggle("is-on", j === i));
+      bars.forEach((b, j) => { b.classList.toggle("is-done", j < i); b.classList.remove("is-on"); });
+      void bars[i].offsetWidth; // restart the fill animation
+      bars[i].classList.add("is-on");
+    };
+    const schedule = () => { clearTimeout(timer); if (!stopped()) timer = window.setTimeout(() => go(i + 1), DUR); };
+    // Never fade to a photo that has not arrived yet: wait for it, then show it.
+    const go = (n: number) => {
+      const next = (n + slides.length) % slides.length;
+      const img = slides[next].querySelector("img");
+      if (img && !img.complete) {
+        clearTimeout(timer);
+        img.addEventListener("load", () => go(next), { once: true });
+        return;
+      }
+      i = next; paint(); schedule();
+    };
+    const sync = () => { root.classList.toggle("is-paused", stopped()); schedule(); };
+    const setPaused = (p: boolean) => {
+      userPaused = p;
+      pause.setAttribute("aria-pressed", String(p));
+      pause.setAttribute("aria-label", p ? "Play the slideshow" : "Pause the slideshow");
+      sync();
+    };
+    pause.addEventListener("click", () => setPaused(!userPaused));
+    bars.forEach((b, j) => b.addEventListener("click", () => go(j)));
+    root.addEventListener("mouseenter", () => { holding = true; sync(); });
+    root.addEventListener("mouseleave", () => { holding = false; sync(); });
+    root.addEventListener("focusin", () => { holding = true; sync(); });
+    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget as Node)) { holding = false; sync(); } });
+    paint(); setPaused(userPaused);
   }
 </script>
 
@@ -125,6 +205,37 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   .i-play { display: none; }
   .pause[aria-pressed="true"] .i-play { display: block; }
   .pause[aria-pressed="true"] .i-pause { display: none; }
+  /* Slideshow: a slow cross-fade with a gentle zoom-out. */
+  .slides, .slide { position: absolute; inset: 0; }
+  .slide { opacity: 0; transition: opacity 1.4s ease; }
+  .slide.is-on { opacity: 1; }
+  .slide .hero-photo { transform: scale(1.08); transition: transform 7s linear; }
+  .slide.is-on .hero-photo { transform: scale(1); }
+  /* Title in the lower part of the screen; the shade gathers at the bottom behind it. */
+  .hero--low { place-items: end center; padding-bottom: 104px; }
+  .hero--low::after {
+    background: linear-gradient(180deg, rgba(24, 34, 47, 0.35) 0%, rgba(24, 34, 47, 0.05) 28%, rgba(24, 34, 47, 0.25) 55%, rgba(24, 34, 47, 0.82) 100%);
+  }
+  .controls { position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; }
+  .ctl {
+    width: 40px; height: 40px; display: grid; place-items: center; padding: 0; cursor: pointer;
+    border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(24, 34, 47, 0.3); color: var(--white);
+  }
+  .ctl[aria-pressed="true"] .i-play { display: block; }
+  .ctl[aria-pressed="true"] .i-pause { display: none; }
+  .bars { display: flex; gap: 8px; }
+  .bar { width: 42px; padding: 12px 0; border: 0; background: none; cursor: pointer; }
+  .bar i { display: block; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); overflow: hidden; }
+  .bar b { display: block; height: 100%; width: 0; background: var(--white); }
+  .bar.is-on b { animation: fill var(--slide-dur, 6s) linear forwards; }
+  .bar.is-done b { width: 100%; }
+  .hero.is-paused .bar.is-on b { animation-play-state: paused; }
+  .ctl:focus-visible, .bar:focus-visible { outline: 2px solid #e0c48a; outline-offset: 3px; }
+  @keyframes fill { to { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide .hero-photo { transition: none; }
+    .slide .hero-photo { transform: none; }
+  }
   .scroll-cue {
     position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%);
     width: 48px; height: 48px; display: grid; place-items: center; color: var(--white);
@@ -138,5 +249,6 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
     .buttons { gap: 10px; display: grid; grid-template-columns: repeat(2, auto); justify-content: center; }
     .title-block .rule { margin: 0; }
     .hero--tall, .hero--medium { min-height: 560px; }
+    .hero--low { padding-bottom: 96px; }
   }
 </style>

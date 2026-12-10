@@ -44,7 +44,8 @@ describe("home page", () => {
     expect(hero).not.toContain("One family, two congregations");
     expect((hero.match(/class="btn /g) ?? []).length).toBe(4);
     for (const label of ["Visit", "Watch live", "Give", "Contact"]) expect(hero, label).toContain(`>${label}</a>`);
-    expect(hero).toContain('href="#mission"');
+    // The slideshow's controls sit at the bottom instead of the scroll cue.
+    expect(hero).toMatch(/data-slides-pause/);
     expect(html).not.toContain('id="sunday"');
   });
 });
@@ -203,15 +204,18 @@ describe("hero videos", () => {
   });
 });
 
-describe("Home opens on a still photo", () => {
-  it("shows the baptism photo with no video and no pause button", async () => {
+describe("Home opens on a slideshow", () => {
+  it("fades through four photos, title set low, with pause and progress bars and no video", async () => {
     const home = (await readDist()).get("index.html")!;
     const hero = home.slice(home.indexOf('id="hero"'), home.indexOf('id="mission"'));
-    expect(hero).toMatch(/<img[^>]*baptism-day[^>]*class="hero-photo"|<img[^>]*class="hero-photo"[^>]*baptism-day/);
+    expect(hero).toMatch(/class="hero hero--full hero--low"/);
+    expect((hero.match(/class="slide( is-on)?"/g) ?? []).length).toBe(4);
+    expect(hero).toMatch(/baptism-day/);
+    expect(hero).toMatch(/worship-courtyard/);
+    expect((hero.match(/data-slide-to=/g) ?? []).length).toBe(4);
+    expect(hero).toMatch(/<button[^>]*data-slides-pause/);
     expect(hero).not.toContain("<video");
     expect(hero).not.toMatch(/<button[^>]*data-hero-pause/);
-    // The switch opens the church pages now; Home keeps its own video.
-    expect(home).not.toContain("data-video-espoo");
   });
   it("uses no photo that needs a credit, so the footer has no credit line", async () => {
     const home = (await readDist()).get("index.html")!;
