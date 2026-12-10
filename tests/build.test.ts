@@ -326,8 +326,8 @@ describe("header text matches the body text", () => {
   });
 });
 
-describe("Our Churches on one metro line", () => {
-  it("shows Espoo then Helsinki, each with three first-visit details and a visit link, joined by the metro line", async () => {
+describe("Our Churches", () => {
+  it("shows Espoo then Helsinki, each with a round photo, three first-visit details and a visit link, and no metro line", async () => {
     const home = (await readDist()).get("index.html")!;
     const sec = home.slice(home.indexOf('id="churches"'), home.indexOf('id="about"'));
     expect(sec.indexOf('data-church="espoo"')).toBeGreaterThan(0);
@@ -338,12 +338,10 @@ describe("Our Churches on one metro line", () => {
       expect(card, slug).toContain(`href="/ucc-website/${slug}/"`);
     }
     expect(sec).toContain("leave your shoes at the door");
-    expect(sec).toMatch(/class="[^"]*rail/);
-    expect(sec).toContain("Matinkylä");
-    expect(sec).toContain("Kamppi, downtown");
-    expect(sec).toContain("About 20 minutes apart on the west metro");
-    for (const station of ["Tapiola", "Keilaniemi", "Lauttasaari", "Ruoholahti"]) expect(sec).toContain(station);
-    expect((sec.match(/class="[^"]*station/g) ?? []).length).toBe(8);
+    expect(sec).not.toMatch(/class="[^"]*rail/);
+    expect(sec).not.toMatch(/class="[^"]*station/);
+    expect(sec).not.toContain("About 20 minutes apart on the west metro");
+    expect((sec.match(/class="[^"]*card-photo/g) ?? []).length).toBe(2);
   });
   it("lines the two churches up row by row (shared subgrid rows), not by text length", async () => {
     await readDist();

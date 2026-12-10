@@ -5,7 +5,7 @@ import type { Church } from "../../content/schema";
 import { content } from "../../content/site";
 import { url } from "../../lib/url";
 
-// West to east, as on the metro line: Espoo on the left, Helsinki on the right.
+// West to east: Espoo on the left, Helsinki on the right.
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
 const section = content.churchesSection;
 type Icon = Church["map"]["firstVisit"][number]["icon"];
@@ -23,7 +23,7 @@ const icons: Record<Icon, string> = {
     <div class="cards">
       {churches.map((c) => (
         <article class="card" data-church={c.slug}>
-          <Image class="card-photo" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[240, 480]} sizes="(max-width: 520px) 100vw, 230px" />
+          <Image class="card-photo" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[240, 480]} sizes="230px" />
           <div class="card-body">
             <p class="t-eyebrow meta">{c.map.area} · {c.service.day}s {c.service.time}</p>
             <h3 class="t-card name">{c.name}</h3>
@@ -41,30 +41,12 @@ const icons: Record<Icon, string> = {
         </article>
       ))}
     </div>
-    <div class="rail" aria-hidden="true">
-      <span class="line"></span>
-      {section.stopsBetween.map((name, i) => {
-        const left = `left: ${((i + 1) * 100) / (section.stopsBetween.length + 1)}%`;
-        return <>
-          <span class="stop" style={left}></span>
-          <span class:list={["station", i % 2 ? "station--below" : "station--above"]} style={left}>{name}</span>
-        </>;
-      })}
-      <span class="pin pin--start"></span>
-      <span class="pin pin--end"></span>
-      <span class="label label--start">{churches[0].map.stop}</span>
-      <span class="label label--end">{churches[1].map.stop}</span>
-    </div>
-    <p class="t-eyebrow note">{section.metroNote}</p>
   </div>
 </section>
 
 <style>
   .churches {
     background: var(--navy-deep); color: var(--soft); --gap: clamp(40px, 9vw, 136px);
-    /* Middle of the Plan your visit button: the stem drops from it to the church's stop.
-       Photo 200px + 40px gap + half the 220px button. */
-    --anchor: 350px;
   }
   .eyebrow { margin: 0 0 14px; color: #a3b4c8; }
   .churches .section-title { color: var(--white); }
@@ -73,13 +55,10 @@ const icons: Record<Icon, string> = {
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   /* No box: an arched church-window photo with the words beside it on the navy. */
   .card { position: relative; display: flex; gap: clamp(24px, 3vw, 40px); align-items: flex-end; color: var(--soft); }
-  /* A stem from each church's Plan your visit button down to its stop on the line. */
-  .card::after {
-    content: ""; position: absolute; left: var(--anchor); top: 100%; width: 2px; height: 64px; margin-left: -1px; background: var(--slate);
-  }
+  /* Round photos, like a window, with a soft ring. */
   .card-photo {
-    width: 200px; height: 330px; flex-shrink: 0; object-fit: cover;
-    border-radius: 100px 100px 14px 14px; border: 6px solid #2a3a50;
+    width: 220px; height: 220px; flex-shrink: 0; object-fit: cover; aspect-ratio: 1;
+    border-radius: 50%; border: 6px solid #2a3a50; box-shadow: 0 0 0 1px rgba(194, 203, 214, 0.25);
   }
   .card-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .meta { margin: 0; color: #a3b4c8; }
@@ -97,54 +76,21 @@ const icons: Record<Icon, string> = {
   }
   .plan:hover { background: var(--white); color: var(--navy); }
 
-  /* The metro line: pins sit under the middle of each card. */
-  .rail { position: relative; height: 120px; margin: 44px calc((100% - var(--gap)) / 2 - var(--anchor)) 0 var(--anchor); }
-  .line { position: absolute; left: 0; right: 0; top: 34px; height: 6px; border-radius: 3px; background: var(--slate); }
-  .stop {
-    position: absolute; top: 30px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box;
-    border-radius: 50%; background: var(--navy-deep); border: 3px solid var(--slate);
-  }
-  .pin {
-    position: absolute; top: 20px; width: 34px; height: 34px; margin-left: -17px; box-sizing: border-box;
-    border-radius: 50%; background: var(--white); border: 8px solid var(--navy); box-shadow: 0 0 0 4px var(--white);
-  }
-  .pin--start { left: 0; }
-  .pin--end { left: 100%; }
-  /* Station names take turns above and below the line so they never touch. */
-  .station {
-    position: absolute; transform: translateX(-50%); white-space: nowrap;
-    font: 500 12px/1 var(--font-sans); letter-spacing: 0.04em; color: #a3b4c8;
-  }
-  .station--above { top: 8px; }
-  .station--below { top: 54px; }
-  .label { position: absolute; top: 76px; transform: translateX(-50%); white-space: nowrap; font: 600 24px/1 var(--font-serif); color: var(--white); }
-  .label--start { left: 0; }
-  .label--end { left: 100%; }
-  .note { margin: 8px 0 0; text-align: center; color: var(--soft); }
 
   @media (max-width: 1299px) {
-    /* Button sits at the left under the photo here: the stem drops from its middle. */
-    .churches { --anchor: 110px; }
     .card { flex-direction: column; align-items: flex-start; }
-    .card-photo { width: 200px; height: 270px; border-radius: 100px 100px 14px 14px; }
+    .card-photo { width: 200px; height: 200px; }
   }
 
   /* Phones: the line runs down the left, one stop per church. */
   @media (max-width: 800px) {
-    .cards { grid-template-columns: 1fr; gap: 48px; position: relative; padding-left: 36px; }
-    .cards::before { content: ""; position: absolute; left: 9px; top: 40px; bottom: 40px; width: 5px; border-radius: 3px; background: var(--slate); }
-    .card { flex-direction: row; align-items: flex-end; gap: 20px; }
-    .card::after {
-      display: block; left: -36px; top: 28px; width: 24px; height: 24px; margin: 0; box-sizing: border-box;
-      border-radius: 50%; background: var(--white); border: 6px solid var(--navy); box-shadow: 0 0 0 3px var(--white);
-    }
-    .card-photo { width: 140px; height: 200px; border-radius: 70px 70px 12px 12px; border-width: 4px; }
-    .rail { display: none; }
-    .note { margin-top: 32px; }
+    .cards { grid-template-columns: 1fr; gap: 56px; }
+    .card { flex-direction: row; align-items: center; gap: 20px; }
+    .card-photo { width: 150px; height: 150px; border-width: 4px; }
   }
   @media (max-width: 560px) {
     .card { flex-direction: column; align-items: stretch; }
-    .card-photo { width: 100%; max-width: 260px; height: 300px; border-radius: 130px 130px 12px 12px; }
+    .card-photo { width: 180px; height: 180px; }
   }
 
   /* Side by side: both churches share one set of rows (subgrid), so the names,
@@ -158,7 +104,7 @@ const icons: Record<Icon, string> = {
     }
     .card-body { display: contents; }
     .card-body > * { grid-column: 2; }
-    .card-photo { grid-column: 1; grid-row: 1 / span 5; align-self: stretch; height: 100%; min-height: 330px; }
+    .card-photo { grid-column: 1; grid-row: 1 / span 5; align-self: start; }
     .meta { grid-row: 1; margin-bottom: 10px; }
     .name { grid-row: 2; margin-bottom: 10px; }
     .feel { grid-row: 3; margin-bottom: 16px; }
@@ -175,7 +121,7 @@ const icons: Record<Icon, string> = {
   @media (min-width: 801px) and (max-width: 1299px) {
     .card { grid-template-columns: minmax(0, 1fr); }
     .card-body > * { grid-column: 1; }
-    .card-photo { grid-row: 1; align-self: start; height: 270px; min-height: 0; margin-bottom: 24px; }
+    .card-photo { grid-row: 1; align-self: start; margin-bottom: 24px; }
     .meta { grid-row: 2; } .name { grid-row: 3; } .feel { grid-row: 4; } .details { grid-row: 5; } .plan { grid-row: 6; }
   }
 </style>
