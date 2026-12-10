@@ -3,8 +3,6 @@ import AboutPillars from "../components/sections/AboutPillars.astro";
 import ChurchCards from "../components/sections/ChurchCards.astro";
 import EventCards from "../components/sections/EventCards.astro";
 import Hero from "../components/sections/Hero.astro";
-import Mission from "../components/sections/Mission.astro";
-import PhotoRing from "../components/sections/PhotoRing.astro";
 import SundayStrip from "../components/sections/SundayStrip.astro";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -14,19 +12,20 @@ import { url } from "../lib/url";
 <BaseLayout title="Home" headerVariant="home" overlayHeader>
   <Hero
     title={content.site.name}
-    tagline={content.site.tagline.value}
+    statement={content.mission.value.statement}
     subtitle={content.site.subtitle}
     image={content.homeHeroImage}
     video={content.homeHeroVideo}
     height="full"
     buttons={[
-      { label: "UCC Espoo", href: url("/espoo/"), variant: "outline-light" },
-      { label: "UCC Helsinki", href: url("/helsinki/"), variant: "outline-light" },
+      // Placeholder buttons for the demo; labels and links to be confirmed with the church.
+      { label: "Visit", href: url("/about/#visitors"), variant: "solid-light" },
+      { label: "Watch live", href: content.site.bulletinUrl, variant: "outline-light" },
+      { label: "Give", href: url("/giving/"), variant: "outline-light" },
+      { label: "Contact", href: url("/contact/"), variant: "outline-light" },
     ]}
   />
   <SundayStrip />
-  <Mission />
-  <PhotoRing />
   <ChurchCards />
   <AboutPillars />
   <EventCards events={content.events} />

@@ -32,16 +32,20 @@ function idOrder(html: string, ids: string[]): number[] {
 describe("home page", () => {
   it("has the designed sections in order", async () => {
     const html = (await readDist()).get("index.html")!;
-    const pos = idOrder(html, ["hero", "mission", "life", "churches", "about", "events"]);
+    const pos = idOrder(html, ["hero", "sunday", "churches", "about", "events"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
 
-  it("links the hero buttons to both church pages", async () => {
+  it("puts the mission and four buttons in the hero, without the tagline", async () => {
     const html = (await readDist()).get("index.html")!;
-    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="mission"'));
-    expect(hero).toContain('href="/ucc-website/espoo/"');
-    expect(hero).toContain('href="/ucc-website/helsinki/"');
+    const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('id="sunday"'));
+    expect(hero).toContain("forming disciples in community");
+    expect(hero).not.toContain("One family, two congregations");
+    expect((hero.match(/class="btn /g) ?? []).length).toBe(4);
+    for (const label of ["Visit", "Watch live", "Give", "Contact"]) expect(hero, label).toContain(`>${label}</a>`);
+    expect(html).not.toContain('id="mission"');
+    expect(html).not.toContain('id="life"');
   });
 });
 
@@ -259,19 +263,6 @@ describe("about page redesign", () => {
   });
 });
 
-describe("Life at UCC photo ring", () => {
-  it("shows at least six captioned UCC photos, a zoom switch, and turns with the arrow keys", async () => {
-    const html = (await readDist()).get("index.html")!;
-    const life = html.slice(html.indexOf('id="life"'), html.indexOf('id="churches"'));
-    const cards = life.match(/<figure[^>]*class="[^"]*ring-card/g) ?? [];
-    expect(cards.length).toBeGreaterThanOrEqual(6);
-    expect((life.match(/<figcaption/g) ?? []).length).toBe(cards.length);
-    expect(life).not.toContain("Turn left");
-    expect(life).toMatch(/<button[^>]*role="switch"[^>]*aria-checked="false"[^>]*data-ring-zoom/);
-    expect(life).toMatch(/data-photo-ring[^>]*tabindex="0"|tabindex="0"[^>]*data-photo-ring/);
-    expect(life).toContain("arrow keys");
-  });
-});
 
 describe("see-through header over the video", () => {
   it("is see-through on Home and the church pages, which open with a video", async () => {

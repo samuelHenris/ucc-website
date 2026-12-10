@@ -9,7 +9,9 @@ interface Props {
   id?: string;
   eyebrow?: string;
   title: string;
-  tagline: string;
+  tagline?: string;
+  /** A longer statement (the mission) shown large under the line. */
+  statement?: string;
   subtitle: string;
   buttons: { label: string; href: string; variant: ButtonVariant }[];
   image: MediaId;
@@ -20,7 +22,7 @@ interface Props {
   shade?: "normal" | "light";
 }
 
-const { id = "hero", eyebrow, title, tagline, subtitle, buttons, image, video, height = "tall", shade = "normal" } = Astro.props;
+const { id = "hero", eyebrow, title, tagline, statement, subtitle, buttons, image, video, height = "tall", shade = "normal" } = Astro.props;
 const photo = media[image];
 const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : undefined;
 ---
@@ -37,8 +39,9 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   <div class="hero-inner">
     {eyebrow && <p class="t-wordmark eyebrow">{eyebrow}</p>}
     <h1 class="t-hero">{title}</h1>
-    <p class="t-tagline tagline">{tagline}</p>
+    {tagline && <p class="t-tagline tagline">{tagline}</p>}
     <hr class="rule" />
+    {statement && <p class="t-tagline statement">{statement}</p>}
     <p class="t-small subtitle">{subtitle}</p>
     <div class="buttons">
       {buttons.map((b) => <Button href={b.href} variant={b.variant}>{b.label}</Button>)}
@@ -101,6 +104,7 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   }
   .eyebrow { font-size: clamp(16px, 1.6vw, 22px); }
   .tagline { color: var(--white); }
+  .statement { color: var(--white); max-width: 900px; font-size: clamp(22px, 2.5vw, 34px); }
   .rule { color: var(--white); opacity: 0.7; }
   .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; text-shadow: none; }
   /* Small and quiet, but there for anyone who finds moving video distracting. */
