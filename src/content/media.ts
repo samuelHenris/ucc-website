@@ -10,6 +10,7 @@ import sanctuary from "../assets/photos/sanctuary.jpg";
 import bibleHand from "../assets/photos/bible-hand.jpg";
 import worshipHands from "../assets/photos/worship-hands.jpg";
 import stainedGlass from "../assets/photos/stained-glass.jpg";
+import reformationWall from "../assets/photos/reformation-wall.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
 import daniel from "../assets/photos/daniel.jpg";
@@ -57,6 +58,8 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   bibleHand: { src: bibleHand, alt: "A hand resting on an open Bible, held outdoors" },
   worshipHands: { src: worshipHands, alt: "A congregation standing in worship, some with hands raised, a cross on the wall ahead" },
   stainedGlass: { src: stainedGlass, alt: "Three tall stained-glass windows glowing in red, green and blue" },
+  // Wikimedia Commons, Acediscovery, CC BY 4.0: credited on the About page under the panels, not in the footer.
+  reformationWall: { src: reformationWall, alt: "The Reformation Wall in Geneva: stone statues of Farel, Calvin, Beza and Knox" },
   bibles: { src: bibles, alt: "Three people reading Bibles together in wooden church pews" },
   advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
 };

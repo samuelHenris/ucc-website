@@ -61,11 +61,13 @@ const visitIcons = ["people", "child", "music", "coffee"];
           <button type="button" aria-expanded={i === 0 ? "true" : "false"}>
             <Image src={media[d.image].src} alt={media[d.image].alt} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 55vw" />
             <span class="num" aria-hidden="true">{["i", "ii", "iii", "iv"][i]}</span>
+            <span class="lbl" aria-hidden="true">{d.title}</span>
             <span class="tx"><h3>{d.title}</h3><p>{d.short}</p></span>
           </button>
         </li>
       ))}
     </ul>
+    <p class="pcredit">Reformation Wall photo: <a href="https://commons.wikimedia.org/wiki/File:Figures-ReformationWall-Geneva.jpg" rel="noopener">Acediscovery</a>, <a href="https://creativecommons.org/licenses/by/4.0" rel="noopener">CC BY 4.0</a></p>
   </section>
 
   <!-- Beliefs, one line each, on the navy band -->
@@ -160,18 +162,26 @@ const visitIcons = ["people", "child", "music", "coffee"];
 </BaseLayout>
 
 <script>
-  // Distinctives panels: hover (or tap, or focus) opens one panel at a time.
+  // Distinctives panels: one open at a time. Hover opens a panel once the pointer settles on it
+  // (so sweeping across does not make them jump); tap, click or keyboard focus opens at once.
   document.querySelectorAll<HTMLElement>("[data-panels]").forEach((list) => {
     const items = [...list.querySelectorAll<HTMLElement>(".pn")];
-    const open = (el: HTMLElement) => items.forEach((p) => {
-      const on = p === el;
-      p.classList.toggle("on", on);
-      p.querySelector("button")!.setAttribute("aria-expanded", String(on));
-    });
+    let timer = 0;
+    const open = (el: HTMLElement) => {
+      clearTimeout(timer);
+      if (el.classList.contains("on")) return;
+      items.forEach((p) => {
+        const on = p === el;
+        p.classList.toggle("on", on);
+        p.querySelector("button")!.setAttribute("aria-expanded", String(on));
+      });
+    };
     items.forEach((p) => {
-      p.addEventListener("mouseenter", () => open(p));
-      p.querySelector("button")!.addEventListener("click", () => open(p));
-      p.querySelector("button")!.addEventListener("focus", () => open(p));
+      const b = p.querySelector("button")!;
+      p.addEventListener("mouseenter", () => { clearTimeout(timer); timer = window.setTimeout(() => open(p), 160); });
+      p.addEventListener("mouseleave", () => clearTimeout(timer));
+      b.addEventListener("click", () => open(p));
+      b.addEventListener("focus", () => open(p));
     });
   });
 
@@ -356,9 +366,11 @@ const visitIcons = ["people", "child", "music", "coffee"];
 
   @media (max-width: 860px) {
     .panels { flex-direction: column; height: auto; }
-    .pn { flex: none; height: 110px; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-    .pn.on { height: 400px; }
-    .pn:not(.on) .tx h3 { writing-mode: horizontal-tb; transform: none; }
+    .pn { flex: none; height: 96px; transition: height 0.9s var(--ease-io); }
+    .pn.on { height: 420px; }
+    .pn img { width: 100%; }
+    .lbl { writing-mode: horizontal-tb; transform: none; bottom: 28px; }
+    .tx { width: 100%; }
   }
   @media (max-width: 960px) {
     .story { grid-template-columns: minmax(0, 1fr); }
@@ -369,21 +381,24 @@ const visitIcons = ["people", "child", "music", "coffee"];
     .story-text .years li, .story-text .years li:first-child { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
 
-  /* Distinctives: photo panels */
-  .panels { display: flex; gap: 12px; height: clamp(460px, 40vw, 560px); max-width: 1240px; margin: 0 auto; }
-  .pn { flex: 1; transition: flex 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-  .pn.on { flex: 2.6; }
-  .pn button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; cursor: pointer; background: var(--navy-deep); color: var(--white); text-align: left; }
+  /* Distinctives: photo panels. The photo stays still while the panel opens over it like a curtain;
+     the sideways label fades out, then the title and words fade in at a fixed width (no re-wrapping). */
+  .panels { --ease-io: cubic-bezier(0.65, 0, 0.35, 1); display: flex; gap: 12px; height: clamp(460px, 40vw, 560px); max-width: 1240px; margin: 0 auto; }
+  .pn { flex: 1 1 0; transition: flex-grow 0.9s var(--ease-io); }
+  .pn.on { flex-grow: 2.6; }
+  .pn button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; cursor: pointer; background: var(--navy-deep); color: var(--white); text-align: left; isolation: isolate; }
   .pn button:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
-  .pn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .pn.on img { transform: scale(1.05); }
-  .pn button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 26, 38, 0.15), rgba(18, 26, 38, 0.85)); }
-  .num { position: absolute; z-index: 1; top: 22px; left: 24px; font: italic 500 20px/1 var(--font-serif); color: rgba(255, 255, 255, 0.8); }
-  .tx { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 26px; }
-  .tx h3 { margin: 0; font: 500 clamp(24px, 2.2vw, 30px)/1.15 var(--font-serif); color: var(--white); }
-  .pn:not(.on) .tx h3 { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
-  .tx p { max-width: 440px; max-height: 0; margin: 0; overflow: hidden; opacity: 0; font: 400 16px/1.65 var(--font-sans); color: #e6ebf1; transform: translateY(10px); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
-  .pn.on .tx p { max-height: 200px; margin-top: 10px; opacity: 1; transform: none; transition-delay: 0.25s; }
+  .pn img { position: absolute; top: 0; left: 50%; width: max(100%, 640px); max-width: none; height: 100%; object-fit: cover; transform: translateX(-50%); z-index: -1; }
+  .pn button::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(18, 26, 38, 0.1), rgba(18, 26, 38, 0.82)); }
+  .num { position: absolute; top: 22px; left: 24px; font: italic 500 20px/1 var(--font-serif); color: rgba(255, 255, 255, 0.8); }
+  .lbl { position: absolute; left: 22px; bottom: 26px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 500 clamp(24px, 2.2vw, 30px)/1.1 var(--font-serif); color: var(--white); transition: opacity 0.3s ease 0.35s; }
+  .pn.on .lbl { opacity: 0; transition-delay: 0s; transition-duration: 0.2s; }
+  .tx { position: absolute; left: 0; bottom: 0; width: min(520px, 80vw); padding: 26px; opacity: 0; transform: translateY(12px); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
+  .pn.on .tx { opacity: 1; transform: none; transition: opacity 0.6s ease 0.5s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.5s; }
+  .tx h3 { margin: 0 0 10px; font: 500 clamp(24px, 2.2vw, 30px)/1.15 var(--font-serif); color: var(--white); }
+  .pcredit { max-width: 1240px; margin: 14px auto 0; text-align: right; font-size: 12px; color: var(--muted); }
+  .pcredit a { color: inherit; }
+  .tx p { margin: 0; max-width: 440px; font: 400 16px/1.65 var(--font-sans); color: #e6ebf1; }
 
   @media (max-width: 1000px) {
     .four { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
@@ -418,5 +433,5 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .faces .round { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
   .faces li:hover .round, .churches li:hover .round { transform: scale(1.04); }
   .churches .round { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .round { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .pn img, .tx p { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .round { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .lbl, .tx { transition: none !important; } }
 </style>
