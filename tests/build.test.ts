@@ -119,7 +119,7 @@ describe("church pages", () => {
 describe("about page", () => {
   it("has the about sections in order", async () => {
     const html = (await readDist()).get("about/index.html") ?? "";
-    const pos = idOrder(html, ["mission", "distinctives", "beliefs", "story", "family", "leadership", "visitors"]);
+    const pos = idOrder(html, ["mission", "distinctives", "beliefs", "story", "leadership", "visitors"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
@@ -287,7 +287,7 @@ describe("about page (short, editorial)", () => {
 
   it("tells the history from 2007 to 2019", async () => {
     const html = await about();
-    const story = html.slice(html.indexOf('id="story"'), html.indexOf('id="family"'));
+    const story = html.slice(html.indexOf('id="story"'), html.indexOf('id="leadership"'));
     for (const y of ["2007", "2008", "2009", "2013", "2019"]) expect(story, y).toContain(y);
   });
 
