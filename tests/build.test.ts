@@ -119,7 +119,7 @@ describe("church pages", () => {
 describe("about page", () => {
   it("has the about sections in order", async () => {
     const html = (await readDist()).get("about/index.html") ?? "";
-    const pos = idOrder(html, ["mission", "story", "distinctives", "leadership", "beliefs", "visitors"]);
+    const pos = idOrder(html, ["mission", "distinctives", "beliefs", "story", "family", "leadership", "visitors"]);
     expect(pos.every((p) => p >= 0), String(pos)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
   });
@@ -279,7 +279,7 @@ describe("about page (short, editorial)", () => {
 
   it("keeps beliefs to one line each and links to the full statement of faith", async () => {
     const html = await about();
-    const beliefs = html.slice(html.indexOf('id="beliefs"'), html.indexOf('id="visitors"'));
+    const beliefs = html.slice(html.indexOf('id="beliefs"'), html.indexOf('id="story"'));
     expect(beliefs).toContain('href="/ucc-website/beliefs/"');
     expect(beliefs).not.toContain("Deuteronomy 6:4");
     expect((beliefs.match(/<li/g) ?? []).length).toBeGreaterThanOrEqual(5);
@@ -287,7 +287,7 @@ describe("about page (short, editorial)", () => {
 
   it("tells the history from 2007 to 2019", async () => {
     const html = await about();
-    const story = html.slice(html.indexOf('id="story"'), html.indexOf('id="distinctives"'));
+    const story = html.slice(html.indexOf('id="story"'), html.indexOf('id="family"'));
     for (const y of ["2007", "2008", "2009", "2013", "2019"]) expect(story, y).toContain(y);
   });
 
