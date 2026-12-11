@@ -6,6 +6,7 @@ import courtyard from "../assets/photos/courtyard.jpg";
 import uccBuilding from "../assets/photos/ucc-building.jpg";
 import worshipCourtyard from "../assets/photos/worship-courtyard.jpg";
 import bibles from "../assets/photos/bibles.jpg";
+import sanctuary from "../assets/photos/sanctuary.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
 import daniel from "../assets/photos/daniel.jpg";
@@ -47,6 +48,8 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   miriam: { src: miriam, alt: "Miriam Brown" },
   sean: { src: sean, alt: "Sean de Villiers" },
   // Pexels 8674206 (free to use, no credit needed): the Ministries band.
+  // Unsplash bJnndmmymW8 (Unsplash licence, no credit needed): placeholder for the About hero.
+  sanctuary: { src: sanctuary, alt: "A church sanctuary seen from above, its pews full of people facing a cross at the front" },
   bibles: { src: bibles, alt: "Three people reading Bibles together in wooden church pews" },
   advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
 };
