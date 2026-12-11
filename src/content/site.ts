@@ -248,7 +248,7 @@ const data: SiteContent = {
         short: "The truths rediscovered in the Reformation shape our Sunday services and ministry.",
         long: "During the Protestant Reformation of the 16th and 17th centuries, many aspects of the Bible’s teaching were rediscovered and articulated more clearly than before, renewing the church and giving us an orientation and rich heritage which shapes our Sunday services and ministry.",
         icon: "scroll",
-        image: "reformationWall",
+        image: "lutherStatue",
       },
       {
         // The staging page's longer text here described the congregations' partnership, not multi-ethnicity; awaiting the church's wording.

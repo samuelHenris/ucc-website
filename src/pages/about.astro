@@ -13,6 +13,8 @@ const mission = content.mission.value;
 const founded = history.timeline[0]?.year ?? "2007";
 /** "2013 to 2018" reads as "2013–18" when set large. */
 const shortYear = (y: string) => y.replace(/^(\d{4}) to \d{2}(\d{2})$/, "$1–$2");
+/** Where to keep the eye when a tall photo is cropped into a panel. */
+const panelFocus: Record<string, string> = { lutherStatue: "50% 12%" };
 const pictured = leadership.filter((p) => p.image);
 const others = leadership.filter((p) => !p.image);
 
@@ -50,7 +52,7 @@ const others = leadership.filter((p) => !p.image);
       {distinctives.map((d, i) => (
         <li class:list={["pn", { on: i === 0 }]}>
           <button type="button" aria-expanded={i === 0 ? "true" : "false"}>
-            <Image src={media[d.image].src} alt={media[d.image].alt} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 55vw" />
+            <Image style={panelFocus[d.image] ? `object-position:${panelFocus[d.image]}` : undefined} src={media[d.image].src} alt={media[d.image].alt} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 55vw" />
             <span class="num" aria-hidden="true">{["i", "ii", "iii", "iv"][i]}</span>
             <span class="lbl" aria-hidden="true">{d.title}</span>
             <span class="tx"><h3>{d.title}</h3><p>{d.short}</p></span>
@@ -58,7 +60,6 @@ const others = leadership.filter((p) => !p.image);
         </li>
       ))}
     </ul>
-    <p class="pcredit">Reformation Wall photo: <a href="https://commons.wikimedia.org/wiki/File:Figures-ReformationWall-Geneva.jpg" rel="noopener">Acediscovery</a>, <a href="https://creativecommons.org/licenses/by/4.0" rel="noopener">CC BY 4.0</a></p>
   </section>
 
   <!-- Beliefs, one line each, on the navy band -->
@@ -436,8 +437,6 @@ const others = leadership.filter((p) => !p.image);
   .tx { position: absolute; left: 0; bottom: 0; width: min(520px, 80vw); padding: 26px; opacity: 0; transform: translateY(12px); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
   .pn.on .tx { opacity: 1; transform: none; transition: opacity 0.6s ease 0.5s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.5s; }
   .tx h3 { margin: 0 0 10px; font: 500 clamp(24px, 2.2vw, 30px)/1.15 var(--font-serif); color: var(--white); }
-  .pcredit { max-width: 1240px; margin: 14px auto 0; text-align: right; font-size: 12px; color: var(--muted); }
-  .pcredit a { color: inherit; }
   .tx p { margin: 0; max-width: 440px; font: 400 16px/1.65 var(--font-sans); color: #e6ebf1; }
 
   @media (max-width: 1000px) {
