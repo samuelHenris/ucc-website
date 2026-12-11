@@ -320,10 +320,10 @@ describe("see-through header over the video", () => {
       expect(pages.get(p)!, p).toMatch(/<header[^>]*data-overlay/);
     }
   });
-  it("stays white on pages without a video", async () => {
+  it("is see-through on every other page too, over its dark title band", async () => {
     const pages = await readDist();
-    for (const p of ["about/index.html", "giving/index.html", "contact/index.html"]) {
-      expect(pages.get(p)!, p).not.toMatch(/<header[^>]*data-overlay/);
+    for (const p of ["about/index.html", "giving/index.html", "contact/index.html", "beliefs/index.html"]) {
+      expect(pages.get(p)!, p).toMatch(/<header[^>]*data-overlay/);
     }
   });
   it("puts the links in the middle, with no tagline beside the logo", async () => {

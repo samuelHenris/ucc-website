@@ -311,7 +311,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .four li:hover .glass::after { border-color: rgba(224, 196, 138, 0.9); inset: -13px; }
 
   /* ---- Depth and layers ---- */
-  .hero { padding-bottom: clamp(140px, 14vw, 190px); }
+  .hero { padding-top: calc(var(--header-h) + clamp(80px, 10vw, 140px)); padding-bottom: clamp(140px, 14vw, 190px); min-height: calc(var(--header-h) + min(78svh, 760px)); }
   .facts {
     position: relative; z-index: 2; max-width: 1120px; margin: -90px auto 0; background: var(--surface);
     border: 0; border-radius: 26px; box-shadow: 0 30px 70px rgba(24, 34, 47, 0.16); width: calc(100% - 2 * var(--pad-x));
