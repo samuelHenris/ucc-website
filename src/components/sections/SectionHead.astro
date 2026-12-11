@@ -1,0 +1,17 @@
+---
+/** The quiet section header used across the site: a small spaced label on the left,
+    an optional italic line on the right, and a fine line underneath. */
+interface Props { title: string; line?: string; }
+const { title, line } = Astro.props;
+---
+<div class="sh">
+  <h2>{title}</h2>
+  {line && <p>{line}</p>}
+</div>
+
+<style>
+  .sh { max-width: 1240px; margin: 0 auto clamp(40px, 5vw, 64px); padding-bottom: 28px; display: flex; justify-content: space-between; align-items: baseline; gap: 40px; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); text-align: left; }
+  h2 { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+  p { margin: 0; max-width: 440px; text-align: right; font: italic 500 clamp(19px, 1.6vw, 22px)/1.45 var(--font-serif); color: var(--heading); }
+  @media (max-width: 860px) { .sh { flex-direction: column; gap: 12px; } p { text-align: left; } }
+</style>

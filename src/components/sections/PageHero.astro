@@ -8,39 +8,72 @@ interface Props {
   title: string;
   subtitle: string;
   tabs?: { label: string; href: string }[];
-  /** Optional picture behind the title, softly shaded. */
+  /** A picture behind the title. With one, the hero is set like About and Giving:
+      a small label and the title large in the bottom left, the subtitle in italic on the right, a fine line above. */
   image?: MediaId;
+  /** Small spaced label above the title (picture heroes only). */
+  kicker?: string;
+  /** Where to keep the eye when the picture is cropped, as CSS object-position. */
+  focus?: string;
 }
 
-const { title, subtitle, tabs = [], image } = Astro.props;
+const { title, subtitle, tabs = [], image, kicker, focus = "center" } = Astro.props;
 ---
-<section id="top" class:list={["page-hero", { "page-hero--image": image }]}>
-  {image && <Image class="bg" src={media[image].src} alt={media[image].alt} widths={[900, 1400, 1799]} sizes="100vw" loading="eager" fetchpriority="high" />}
-  <h1 class="t-hero">{title}</h1>
-  <hr class="rule" />
-  <p class="t-tagline subtitle">{subtitle}</p>
-  {tabs.length > 0 && (
-    <nav class="tabs" aria-label="On this page">
-      {tabs.map((t, i) => <Button href={t.href} variant={i === 0 ? "solid-light" : "outline-light"} size="sm">{t.label}</Button>)}
-    </nav>
-  )}
-</section>
+{image ? (
+  <section id="top" class="photo-hero">
+    <Image class="bg" src={media[image].src} alt={media[image].alt} widths={[900, 1400, 1920]} sizes="100vw" loading="eager" fetchpriority="high" style={`object-position:${focus}`} />
+    <div class="in">
+      <div>
+        {kicker && <p class="k">{kicker}</p>}
+        <h1>{title}</h1>
+      </div>
+      <p class="line">{subtitle}</p>
+    </div>
+  </section>
+) : (
+  <section id="top" class="page-hero">
+    <h1 class="t-hero">{title}</h1>
+    <hr class="rule" />
+    <p class="t-tagline subtitle">{subtitle}</p>
+    {tabs.length > 0 && (
+      <nav class="tabs" aria-label="On this page">
+        {tabs.map((t, i) => <Button href={t.href} variant={i === 0 ? "solid-light" : "outline-light"} size="sm">{t.label}</Button>)}
+      </nav>
+    )}
+  </section>
+)}
 
 <style>
+  /* Picture hero, like About */
+  .photo-hero {
+    position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end;
+    min-height: calc(var(--header-h) + min(70svh, 660px)); padding: calc(var(--header-h) + 60px) var(--pad-x) clamp(48px, 6vw, 84px); color: var(--white);
+  }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: drift 24s ease-out both; }
+  .photo-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 20, 30, 0.55), rgba(14, 20, 30, 0.2) 32%, rgba(14, 20, 30, 0.88) 75%); }
+  .in { width: 100%; max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(30px, 5vw, 80px); align-items: end; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.35); }
+  .in > * { animation: rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .in > :nth-child(2) { animation-delay: 0.15s; }
+  .k { margin: 0 0 16px; font: 400 12px/1.4 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--soft); }
+  .photo-hero h1 { margin: 0; font: 400 clamp(56px, 8vw, 120px)/0.95 var(--font-serif); color: var(--white); text-wrap: balance; }
+  .line { justify-self: end; max-width: 380px; margin: 0; text-align: right; font: italic 400 clamp(20px, 1.8vw, 24px)/1.4 var(--font-serif); color: var(--white); }
+  @keyframes drift { from { transform: scale(1.1); } to { transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+  @media (max-width: 860px) {
+    .in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .line { justify-self: start; text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bg, .in > * { animation: none; } }
+
+  /* Plain navy band (Contact) */
   .page-hero {
     background: var(--navy); color: var(--white); text-align: center;
     /* The see-through header sits over the top of this band, so it starts below it. */
     padding: calc(var(--header-h) + clamp(72px, 9vw, 128px)) var(--pad-x) clamp(72px, 9vw, 128px);
     display: flex; flex-direction: column; align-items: center; gap: 24px;
   }
-  .page-hero--image { position: relative; overflow: hidden; min-height: calc(var(--header-h) + min(56svh, 560px)); justify-content: center; }
-  .page-hero--image > :not(.bg) { position: relative; z-index: 1; }
-  .page-hero--image h1, .page-hero--image .subtitle { text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45); }
-  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .page-hero--image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(24, 34, 47, 0.25), rgba(24, 34, 47, 0.65)); }
   .rule { color: var(--soft); }
   .subtitle { color: var(--soft); }
-  .page-hero--image .subtitle { color: var(--white); }
   .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
   @media (max-width: 700px) { .page-hero { padding: calc(var(--header-h) + 56px) 20px 56px; gap: 16px; } .tabs { gap: 8px; } }
 </style>

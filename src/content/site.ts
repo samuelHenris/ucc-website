@@ -330,6 +330,7 @@ const data: SiteContent = {
     permit: "RA/2024/1279",
     mobilePayNote: "MobilePay details are shown on the screen during each service.",
     cashNote: "You can give cash during the offering in any service.",
+    verse: { text: "Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.", ref: "2 Corinthians 9:7" },
   },
   contact: {
     emails: [

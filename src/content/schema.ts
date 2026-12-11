@@ -151,6 +151,8 @@ export const siteSchema = z.object({
     permit: z.string().min(1),
     mobilePayNote: z.string().min(1),
     cashNote: z.string().min(1),
+    /** A Bible verse set large at the top of the page. */
+    verse: z.object({ text: z.string().min(1), ref: z.string().min(1) }).optional(),
   }),
   contact: z.object({ emails: z.array(z.object({ label: z.string().min(1), address: z.email() })).min(1) }),
 });
