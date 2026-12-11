@@ -369,7 +369,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
   /* Story: words only, clean. A tall scroll track; the stage stays put while the year rolls over. */
   .story { padding-top: 0; padding-bottom: 0; text-align: left; }
   .story-scroll { position: relative; height: calc(100svh * (var(--n) * 0.7 + 0.6)); }
-  .stage { --io: cubic-bezier(0.65, 0, 0.35, 1); position: sticky; top: 0; height: 100svh; max-width: 1240px; margin: 0 auto; padding: calc(var(--header-h) + 24px) 0 40px; display: flex; flex-direction: column; justify-content: center; }
+  .stage { --io: cubic-bezier(0.65, 0, 0.35, 1); position: sticky; top: 0; height: 100svh; max-width: 1240px; margin: 0 auto; padding: calc(var(--header-h) + clamp(28px, 4vw, 48px)) 0 40px; display: flex; flex-direction: column; justify-content: flex-start; }
   .s-top { display: flex; justify-content: space-between; align-items: baseline; gap: 40px; margin-bottom: 28px; }
   .s-title { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
   .s-intro { margin: 0; max-width: 440px; text-align: right; font: italic 500 clamp(19px, 1.6vw, 22px)/1.45 var(--font-serif); color: var(--heading); }
