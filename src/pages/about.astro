@@ -11,6 +11,8 @@ import { url } from "../lib/url";
 const { headline, history, distinctives, beliefs, family, leadership, visitors } = content.about;
 const mission = content.mission.value;
 const founded = history.timeline[0]?.year ?? "2007";
+/** "2013 to 2018" reads as "2013–18" when set large. */
+const shortYear = (y: string) => y.replace(/^(\d{4}) to \d{2}(\d{2})$/, "$1–$2");
 const pictured = leadership.filter((p) => p.image);
 const others = leadership.filter((p) => !p.image);
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
@@ -81,21 +83,31 @@ const visitIcons = ["people", "child", "music", "coffee"];
   </section>
 
   <!-- Story -->
-  <section id="story" class="section">
-    <div class="story">
-      <div class="collage">
-        <Image class="c-big" src={media.uccBuilding.src} alt={media.uccBuilding.alt} widths={[600, 1000]} sizes="(max-width: 960px) 90vw, 40vw" />
-        <Image class="c-small" src={media.study.src} alt={media.study.alt} widths={[400, 800]} sizes="(max-width: 960px) 50vw, 20vw" />
-        <span class="since"><b>{founded}</b><small>Since</small></span>
-      </div>
-      <div class="story-text">
-        <p class="t-eyebrow kicker">Since {founded}</p>
-        <h2 class="t-section">Our story</h2>
-        <hr class="rule" />
-        <p class="t-tagline intro">{history.intro}</p>
-        <ol class="years">
-          {history.timeline.map((t) => <li><span class="dot" aria-hidden="true"></span><b>{t.year}</b><p>{t.text}</p></li>)}
-        </ol>
+  <!-- Story: words only. The big year rolls to the next as you scroll; the words beside it fade over. -->
+  <section id="story" class="section story">
+    <div class="story-scroll" data-story style={`--n:${history.timeline.length}`}>
+      <div class="stage">
+        <div class="s-top">
+          <h2 class="s-title">Our story</h2>
+          <p class="s-intro">{history.intro}</p>
+        </div>
+        <div class="s-grid">
+          <div class="s-year" aria-hidden="true">
+            {history.timeline.map((t, i) => <span class:list={{ down: i > 0 }}>{shortYear(t.year)}</span>)}
+          </div>
+          <ol class="s-text">
+            {history.timeline.map((t, i) => (
+              <li class:list={{ on: i === 0 }}>
+                <h3><span class="sr-only">{t.year}: </span>{t.title ?? t.year}</h3>
+                <p>{t.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div class="s-line" aria-hidden="true"><i></i></div>
+        <div class="s-ticks" aria-hidden="true">
+          {history.timeline.map((t, i) => <span class:list={{ on: i === 0 }}>{shortYear(t.year)}</span>)}
+        </div>
       </div>
     </div>
   </section>
@@ -162,6 +174,35 @@ const visitIcons = ["people", "child", "music", "coffee"];
 </BaseLayout>
 
 <script>
+  // Story: how far you have scrolled through the tall track picks which year is showing.
+  document.querySelectorAll<HTMLElement>("[data-story]").forEach((track) => {
+    const years = [...track.querySelectorAll<HTMLElement>(".s-year span")];
+    const texts = [...track.querySelectorAll<HTMLElement>(".s-text li")];
+    const ticks = [...track.querySelectorAll<HTMLElement>(".s-ticks span")];
+    const bar = track.querySelector<HTMLElement>(".s-line i")!;
+    const n = years.length;
+    let cur = -1;
+    const show = (i: number) => {
+      if (i === cur) return;
+      cur = i;
+      years.forEach((y, j) => { y.classList.toggle("up", j < i); y.classList.toggle("down", j > i); });
+      texts.forEach((t, j) => t.classList.toggle("on", j === i));
+      ticks.forEach((t, j) => t.classList.toggle("on", j === i));
+      bar.style.width = `${n > 1 ? (i / (n - 1)) * 100 : 100}%`;
+    };
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = track.getBoundingClientRect();
+      const run = r.height - window.innerHeight;
+      const p = run > 0 ? Math.min(Math.max(-r.top / run, 0), 0.999) : 0;
+      show(Math.floor(p * n));
+    };
+    addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener("resize", update);
+    update();
+  });
+
   // Distinctives panels: one open at a time. Hover opens a panel once the pointer settles on it
   // (so sweeping across does not make them jump); tap, click or keyboard focus opens at once.
   document.querySelectorAll<HTMLElement>("[data-panels]").forEach((list) => {
@@ -188,8 +229,8 @@ const visitIcons = ["people", "child", "music", "coffee"];
   // Smoothness: sections and their items fade up once as they come into view.
   // Classes are added here, so without JS (or with reduced motion) everything simply shows.
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-    const groups = ".facts > li, .panels > li, .bel > li, .years > li, .churches > li, .faces > li, .united > li";
-    const singles = "section:not(.hero) > :not(.watermark):not(ul):not(ol)";
+    const groups = ".facts > li, .panels > li, .bel > li, .churches > li, .faces > li, .united > li";
+    const singles = "section:not(.hero):not(.story) > :not(.watermark):not(ul):not(ol)";
     const els: HTMLElement[] = [];
     document.querySelectorAll<HTMLElement>(singles).forEach((el) => els.push(el));
     document.querySelectorAll<HTMLElement>(groups).forEach((el) => {
@@ -269,13 +310,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .bel h3 { margin: 0 0 10px; font: italic 600 clamp(24px, 2vw, 28px)/1.2 var(--font-serif); color: var(--white); }
   .bel p { margin: 0; font: 400 16px/1.7 var(--font-sans); color: var(--mist); }
 
-  /* Story: the years read across, each in its own column */
   .intro { max-width: 760px; margin: 0 auto 56px; color: var(--heading); }
-  .years { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1240px; margin: 0 auto; text-align: left; }
-  .years li { padding: 4px 26px 0; border-left: 1px solid var(--line); }
-  .years li:first-child { border-left: 0; padding-left: 0; }
-  .years b { display: block; margin-bottom: 14px; font: 500 clamp(30px, 2.8vw, 40px)/1.05 var(--font-serif); color: var(--heading); }
-  .years p { margin: 0; font: 400 15.5px/1.7 var(--font-sans); }
 
   /* Churches: round photos with a soft ring */
   .lead { max-width: 720px; margin: -16px auto 56px; font: 400 17px/1.75 var(--font-sans); }
@@ -322,21 +357,29 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .shade .rule { background: rgba(255, 255, 255, 0.7); }
   .shade p { color: #e6ebf1; }
 
-  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(40px, 6vw, 100px); align-items: center; max-width: 1240px; margin: 0 auto; text-align: left; }
-  .collage { position: relative; padding: 0 12% 14% 0; }
-  .c-big { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; box-shadow: 0 30px 70px rgba(24, 34, 47, 0.18); }
-  .c-small { position: absolute; right: 0; bottom: 0; width: 52%; aspect-ratio: 1; object-fit: cover; border-radius: 24px; border: 8px solid var(--page); box-shadow: 0 24px 50px rgba(24, 34, 47, 0.2); }
-  .since { position: absolute; left: -22px; top: 36px; width: 120px; height: 120px; border-radius: 50%; background: var(--navy); color: var(--white); display: grid; place-content: center; text-align: center; box-shadow: 0 0 0 8px var(--page), 0 20px 40px rgba(24, 34, 47, 0.25); }
-  .since b { font: 500 36px/1 var(--font-serif); }
-  .since small { font: 700 11px/1.4 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--soft); }
-  .story-text .rule { margin: 22px 0 28px; }
-  .story-text .intro { margin: 0 0 30px; max-width: none; text-align: left; }
-  .story-text .years { position: relative; display: block; max-width: none; }
-  .story-text .years::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: color-mix(in srgb, var(--heading) 28%, transparent); }
-  .story-text .years li, .story-text .years li:first-child { position: relative; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 0 0 20px 40px; border: 0; }
-  .story-text .years .dot { position: absolute; left: 0; top: 8px; width: 15px; height: 15px; border-radius: 50%; background: var(--page); border: 1.5px solid var(--heading); }
-  .story-text .years li:first-child .dot { background: var(--heading); }
-  .story-text .years b { margin: 0; font-size: 28px; }
+  /* Story: words only, clean. A tall scroll track; the stage stays put while the year rolls over. */
+  .story { padding-top: 0; padding-bottom: 0; text-align: left; }
+  .story-scroll { position: relative; height: calc(100svh * (var(--n) * 0.7 + 0.6)); }
+  .stage { --io: cubic-bezier(0.65, 0, 0.35, 1); position: sticky; top: 0; height: 100svh; max-width: 1240px; margin: 0 auto; padding: calc(var(--header-h) + 24px) 0 40px; display: flex; flex-direction: column; justify-content: center; }
+  .s-top { display: flex; justify-content: space-between; align-items: baseline; gap: 40px; margin-bottom: 28px; }
+  .s-title { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+  .s-intro { margin: 0; max-width: 440px; text-align: right; font: italic 500 clamp(19px, 1.6vw, 22px)/1.45 var(--font-serif); color: var(--heading); }
+  .s-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 90px); align-items: end; padding: clamp(32px, 4vw, 48px) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .s-year { position: relative; height: 1em; overflow: hidden; font: 400 clamp(96px, 12vw, 176px)/1 var(--font-serif); letter-spacing: -0.01em; color: var(--heading); }
+  .s-year span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: transform 0.9s var(--io), opacity 0.7s; }
+  .s-year span.up { transform: translateY(-100%); opacity: 0; }
+  .s-year span.down { transform: translateY(100%); opacity: 0; }
+  .s-text { position: relative; min-height: 190px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .s-text li { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 0.5s; }
+  .s-text li.on { opacity: 1; transition: opacity 0.8s 0.25s; }
+  .s-text h3 { margin: 0 0 12px; font: 500 clamp(26px, 2.2vw, 30px)/1.15 var(--font-serif); color: var(--heading); }
+  .s-text p { margin: 0; max-width: 440px; font: 400 16.5px/1.75 var(--font-sans); }
+  .s-line { position: relative; height: 1px; margin-top: 36px; background: var(--line); }
+  .s-line i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--heading); transition: width 0.9s var(--io); }
+  .s-ticks { display: flex; justify-content: space-between; margin-top: 14px; font: 400 13px/1 var(--font-sans); letter-spacing: 0.06em; color: color-mix(in srgb, var(--heading) 30%, transparent); }
+  .s-ticks span { transition: color 0.5s; }
+  .s-ticks span.on { color: var(--heading); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   .ph { position: relative; display: inline-block; margin-bottom: 18px; }
   .churches .round { width: 260px; height: 260px; margin: 0; }
@@ -373,12 +416,14 @@ const visitIcons = ["people", "child", "music", "coffee"];
     .tx { width: 100%; }
   }
   @media (max-width: 960px) {
-    .story { grid-template-columns: minmax(0, 1fr); }
-    .collage { max-width: 520px; margin: 0 auto; }
-    .since { left: 0; }
+    .s-top { flex-direction: column; gap: 14px; }
+    .s-intro { text-align: left; }
+    .s-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .s-text { min-height: 230px; margin: 0; }
+    .s-text li { top: 0; bottom: auto; }
+    .s-ticks { font-size: 11.5px; }
     .v-photo { width: 100%; }
     .v-card { position: relative; right: auto; top: auto; transform: none; width: auto; margin: -60px 16px 0; }
-    .story-text .years li, .story-text .years li:first-child { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
 
   /* Distinctives: photo panels. The photo stays still while the panel opens over it like a curtain;
@@ -406,9 +451,6 @@ const visitIcons = ["people", "child", "music", "coffee"];
     .bel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bel li:nth-child(3n + 1) { border-left: 1px solid rgba(194, 203, 214, 0.22); }
     .bel li:nth-child(2n + 1) { border-left: 0; }
-    .years { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
-    .years li, .years li:first-child { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 22px 0; border-left: 0; border-top: 1px solid var(--line); }
-    .years b { margin: 0; font-size: 28px; }
   }
   @media (max-width: 640px) {
     .four, .bel, .churches { grid-template-columns: minmax(0, 1fr); }
@@ -416,7 +458,6 @@ const visitIcons = ["people", "child", "music", "coffee"];
     .faces .round { width: 140px; height: 140px; }
     .faces { gap: 36px 16px; }
     .facts li { padding: 26px 12px; }
-    .years li, .years li:first-child { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .round { width: 180px; height: 180px; }
   }
     /* Smoothness: slow hero zoom, hero words rise in, soft fade-ups below */
@@ -433,5 +474,5 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .faces .round { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
   .faces li:hover .round, .churches li:hover .round { transform: scale(1.04); }
   .churches .round { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .round { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .lbl, .tx { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .round { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .lbl, .tx, .s-year span, .s-text li, .s-line i, .s-ticks span { transition: none !important; } }
 </style>

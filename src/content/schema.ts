@@ -120,7 +120,7 @@ export const siteSchema = z.object({
     headline: z.tuple([z.string(), z.string().min(1), z.string()]),
     history: z.object({
       intro: z.string().min(1),
-      timeline: z.array(z.object({ year: z.string().min(4), text: z.string().min(1) })).min(1),
+      timeline: z.array(z.object({ year: z.string().min(4), title: z.string().min(1).optional(), text: z.string().min(1) })).min(1),
     }),
     distinctives: z.array(z.object({
       title: z.string().min(1),

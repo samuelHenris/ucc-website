@@ -221,11 +221,11 @@ const data: SiteContent = {
     history: {
       intro: "From a small team in Leppävaara to a family of congregations across the capital region.",
       timeline: [
-        { year: "2007", text: "Shaun and Katja moved from Tampere in 2006 to build a team in Leppävaara, and UCC launched here in 2007, with a vision for an ethnically diverse church grounded in the gospel." },
-        { year: "2008", text: "Espoo International Christian Fellowship merged with us, and we became United Community Church. A Bible study also began in Otaniemi." },
-        { year: "2009", text: "We opened a congregation in downtown Helsinki." },
-        { year: "2013 to 2018", text: "The Otaniemi Bible study grew into a congregation serving the area." },
-        { year: "2019", text: "Otaniemi and Leppävaara merged, preparing for a new building in Matinkylä and more church planting in the capital region." },
+        { year: "2007", title: "Launched in Leppävaara", text: "Shaun and Katja moved from Tampere in 2006 to build a team in Leppävaara, and UCC launched here in 2007, with a vision for an ethnically diverse church grounded in the gospel." },
+        { year: "2008", title: "United Community Church", text: "Espoo International Christian Fellowship merged with us, and we became United Community Church. A Bible study also began in Otaniemi." },
+        { year: "2009", title: "Helsinki", text: "We opened a congregation in downtown Helsinki." },
+        { year: "2013 to 2018", title: "Otaniemi", text: "The Otaniemi Bible study grew into a congregation serving the area." },
+        { year: "2019", title: "Matinkylä", text: "Otaniemi and Leppävaara merged, preparing for a new building in Matinkylä and more church planting in the capital region." },
       ],
     },
     distinctives: [
