@@ -49,7 +49,6 @@ const visitIcons = ["people", "child", "music", "coffee"];
   <ul class="facts" aria-label="UCC at a glance">
     <li><b>{founded}</b><span class="t-eyebrow">Founded in Leppävaara</span></li>
     <li><b>{content.churches.length}</b><span class="t-eyebrow">Congregations</span></li>
-    <li><b>{churches.map((c) => c.service.time).join(" · ")}</b><span class="t-eyebrow">Sundays in {churches.map((c) => c.name.replace("UCC ", "")).join(" & ")}</span></li>
     <li><b>English</b><span class="t-eyebrow">Our shared language</span></li>
   </ul>
 
@@ -98,7 +97,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
     </div>
   </section>
 
-  <!-- Two congregations, round photos like Our Churches on Home -->
+  <!-- Two congregations: each photo and name is the link; the time shows once, on the badge -->
   <section id="family" class="section section--mist">
     <h2 class="t-section">One family, two churches</h2>
     <hr class="rule" />
@@ -106,16 +105,13 @@ const visitIcons = ["people", "child", "music", "coffee"];
     <ul class="churches">
       {churches.map((c) => (
         <li>
-          <span class="ph"><Image class="round" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[280, 560]} sizes="260px" /><span class="badge"><b>{c.service.time}</b><small>{c.service.day}s</small></span></span>
-          <p class="t-eyebrow meta">{c.map.area} · {c.service.day}s {c.service.time}</p>
-          <h3 class="t-card">{c.name}</h3>
-          <p class="feel">{c.tagline}</p>
-          <Button href={url(`/${c.slug}/`)} variant="outline" size="sm">Plan your visit<span class="sr-only"> to {c.name}</span></Button>
+          <a class="church" href={url(`/${c.slug}/`)}>
+            <span class="ph"><Image class="round" src={media[c.cardImage].src} alt={media[c.cardImage].alt} widths={[280, 560]} sizes="260px" /><span class="badge"><b>{c.service.time}</b><small>{c.service.day}s</small></span></span>
+            <h3 class="t-card">{c.name} <span aria-hidden="true" class="go">→</span></h3>
+            <p class="feel">{c.tagline}</p>
+          </a>
         </li>
       ))}
-    </ul>
-    <ul class="united" aria-label="What unites us">
-      {family.unitedBy.map((u) => <li>{u}</li>)}
     </ul>
   </section>
 
@@ -209,7 +205,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .hero .btns { margin-top: 36px; }
 
   /* Facts */
-  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; border-bottom: 1px solid var(--line); }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; border-bottom: 1px solid var(--line); }
   .facts li { padding: 36px 20px; border-left: 1px solid var(--line); }
   .facts li:first-child { border-left: 0; }
   .facts b { display: block; font: 500 clamp(30px, 3vw, 42px)/1.1 var(--font-serif); color: var(--heading); white-space: nowrap; }
@@ -318,6 +314,11 @@ const visitIcons = ["people", "child", "music", "coffee"];
 
   .ph { position: relative; display: inline-block; margin-bottom: 18px; }
   .churches .round { width: 260px; height: 260px; margin: 0; }
+  .church { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+  .church h3 { margin: 0 0 6px; }
+  .church .go { display: inline-block; font-family: var(--font-sans); font-size: 0.7em; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .church:hover .go { transform: translateX(6px); }
+  .church:hover .round { transform: scale(1.04); }
   .badge { position: absolute; right: 0; bottom: 8px; width: 92px; height: 92px; border-radius: 50%; background: var(--navy); color: var(--white); display: grid; place-content: center; text-align: center; box-shadow: 0 0 0 6px var(--band), 0 14px 30px rgba(24, 34, 47, 0.25); }
   .badge b { font: 500 26px/1 var(--font-serif); }
   .badge small { font: 700 10px/1.5 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--soft); }
@@ -352,9 +353,6 @@ const visitIcons = ["people", "child", "music", "coffee"];
     .bel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bel li:nth-child(3n + 1) { border-left: 1px solid rgba(194, 203, 214, 0.22); }
     .bel li:nth-child(2n + 1) { border-left: 0; }
-    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .facts li:nth-child(3) { border-left: 0; }
-    .facts li:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .years { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
     .years li, .years li:first-child { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 22px 0; border-left: 0; border-top: 1px solid var(--line); }
     .years b { margin: 0; font-size: 28px; }

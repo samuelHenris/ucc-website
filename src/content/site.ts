@@ -301,7 +301,7 @@ const data: SiteContent = {
       ],
     },
     family: {
-      intro: "UCC is one family of two congregations, in Espoo and in Helsinki. Each has its own elders and character, and together we share one vision, one elder board and one statement of faith.",
+      intro: "Each congregation has its own elders and its own character. Together we share one vision, one elder board and one statement of faith.",
       unitedBy: ["Shared vision", "Shared resources", "Relationships", "One elder board", "One statement of faith"],
     },
     leadership: [
