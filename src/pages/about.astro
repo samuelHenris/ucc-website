@@ -76,8 +76,10 @@ const visitIcons = ["people", "child", "music", "coffee"];
 
   <!-- Beliefs, one line each, on the navy band -->
   <section id="beliefs" class="section navy">
-    <h2 class="t-section">What we believe</h2>
-    <hr class="rule" />
+    <div class="s-top s-head">
+      <h2 class="s-title">What we believe</h2>
+      <p class="s-intro">The heart of our faith, in brief.</p>
+    </div>
     <ul class="bel">
       {beliefs.summary.map((b) => <li><h3>{b.title}</h3><p>{b.text}</p></li>)}
     </ul>
@@ -309,6 +311,9 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .navy { background: var(--navy-deep); color: var(--soft); }
   .navy .t-section { color: var(--white); }
   .navy .rule { background: rgba(255, 255, 255, 0.6); }
+  .navy .s-head { max-width: 1100px; margin-bottom: 30px; padding-bottom: 0; border-bottom: 0; }
+  .navy .s-title { color: var(--soft); }
+  .navy .s-intro { color: var(--white); }
   .bel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1100px; margin: 0 auto 52px; }
   .bel li { padding: 30px 32px; border-top: 1px solid rgba(194, 203, 214, 0.22); border-left: 1px solid rgba(194, 203, 214, 0.22); }
   .bel li:nth-child(3n + 1) { border-left: 0; }
