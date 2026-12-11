@@ -100,6 +100,7 @@ const others = leadership.filter((p) => !p.image);
           {history.timeline.map((t, i) => <span class:list={{ on: i === 0 }}>{shortYear(t.year)}</span>)}
         </div>
       </div>
+      <div class="s-run" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -175,6 +176,8 @@ const others = leadership.filter((p) => !p.image);
     const texts = [...track.querySelectorAll<HTMLElement>(".s-text li")];
     const ticks = [...track.querySelectorAll<HTMLElement>(".s-ticks span")];
     const bar = track.querySelector<HTMLElement>(".s-line i")!;
+    const stage = track.querySelector<HTMLElement>(".stage")!;
+    const run = track.querySelector<HTMLElement>(".s-run")!;
     const n = years.length;
     let cur = -1;
     const show = (i: number) => {
@@ -188,9 +191,10 @@ const others = leadership.filter((p) => !p.image);
     let queued = false;
     const update = () => {
       queued = false;
-      const r = track.getBoundingClientRect();
-      const run = r.height - window.innerHeight;
-      const p = run > 0 ? Math.min(Math.max(-r.top / run, 0), 0.999) : 0;
+      // The run starts moving under the stuck stage once its top reaches (sticky top + stage height).
+      const start = parseFloat(getComputedStyle(stage).top) + stage.offsetHeight;
+      const r = run.getBoundingClientRect();
+      const p = r.height > 0 ? Math.min(Math.max((start - r.top) / r.height, 0), 0.999) : 0;
       show(Math.floor(p * n));
     };
     addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
@@ -371,8 +375,10 @@ const others = leadership.filter((p) => !p.image);
 
   /* Story: words only, clean. A tall scroll track; the stage stays put while the year rolls over. */
   .story { padding-top: 0; padding-bottom: 0; text-align: left; }
-  .story-scroll { position: relative; height: calc(100svh * (var(--n) * 0.7 + 0.6)); }
-  .stage { --io: cubic-bezier(0.65, 0, 0.35, 1); position: sticky; top: 0; height: 100svh; max-width: 1240px; margin: 0 auto; padding: calc(var(--header-h) + clamp(28px, 4vw, 48px)) 0 40px; display: flex; flex-direction: column; justify-content: flex-start; }
+  .story-scroll { --gap: calc(var(--header-h) + clamp(28px, 4vw, 48px)); position: relative; max-width: 1240px; margin: 0 auto; padding-top: var(--gap); }
+  /* The stage sticks just under the header while the empty run below it scrolls past; then the next section follows straight on. */
+  .stage { --io: cubic-bezier(0.65, 0, 0.35, 1); position: sticky; top: var(--gap); display: flex; flex-direction: column; }
+  .s-run { height: calc(100svh * var(--n) * 0.55); }
   .s-top { display: flex; justify-content: space-between; align-items: baseline; gap: 40px; margin-bottom: 28px; }
   .s-title { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
   .s-intro { margin: 0; max-width: 440px; text-align: right; font: italic 500 clamp(19px, 1.6vw, 22px)/1.45 var(--font-serif); color: var(--heading); }
