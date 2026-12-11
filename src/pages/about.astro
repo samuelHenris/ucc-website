@@ -55,8 +55,10 @@ const visitIcons = ["people", "child", "music", "coffee"];
 
   <!-- What makes us distinct: four photo panels; the open one widens to show its words -->
   <section id="distinctives" class="section">
-    <h2 class="t-section">What makes us distinct</h2>
-    <hr class="rule" />
+    <div class="s-top s-head">
+      <h2 class="s-title">What makes us distinct</h2>
+      <p class="s-intro">What shapes our life together, whichever congregation you join.</p>
+    </div>
     <ul class="panels" data-panels>
       {distinctives.map((d, i) => (
         <li class:list={["pn", { on: i === 0 }]}>
@@ -114,9 +116,10 @@ const visitIcons = ["people", "child", "music", "coffee"];
 
   <!-- Two congregations: each photo and name is the link; the time shows once, on the badge -->
   <section id="family" class="section section--mist">
-    <h2 class="t-section">One family, two churches</h2>
-    <hr class="rule" />
-    <p class="lead">{family.intro}</p>
+    <div class="s-top s-head">
+      <h2 class="s-title">One family, two churches</h2>
+      <p class="s-intro">{family.intro}</p>
+    </div>
     <ul class="churches">
       {churches.map((c) => (
         <li>
@@ -132,8 +135,10 @@ const visitIcons = ["people", "child", "music", "coffee"];
 
   <!-- Leaders -->
   <section id="leadership" class="section">
-    <h2 class="t-section">Our leaders</h2>
-    <hr class="rule" />
+    <div class="s-top s-head">
+      <h2 class="s-title">Our leaders</h2>
+      <p class="s-intro">The elders and staff who care for and serve the church.</p>
+    </div>
     <ul class="faces">
       {pictured.map((p) => (
         <li>
@@ -313,7 +318,6 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .intro { max-width: 760px; margin: 0 auto 56px; color: var(--heading); }
 
   /* Churches: round photos with a soft ring */
-  .lead { max-width: 720px; margin: -16px auto 56px; font: 400 17px/1.75 var(--font-sans); }
   .churches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; max-width: 900px; margin: 0 auto; }
   .churches li { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .round {
@@ -379,6 +383,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .s-ticks { display: flex; justify-content: space-between; margin-top: 14px; font: 400 13px/1 var(--font-sans); letter-spacing: 0.06em; color: color-mix(in srgb, var(--heading) 30%, transparent); }
   .s-ticks span { transition: color 0.5s; }
   .s-ticks span.on { color: var(--heading); }
+  .s-head { max-width: 1240px; margin: 0 auto clamp(40px, 5vw, 64px); padding-bottom: 28px; border-bottom: 1px solid var(--line); text-align: left; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   .ph { position: relative; display: inline-block; margin-bottom: 18px; }
@@ -399,7 +404,7 @@ const visitIcons = ["people", "child", "music", "coffee"];
     background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
     border: 1px solid color-mix(in srgb, var(--white) 60%, transparent); box-shadow: 0 30px 70px rgba(24, 34, 47, 0.2);
   }
-  .v-card .t-section { margin-bottom: 20px; }
+  .v-card .t-section { margin-bottom: 20px; text-transform: none; letter-spacing: 0; font-size: clamp(34px, 3.2vw, 44px); line-height: 1.1; }
   .v-list li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
   .mini { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--white); }
   .mini svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
