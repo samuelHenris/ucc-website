@@ -269,12 +269,14 @@ describe("home polish", () => {
 describe("about page (short, editorial)", () => {
   const about = async () => (await readDist()).get("about/index.html") ?? "";
 
-  it("opens with the headline and the full mission statement, on About and Home", async () => {
+  it("opens on Our church with the headline beside it, and the full mission statement on About and Home", async () => {
     const pages = await readDist();
     const words = "forming disciples in community, on mission to extend God";
     expect(pages.get("about/index.html")).toContain(words);
     expect(pages.get("index.html")).toContain(words);
-    expect(await about()).toMatch(/<h1[^>]*>A church for every nation/);
+    const html = await about();
+    expect(html).toMatch(/<h1[^>]*>Our church</);
+    expect(html.slice(html.indexOf('id="top"'), html.indexOf('id="mission"'))).toContain("A church for every nation");
   });
 
   it("keeps beliefs to one line each and links to the full statement of faith", async () => {

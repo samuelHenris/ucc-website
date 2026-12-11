@@ -11,6 +11,7 @@ import bibleHand from "../assets/photos/bible-hand.jpg";
 import worshipHands from "../assets/photos/worship-hands.jpg";
 import stainedGlass from "../assets/photos/stained-glass.jpg";
 import lutherStatue from "../assets/photos/luther-statue.jpg";
+import paulEphesus from "../assets/photos/paul-ephesus.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
 import daniel from "../assets/photos/daniel.jpg";
@@ -59,6 +60,8 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   worshipHands: { src: worshipHands, alt: "A congregation standing in worship, some with hands raised, a cross on the wall ahead" },
   stainedGlass: { src: stainedGlass, alt: "Three tall stained-glass windows glowing in red, green and blue" },
   // Pexels 29055951 (free to use, no credit needed): the Luther statue at St. Mary's Church, Berlin, for "Reformational".
+  // Gustave Doré, "Paul at Ephesus" (1866), public domain (Wikimedia Commons, Paul_in_Ephesus_(89485605).jpg): the About hero.
+  paulEphesus: { src: paulEphesus, alt: "Gustave Doré's engraving of the apostle Paul preaching at Ephesus while people burn their old books" },
   lutherStatue: { src: lutherStatue, alt: "A bronze statue of Martin Luther holding a Bible, above the words \"Ein' feste Burg\" in gold" },
   bibles: { src: bibles, alt: "Three people reading Bibles together in wooden church pews" },
   advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
