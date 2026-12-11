@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -127,6 +127,7 @@ export const siteSchema = z.object({
       short: z.string().min(1),
       long: z.string().min(1).optional(),
       icon: z.enum(["book", "cross", "scroll", "globe"]),
+      image: mediaIdSchema,
     })),
     beliefs: z.object({
       intro: z.string().min(1),

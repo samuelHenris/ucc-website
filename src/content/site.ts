@@ -234,24 +234,28 @@ const data: SiteContent = {
         short: "The Bible is God’s word and our ultimate authority, and we are committed to preaching, reading, studying and applying it.",
         long: "As Christians, we believe the Bible is God’s word, the ultimate authority in every area of life. While we avoid simplistic interpretations, we do not believe we can abandon the Bible just because there are parts which conflict with contemporary culture. We believe that the ancient truths of the Bible speak to every aspect of the modern world, so we are unashamedly committed to preaching, reading, studying, and applying the Bible.",
         icon: "book",
+        image: "bibleHand",
       },
       {
         title: "Evangelical",
         short: "We affirm the historic Christian creeds and the centrality of the gospel: the good news of Jesus’ life, death and resurrection.",
         long: "Together with Christians throughout the ages, we affirm the historic Christian creeds such as the Apostles’ Creed. As an evangelical church, we are committed to centrality of the gospel: the good news about Jesus’ life, death and resurrection.",
         icon: "cross",
+        image: "worshipHands",
       },
       {
         title: "Reformational",
         short: "The truths rediscovered in the Reformation shape our Sunday services and ministry.",
         long: "During the Protestant Reformation of the 16th and 17th centuries, many aspects of the Bible’s teaching were rediscovered and articulated more clearly than before, renewing the church and giving us an orientation and rich heritage which shapes our Sunday services and ministry.",
         icon: "scroll",
+        image: "stainedGlass",
       },
       {
         // The staging page's longer text here described the congregations' partnership, not multi-ethnicity; awaiting the church's wording.
         title: "Multi-ethnic",
         short: "People from many nations and backgrounds worship together as one church, with English as our shared language.",
         icon: "globe",
+        image: "worshipCourtyard",
       },
     ],
     beliefs: {

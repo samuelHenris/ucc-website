@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from "astro:assets";
+import { Image } from "astro:assets";
 import Button from "../components/Button.astro";
 import { media } from "../content/media";
 import { content } from "../content/site";
@@ -14,7 +14,6 @@ const founded = history.timeline[0]?.year ?? "2007";
 const pictured = leadership.filter((p) => p.image);
 const others = leadership.filter((p) => !p.image);
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
-const distinctBg = await getImage({ src: media.bibles.src, width: 1920, format: "webp" });
 
 // Line icons, 48×48, in the same hand as the Ministries circles on Home.
 const icons: Record<string, string> = {
@@ -52,16 +51,18 @@ const visitIcons = ["people", "child", "music", "coffee"];
     <li><b>English</b><span class="t-eyebrow">Our shared language</span></li>
   </ul>
 
-  <!-- What makes us distinct: frosted circles over a shaded photo -->
-  <section id="distinctives" class="section shade" style={`--bg: url("${distinctBg.src}")`}>
+  <!-- What makes us distinct: four photo panels; the open one widens to show its words -->
+  <section id="distinctives" class="section">
     <h2 class="t-section">What makes us distinct</h2>
     <hr class="rule" />
-    <ul class="four">
-      {distinctives.map((d) => (
-        <li>
-          <span class="circle glass"><svg viewBox="0 0 48 48" aria-hidden="true" set:html={icons[d.icon] ?? icons.cross} /></span>
-          <h3 class="t-small">{d.title}</h3>
-          <p>{d.short}</p>
+    <ul class="panels" data-panels>
+      {distinctives.map((d, i) => (
+        <li class:list={["pn", { on: i === 0 }]}>
+          <button type="button" aria-expanded={i === 0 ? "true" : "false"}>
+            <Image src={media[d.image].src} alt={media[d.image].alt} widths={[500, 900, 1300]} sizes="(max-width: 860px) 100vw, 55vw" />
+            <span class="num" aria-hidden="true">{["i", "ii", "iii", "iv"][i]}</span>
+            <span class="tx"><h3>{d.title}</h3><p>{d.short}</p></span>
+          </button>
         </li>
       ))}
     </ul>
@@ -159,10 +160,25 @@ const visitIcons = ["people", "child", "music", "coffee"];
 </BaseLayout>
 
 <script>
+  // Distinctives panels: hover (or tap, or focus) opens one panel at a time.
+  document.querySelectorAll<HTMLElement>("[data-panels]").forEach((list) => {
+    const items = [...list.querySelectorAll<HTMLElement>(".pn")];
+    const open = (el: HTMLElement) => items.forEach((p) => {
+      const on = p === el;
+      p.classList.toggle("on", on);
+      p.querySelector("button")!.setAttribute("aria-expanded", String(on));
+    });
+    items.forEach((p) => {
+      p.addEventListener("mouseenter", () => open(p));
+      p.querySelector("button")!.addEventListener("click", () => open(p));
+      p.querySelector("button")!.addEventListener("focus", () => open(p));
+    });
+  });
+
   // Smoothness: sections and their items fade up once as they come into view.
   // Classes are added here, so without JS (or with reduced motion) everything simply shows.
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-    const groups = ".facts > li, .four > li, .bel > li, .years > li, .churches > li, .faces > li, .united > li";
+    const groups = ".facts > li, .panels > li, .bel > li, .years > li, .churches > li, .faces > li, .united > li";
     const singles = "section:not(.hero) > :not(.watermark):not(ul):not(ol)";
     const els: HTMLElement[] = [];
     document.querySelectorAll<HTMLElement>(singles).forEach((el) => els.push(el));
@@ -338,6 +354,12 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .v-list p { margin: 0; font-size: 15px; line-height: 1.6; }
   .visit .btns { justify-content: flex-start; margin-top: 24px; }
 
+  @media (max-width: 860px) {
+    .panels { flex-direction: column; height: auto; }
+    .pn { flex: none; height: 110px; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .pn.on { height: 400px; }
+    .pn:not(.on) .tx h3 { writing-mode: horizontal-tb; transform: none; }
+  }
   @media (max-width: 960px) {
     .story { grid-template-columns: minmax(0, 1fr); }
     .collage { max-width: 520px; margin: 0 auto; }
@@ -346,6 +368,22 @@ const visitIcons = ["people", "child", "music", "coffee"];
     .v-card { position: relative; right: auto; top: auto; transform: none; width: auto; margin: -60px 16px 0; }
     .story-text .years li, .story-text .years li:first-child { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   }
+
+  /* Distinctives: photo panels */
+  .panels { display: flex; gap: 12px; height: clamp(460px, 40vw, 560px); max-width: 1240px; margin: 0 auto; }
+  .pn { flex: 1; transition: flex 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+  .pn.on { flex: 2.6; }
+  .pn button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; cursor: pointer; background: var(--navy-deep); color: var(--white); text-align: left; }
+  .pn button:focus-visible { outline: 3px solid var(--slate); outline-offset: 3px; }
+  .pn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .pn.on img { transform: scale(1.05); }
+  .pn button::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 26, 38, 0.15), rgba(18, 26, 38, 0.85)); }
+  .num { position: absolute; z-index: 1; top: 22px; left: 24px; font: italic 500 20px/1 var(--font-serif); color: rgba(255, 255, 255, 0.8); }
+  .tx { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 26px; }
+  .tx h3 { margin: 0; font: 500 clamp(24px, 2.2vw, 30px)/1.15 var(--font-serif); color: var(--white); }
+  .pn:not(.on) .tx h3 { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+  .tx p { max-width: 440px; max-height: 0; margin: 0; overflow: hidden; opacity: 0; font: 400 16px/1.65 var(--font-sans); color: #e6ebf1; transform: translateY(10px); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .pn.on .tx p { max-height: 200px; margin-top: 10px; opacity: 1; transform: none; transition-delay: 0.25s; }
 
   @media (max-width: 1000px) {
     .four { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
@@ -380,5 +418,5 @@ const visitIcons = ["people", "child", "music", "coffee"];
   .faces .round { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
   .faces li:hover .round, .churches li:hover .round { transform: scale(1.04); }
   .churches .round { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
-  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .round { transition: none; } .hero-bg, .hero-in > * { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .round { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .pn img, .tx p { transition: none; } }
 </style>
