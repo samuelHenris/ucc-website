@@ -353,17 +353,17 @@ describe("header text matches the body text", () => {
 });
 
 describe("Our Churches", () => {
-  it("shows Espoo then Helsinki, each with a round photo, three first-visit details and a visit link, and no metro line", async () => {
+  it("shows Espoo then Helsinki, each with a round photo, two first-visit details and a visit link, and no metro line", async () => {
     const home = (await readDist()).get("index.html")!;
     const sec = home.slice(home.indexOf('id="churches"'), home.indexOf('id="about"'));
     expect(sec.indexOf('data-church="espoo"')).toBeGreaterThan(0);
     expect(sec.indexOf('data-church="espoo"')).toBeLessThan(sec.indexOf('data-church="helsinki"'));
     for (const slug of ["espoo", "helsinki"]) {
       const card = sec.slice(sec.indexOf(`data-church="${slug}"`), sec.indexOf("</article>", sec.indexOf(`data-church="${slug}"`)));
-      expect((card.match(/<li/g) ?? []).length, slug).toBe(3);
+      expect((card.match(/<li/g) ?? []).length, slug).toBe(2);
       expect(card, slug).toContain(`href="/ucc-website/${slug}/"`);
     }
-    expect(sec).toContain("leave your shoes at the door");
+    expect(sec).toContain("Sunday school for children from age 3");
     expect(sec).not.toMatch(/class="[^"]*rail/);
     expect(sec).not.toMatch(/class="[^"]*station/);
     expect(sec).not.toContain("About 20 minutes apart on the west metro");
