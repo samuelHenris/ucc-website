@@ -168,7 +168,7 @@ const data: SiteContent = {
     ],
   },
   ministries: {
-    image: "bibles",
+    image: "gleaners",
     // NIV wording; for the church to confirm.
     verse: { text: "Now you are the body of Christ, and each one of you is a part of it.", ref: "1 Corinthians 12:27" },
     // Youth, Seniors and Prayer have no photo yet: their circle turns navy on hover.
