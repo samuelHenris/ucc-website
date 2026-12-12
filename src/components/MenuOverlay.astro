@@ -2,10 +2,14 @@
 import { content } from "../content/site";
 import { url } from "../lib/url";
 
-// One column per page; the last two pages (Giving, Contact) share the fifth column.
-const pages = content.site.menu;
-const columns = [...pages.slice(0, 4).map((p) => [p]), pages.slice(4)];
-const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
+// One column per heading; a heading marked `stack` sits under the one before it.
+const columns: (typeof content.site.menu)[] = [];
+for (const page of content.site.menu) {
+  if (page.stack && columns.length) columns[columns.length - 1]!.push(page);
+  else columns.push([page]);
+}
+const isExternal = (href: string) => /^https?:/.test(href);
+const link = (href: string) => (isExternal(href) ? href : url(href));
 ---
 <div id="site-menu" class="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
   <div class="menu-top">
@@ -22,10 +26,10 @@ const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1)
         <div class="col">
           {group.map((page) => (
             <div class="page">
-              <a class="head" href={url(page.href)}>{page.label}</a>
+              <a class="head" href={link(page.href)}>{page.label}</a>
               {page.children && (
                 <ul>
-                  {page.children.map((c) => <li><a href={url(c.href)}>{c.label}</a></li>)}
+                  {page.children.map((c) => <li><a href={link(c.href)} rel={isExternal(c.href) ? "noopener" : undefined}>{c.label}</a></li>)}
                 </ul>
               )}
             </div>
@@ -35,15 +39,10 @@ const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1)
     </nav>
 
     <div class="foot">
-      <p class="k">Sundays</p>
-      {churches.map((c) => (
-        <a href={url(`/${c.slug}/`)}><b>{c.name}</b> <span>{c.service.time} · {c.map.area}</span></a>
+      <p class="k">Write to us</p>
+      {content.contact.emails.map((e) => (
+        <a href={`mailto:${e.address}`}><b>{e.address}</b> <span>{e.label}</span></a>
       ))}
-      <a href={content.site.bulletinUrl} rel="noopener"><b>Watch live</b> <span>Digital bulletin</span></a>
-      <span class="social">
-        <a href={content.site.social.instagram} rel="noopener">Instagram</a>
-        <a href={content.site.social.facebook} rel="noopener">Facebook</a>
-      </span>
     </div>
   </div>
 </div>
@@ -79,10 +78,10 @@ const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1)
     font: italic 400 clamp(36px, 4.6vw, 64px)/1.05 var(--font-serif); color: var(--white); text-align: center;
   }
 
-  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .col { padding: 0 clamp(14px, 2vw, 28px); border-left: 1px solid var(--rule); display: grid; align-content: start; gap: 36px; }
   .col:first-child { padding-left: 0; border-left: 0; }
-  .head { display: inline-block; font: 500 clamp(26px, 2.3vw, 34px)/1.1 var(--font-serif); color: var(--white); text-decoration: none; }
+  .head { display: inline-block; font: 500 clamp(24px, 2vw, 30px)/1.1 var(--font-serif); color: var(--white); text-decoration: none; }
   .page ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
   .page li a { font: 400 15px/1.4 var(--font-sans); color: var(--soft); text-decoration: none; }
   .head, .page li a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s; }
@@ -94,12 +93,9 @@ const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1)
   }
   .foot .k { margin: 0; font: 400 11.5px/1.5 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--soft); }
   .foot a { color: var(--white); text-decoration: none; }
-  .foot b { font: 500 20px/1 var(--font-serif); }
+  .foot b { font: 500 19px/1 var(--font-serif); }
   .foot span { font: italic 400 17px/1 var(--font-serif); color: var(--soft); }
   .foot a:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .social { margin-left: auto; display: flex; gap: 24px; }
-  .social a { font: 400 15px/1 var(--font-sans); color: var(--soft) !important; font-style: normal; }
-  .social a:hover { color: var(--white) !important; }
 
   @media (max-width: 1000px) {
     .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 40px; }
@@ -109,7 +105,6 @@ const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1)
     .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .col:nth-child(3), .col:nth-child(5) { padding-left: 0; border-left: 0; }
     .col:nth-child(4) { padding-left: clamp(14px, 2vw, 28px); border-left: 1px solid var(--rule); }
-    .social { margin-left: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .head, .page li a { transition: none; } }
 </style>

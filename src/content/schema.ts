@@ -70,7 +70,8 @@ export const siteSchema = z.object({
     social: z.object({ instagram: z.url(), facebook: z.url() }),
     bulletinUrl: z.url(),
     nav: z.array(link),
-    menu: z.array(link.extend({ children: z.array(link).optional() })),
+    /** The full-screen menu. `stack: true` puts a heading under the one before it, in the same column. */
+    menu: z.array(link.extend({ children: z.array(link).optional(), stack: z.boolean().optional() })),
     footer: z.array(link),
   }),
   homeHeroImage: mediaIdSchema,
