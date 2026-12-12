@@ -16,8 +16,6 @@ const data: SiteContent = {
     liveUrl: "https://ucclife.fi/bulletin/",
     nav: [
       { label: "About", href: "/about/" },
-      { label: "Ministries", href: "/ministries/" },
-      { label: "Announcements", href: "/announcements/" },
       { label: "Bulletin", href: "/bulletin/" },
       { label: "Giving", href: "/giving/" },
       { label: "Contact", href: "/contact/" },
