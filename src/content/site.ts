@@ -25,6 +25,7 @@ const data: SiteContent = {
         href: "/",
         children: [
           { label: "Our mission", href: "/#mission" },
+          { label: "Who we are", href: "/#who-we-are" },
           { label: "Our churches", href: "/#churches" },
           { label: "Ministries", href: "/#ministries" },
           { label: "Calendar", href: "/#events" },
@@ -127,6 +128,16 @@ const data: SiteContent = {
   ],
   // Christmas season; swap for another photo in January (Pexels 14745924, free to use, no credit needed).
   eventsImage: "advent",
+  // New wording for the church to check.
+  whoWeAre: {
+    label: "Who we are",
+    lead: "One church for the many nations of Espoo and Helsinki.",
+    items: [
+      { letter: "U", title: "United", text: "One church in two congregations, Espoo and Helsinki, united in Christ and in the one gospel." },
+      { letter: "C", title: "Community", text: "People from many nations who share their lives, in homes, around tables and through the week." },
+      { letter: "C", title: "Church", text: "A Reformed church that opens the Bible carefully and worships God together every Sunday." },
+    ],
+  },
   mission: {
     value: {
       statement:

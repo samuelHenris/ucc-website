@@ -4,6 +4,7 @@ import MinistriesBand from "../components/sections/MinistriesBand.astro";
 import Calendar from "../components/sections/Calendar.astro";
 import Hero from "../components/sections/Hero.astro";
 import Mission from "../components/sections/Mission.astro";
+import WhoWeAre from "../components/sections/WhoWeAre.astro";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
@@ -27,6 +28,7 @@ import { url } from "../lib/url";
     ]}
   />
   <Mission />
+  <WhoWeAre />
   <ChurchCards />
   <MinistriesBand />
   <Calendar events={content.events} />
