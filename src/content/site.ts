@@ -131,7 +131,7 @@ const data: SiteContent = {
   // New wording for the church to check.
   whoWeAre: {
     label: "Who we are",
-    lead: "One church for the many nations of Espoo and Helsinki.",
+    lead: "Many nations, one Lord, one church.",
     items: [
       { letter: "U", title: "United", text: "One church in two congregations, Espoo and Helsinki, united in Christ and in the one gospel." },
       { letter: "C", title: "Community", text: "People from many nations who share their lives, in homes, around tables and through the week." },
