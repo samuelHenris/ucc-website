@@ -68,7 +68,7 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   // Gustave Doré, "Paul at Ephesus" (1866), public domain (Wikimedia Commons, Paul_in_Ephesus_(89485605).jpg): the About hero.
   paulEphesus: { src: paulEphesus, alt: "Gustave Doré's engraving of the apostle Paul preaching at Ephesus while people burn their old books" },
   // Johannes Vermeer, "Lady Writing a Letter with Her Maid" (c. 1670), public domain
-  // (Wikimedia Commons, Johannes Vermeer - Lady Writing a Letter with Her Maid - WGA24696.jpg): the Contact hero.
+  // (Wikimedia Commons, DublinVermeer.jpg, National Gallery of Ireland scan; trimmed top and bottom): the Contact hero.
   // Johannes Vermeer, "The Milkmaid" (c. 1658), public domain (Wikimedia Commons, Johannes Vermeer - Het melkmeisje - Google Art Project.jpg). Was the Giving hero; kept for later use.
   milkmaid: { src: milkmaid, alt: "Vermeer's painting of a maid quietly pouring milk from a jug by a window" },
   // Pieter de Hooch, A Woman Preparing Bread and Butter for a Boy, about 1660-63, J. Paul Getty Museum (public domain).
