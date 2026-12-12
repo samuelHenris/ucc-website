@@ -244,6 +244,19 @@ const data: SiteContent = {
         { name: "Life Groups", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
         { name: "Mother & Child Club", text: "A weekly morning for parents and little ones to meet and play.", image: "motherChild" },
       ],
+      // Church page words. The lead and some step notes are new wording for the church to check.
+      page: {
+        aboutLine: "Near the metro in Matinkylä.",
+        lead: "A family-friendly congregation, with worship old and new and preaching that works carefully through the Bible.",
+        getHere: { title: "Matinkylä metro", note: "About a 10-minute walk" },
+        visitImage: "courtyard",
+        visit: [
+          { title: "10 minutes on foot from Matinkylä metro", note: "Enter through the main doors from the courtyard." },
+          { title: "Second floor; please leave your shoes at the door", note: "Someone will be there to welcome you." },
+          { title: "Sunday school for children from age 3", note: "Children go to their classes during the sermon." },
+          { title: "Parking is limited", note: "More spaces are a short walk away." },
+        ],
+      },
     },
     {
       slug: "helsinki",
@@ -284,6 +297,19 @@ const data: SiteContent = {
         { name: "Young Adults", text: "Wednesday evenings of Bible study, food and friendship.", image: "lifegroup" },
         { name: "Life Groups", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
       ],
+      // Church page words. The lead and some step notes are new wording for the church to check.
+      page: {
+        aboutLine: "In the heart of downtown Helsinki.",
+        lead: "A small, multigenerational congregation, with worship old and new and preaching that works carefully through the Bible.",
+        getHere: { title: "Central Station", note: "About a 15-minute walk; buses and trams within 5 minutes" },
+        visitImage: "candles",
+        visit: [
+          { title: "15 minutes on foot from Central Station", note: "Buses and trams stop within 5 minutes." },
+          { title: "The service is on the third floor", note: "Someone will be there to welcome you." },
+          { title: "A nursery and a Sunday school class", note: "For little ones and children during the service." },
+          { title: "Coffee together on the second floor afterwards", note: "Parking is free on Sundays in most of downtown (check the signs)." },
+        ],
+      },
     },
   ],
   events: [

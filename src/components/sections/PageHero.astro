@@ -1,5 +1,6 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
+import { url } from "../../lib/url";
 import { media } from "../../content/media";
 import type { MediaId } from "../../content/schema";
 import Button from "../Button.astro";
@@ -19,13 +20,22 @@ interface Props {
   whole?: boolean;
   /** Lighter shading, for a painting that is already dark: only the bottom darkens behind the words. */
   light?: boolean;
+  /** Optional looping video (a path under public/) over the picture, with a small pause button. The picture is its poster. */
+  video?: string;
 }
 
-const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = false, light = false } = Astro.props;
+const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = false, light = false, video } = Astro.props;
+const poster = image && video ? (await getImage({ src: media[image].src, width: 1600 })).src : undefined;
 ---
 {image ? (
   <section id="top" class:list={["photo-hero", whole && "whole", light && "light"]}>
-    <Image class="bg" src={media[image].src} alt={media[image].alt} widths={[900, 1400, 1920]} sizes="100vw" loading="eager" fetchpriority="high" style={`object-position:${focus}`} />
+    {video ? (
+      <video class="bg bg--video" autoplay muted loop playsinline preload="metadata" poster={poster} aria-label={media[image].alt} style={`object-position:${focus}`} data-hero-video>
+        <source src={url(video)} type="video/mp4" />
+      </video>
+    ) : (
+      <Image class="bg" src={media[image].src} alt={media[image].alt} widths={[900, 1400, 1920]} sizes="100vw" loading="eager" fetchpriority="high" style={`object-position:${focus}`} />
+    )}
     <div class="in">
       <div>
         {kicker && <p class="k">{kicker}</p>}
@@ -33,6 +43,12 @@ const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = fal
       </div>
       <p class="line">{subtitle}</p>
     </div>
+    {video && (
+      <button type="button" class="pause" data-hero-pause aria-pressed="false" aria-label="Pause background video">
+        <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+      </button>
+    )}
   </section>
 ) : (
   <section id="top" class="page-hero">
@@ -46,6 +62,22 @@ const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = fal
     )}
   </section>
 )}
+
+<script>
+  // Pause button for the background video; motion stays off for people who ask for that.
+  const video = document.querySelector<HTMLVideoElement>(".photo-hero [data-hero-video]");
+  const btn = document.querySelector<HTMLButtonElement>(".photo-hero [data-hero-pause]");
+  if (video && btn) {
+    const set = (paused: boolean) => {
+      btn.setAttribute("aria-pressed", String(paused));
+      btn.setAttribute("aria-label", paused ? "Play background video" : "Pause background video");
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { video.pause(); set(true); }
+    btn.addEventListener("click", () => {
+      if (video.paused) { void video.play(); set(false); } else { video.pause(); set(true); }
+    });
+  }
+</script>
 
 <style>
   /* Picture hero, like About */
@@ -63,6 +95,16 @@ const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = fal
   .k { margin: 0 0 16px; font: 400 12px/1.4 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--soft); }
   .photo-hero h1 { margin: 0; font: 400 clamp(56px, 8vw, 120px)/0.95 var(--font-serif); color: var(--white); text-wrap: balance; }
   .line { justify-self: end; max-width: 380px; margin: 0; text-align: right; font: italic 400 clamp(20px, 1.8vw, 24px)/1.4 var(--font-serif); color: var(--white); }
+  .bg--video { animation: none; }
+  .pause {
+    position: absolute; z-index: 2; right: 18px; bottom: 18px; width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 50%; border: 0; background: rgba(24, 34, 47, 0.28); color: rgba(255, 255, 255, 0.85); cursor: pointer;
+    opacity: 0.6; transition: opacity 0.2s;
+  }
+  .pause:hover, .pause:focus-visible { opacity: 1; }
+  .i-play { display: none; }
+  .pause[aria-pressed="true"] .i-play { display: block; }
+  .pause[aria-pressed="true"] .i-pause { display: none; }
   @keyframes drift { from { transform: scale(1.1); } to { transform: none; } }
   @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
   @media (max-width: 860px) {

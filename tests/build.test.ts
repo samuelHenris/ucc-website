@@ -95,7 +95,7 @@ describe("church pages", () => {
   it("has the designed sections in order", async () => {
     const pages = await readDist();
     for (const page of ["espoo/index.html", "helsinki/index.html"]) {
-      const pos = idOrder(pages.get(page) ?? "", ["about", "welcome", "this-sunday", "ministries", "events"]);
+      const pos = idOrder(pages.get(page) ?? "", ["about", "visit", "this-sunday", "ministries", "events"]);
       expect(pos.every((p) => p >= 0), `${page} ${pos}`).toBe(true);
       expect([...pos].sort((a, b) => a - b), page).toEqual(pos);
     }
@@ -109,6 +109,21 @@ describe("church pages", () => {
     expect(espoo).toContain("Matinkartanontie 13 C");
     expect(helsinki).toContain("16:00");
     expect(helsinki).toContain("Annankatu 7");
+  });
+
+  it("opens like the other pages and has each part: quiet links, facts, first visit steps, live band, round ministries", async () => {
+    const pages = await readDist();
+    for (const [page, town] of [["espoo/index.html", "Espoo"], ["helsinki/index.html", "Helsinki"]]) {
+      const html = pages.get(page) ?? "";
+      expect(html, page).toContain('class="photo-hero');
+      expect(html, page).toMatch(new RegExp(`<h1[^>]*>UCC ${town}<`));
+      expect(html, page).toContain('aria-label="On this page"');
+      expect(html, page).toContain("Getting here");
+      expect(html, page).toContain("Your first visit");
+      expect(html, page).toContain("Join us live");
+      expect(html, page).toContain(`Through the week in ${town}.`);
+      expect(html, page).not.toContain('class="btn btn--solid-light');
+    }
   });
 
   it("embeds no YouTube player while no welcome video is set", async () => {
@@ -251,7 +266,7 @@ describe("home polish", () => {
     expect(new Set(files).size, String(files)).toBe(2);
   });
 
-  it("Home calendar lists the coming events; church pages keep the month heading beside the list", async () => {
+  it("Home calendar lists the coming events; church pages list their own, with add-to-calendar links", async () => {
     const pages = await readDist();
     const html = pages.get("index.html")!;
     const cal = html.slice(html.indexOf('id="events"'), html.indexOf("</section>", html.indexOf('id="events"')));
@@ -259,7 +274,7 @@ describe("home polish", () => {
     expect(cal).toContain("Carols by Candlelight");
     const espoo = pages.get("espoo/index.html")!;
     const block = espoo.slice(espoo.indexOf('id="events"'), espoo.indexOf("</section>", espoo.indexOf('id="events"')));
-    expect(block).toContain("data-month");
+    expect(block).toContain("What is coming up in Espoo.");
     expect(block).toContain('href="data:text/calendar');
     expect(block).toContain("Every week");
     const helsinki = pages.get("helsinki/index.html")!;

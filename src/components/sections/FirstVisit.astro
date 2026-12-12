@@ -1,0 +1,39 @@
+---
+import { Image } from "astro:assets";
+import { media } from "../../content/media";
+import type { Church } from "../../content/schema";
+import SectionHead from "./SectionHead.astro";
+
+interface Props { church: Church }
+const { church } = Astro.props;
+const photo = media[church.page.visitImage];
+---
+<section id="visit" class="section visit-sec">
+  <SectionHead title="Your first visit" line="What to expect on a Sunday." />
+  <div class="visit">
+    <div class="round"><Image src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="300px" loading="lazy" /></div>
+    <ol class="steps">
+      {church.page.visit.map((v) => (
+        <li><div><b>{v.title}</b><span>{v.note}</span></div></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .visit-sec { text-align: left; padding-top: 0; }
+  .visit { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  /* Round photo with a fine ring, like Our churches on Home */
+  .round { width: 300px; height: 300px; border-radius: 50%; padding: 7px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); }
+  .round :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; border-top: 1px solid var(--line); }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .steps li::before { content: counter(s, decimal-leading-zero); font: italic 400 26px/1 var(--font-serif); color: var(--muted); opacity: 0.75; }
+  b { display: block; font: 500 22px/1.3 var(--font-serif); color: var(--heading); }
+  span { font-size: 15px; color: var(--text); }
+  @media (max-width: 860px) {
+    .visit { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .round { width: 220px; height: 220px; }
+    .steps { width: 100%; }
+  }
+</style>

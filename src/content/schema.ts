@@ -58,6 +58,18 @@ export const churchSchema = z.object({
     geo: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
   }),
   ministries: z.array(z.object({ name: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
+  /** Words for the church page itself. */
+  page: z.object({
+    /** Italic line beside the About header. */
+    aboutLine: z.string().min(1),
+    /** Larger italic opening sentence above the About text. */
+    lead: z.string().min(1),
+    /** Third line of the About facts: how to get there. */
+    getHere: z.object({ title: z.string().min(1), note: z.string().min(1) }),
+    /** "Your first visit": the round photo and the numbered steps. */
+    visitImage: mediaIdSchema,
+    visit: z.array(z.object({ title: z.string().min(1), note: z.string().min(1) })).min(3).max(5),
+  }),
 });
 export type Church = z.infer<typeof churchSchema>;
 

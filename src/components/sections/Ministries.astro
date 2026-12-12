@@ -2,34 +2,32 @@
 import { Image } from "astro:assets";
 import { media } from "../../content/media";
 import type { Church } from "../../content/schema";
+import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
 const { church } = Astro.props;
+const town = church.name.replace("UCC ", "");
 ---
-<section id="ministries" class="section section--mist">
-  <h2 class="t-section section-title">Ministries</h2>
-  <ul class="container tiles">
+<section id="ministries" class="section ministries">
+  <SectionHead title="Ministries" line={`Through the week in ${town}.`} />
+  <ul class="min" role="list">
     {church.ministries.map((m) => (
-      <li class="tile">
-        <Image class="tile-photo" src={media[m.image].src} alt={media[m.image].alt} widths={[400, 780]} sizes="(max-width: 900px) 100vw, 384px" />
-        <div class="tile-text">
-          <h3 class="t-small">{m.name}</h3>
-          <p>{m.text}</p>
-        </div>
+      <li>
+        <div class="round"><Image src={media[m.image].src} alt={media[m.image].alt} widths={[220, 440]} sizes="200px" loading="lazy" /></div>
+        <h3>{m.name}</h3>
+        <p>{m.text}</p>
       </li>
     ))}
   </ul>
 </section>
 
 <style>
-  .tiles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; text-align: left; }
-  .tile {
-    position: relative; min-height: 240px; border-radius: var(--radius-card); overflow: hidden;
-    background: var(--navy); color: var(--white); display: flex; align-items: flex-end;
-  }
-  .tile-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(24, 34, 47, 0.92) 30%, rgba(49, 70, 96, 0.45)); }
-  .tile-text { position: relative; z-index: 1; padding: 32px; display: grid; gap: 8px; }
-  .tile-text p { color: var(--soft); }
-  @media (max-width: 900px) { .tiles { grid-template-columns: 1fr; } .tile-text { padding: 24px; } }
+  .ministries { text-align: center; }
+  .min { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); }
+  /* Round photos with a fine ring, like Our churches on Home */
+  .round { width: 200px; height: 200px; margin: 0 auto; border-radius: 50%; padding: 6px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); }
+  .round :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  h3 { margin: 22px 0 8px; font: 500 28px/1.1 var(--font-serif); color: var(--heading); }
+  p { margin: 0 auto; max-width: 290px; font-size: 15px; color: var(--text); }
+  @media (max-width: 860px) { .min { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
 </style>

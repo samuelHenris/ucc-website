@@ -1,19 +1,47 @@
 ---
 import type { Church } from "../../content/schema";
+import { url } from "../../lib/url";
+import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
 const { church } = Astro.props;
 const s = church.service;
+// "Annankatu 7 (3rd floor), 00120 Helsinki": with no venue name, the street is the title and the postcode the note.
+const [street, ...rest] = s.address.split(", ");
+const where = s.venue ? { title: s.venue, note: s.address } : { title: street, note: rest.join(", ") };
 ---
-<section id="about" class="section">
-  <h2 class="t-section section-title">About {church.name}</h2>
-  <div class="text">
-    {church.about.map((p) => <p class="t-body-lg">{p}</p>)}
+<section id="about" class="section about">
+  <SectionHead title={`About ${church.name}`} line={church.page.aboutLine} />
+  <div class="two">
+    <div class="txt">
+      <p class="lead">{church.page.lead}</p>
+      {church.about.map((p) => <p>{p}</p>)}
+    </div>
+    <div>
+      <dl class="facts">
+        <div><dt>{s.day}s</dt><dd>{s.time}<small>Coffee together after the service</small></dd></div>
+        <div><dt>Where</dt><dd>{where.title}<small>{where.note}</small></dd></div>
+        <div><dt>Getting here</dt><dd>{church.page.getHere.title}<small>{church.page.getHere.note}</small></dd></div>
+      </dl>
+      <a class="more" href={url("/contact/#find-us")}>Map and directions <i aria-hidden="true">→</i></a>
+    </div>
   </div>
-  <p class="t-eyebrow when">{s.day}s at {s.time}{s.venue ? ` · ${s.venue}` : ""} · {s.address}</p>
 </section>
 
 <style>
-  .text { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
-  .when { color: var(--muted); margin-top: 32px; line-height: 1.8; }
+  .about { text-align: left; }
+  .two { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); }
+  .lead { margin: 0 0 22px; font: italic 400 clamp(26px, 2.4vw, 34px)/1.35 var(--font-serif); color: var(--heading); }
+  .txt p:not(.lead) { margin: 0; color: var(--text); }
+  .txt p + p:not(.lead) { margin-top: 16px; }
+  .facts { margin: 0; border-top: 1px solid var(--line); }
+  .facts div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  dt { font: 400 11.5px/1.9 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 0; font: 500 21px/1.35 var(--font-serif); color: var(--heading); }
+  dd small { display: block; margin-top: 2px; font: 400 14.5px/1.6 var(--font-sans); color: var(--text); }
+  .more { display: inline-flex; gap: 10px; align-items: center; margin-top: 24px; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; }
+  .more i { font-style: normal; transition: transform 0.4s; }
+  .more:hover i { transform: translateX(5px); }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .more i { transition: none; } }
 </style>
