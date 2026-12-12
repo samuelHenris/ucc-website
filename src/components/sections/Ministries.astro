@@ -2,6 +2,8 @@
 import { Image } from "astro:assets";
 import { media } from "../../content/media";
 import type { Church } from "../../content/schema";
+import { ministryBySlug } from "../../content/ministries";
+import { url } from "../../lib/url";
 import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
@@ -11,12 +13,15 @@ const town = church.name.replace("UCC ", "");
 <section id="ministries" class="section ministries">
   <SectionHead title="Ministries" line={`Through the week in ${town}.`} />
   <ul class="min" role="list">
-    {church.ministries.map((m) => (
+    {church.ministries.map(ministryBySlug).map((m) => (
       <li>
-        <div class="round"><Image src={media[m.image].src} alt={media[m.image].alt} widths={[160, 320]} sizes="150px" loading="lazy" /></div>
-        <h3>{m.name}</h3>
-        {m.when && <p class="when">{m.when}</p>}
-        <p>{m.text}</p>
+        <a class="card" href={url(`/ministries/${m.slug}/`)}>
+          <div class="round"><Image src={media[m.image].src} alt={media[m.image].alt} widths={[160, 320]} sizes="150px" loading="lazy" /></div>
+          <h3>{m.name}</h3>
+          <p class="when">{m.when}</p>
+          <p>{m.short}</p>
+          <span class="go">More <span aria-hidden="true">→</span></span>
+        </a>
       </li>
     ))}
   </ul>
@@ -29,6 +34,11 @@ const town = church.name.replace("UCC ", "");
   .min li { flex: 0 0 calc(25% - 24px); }
   /* Round photos with a fine ring, like Our churches on Home */
   .round { width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; padding: 5px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); }
+  .card { display: block; color: inherit; text-decoration: none; }
+  .round { transition: border-color 0.3s; }
+  .card:hover .round, .card:focus-visible .round { border-color: var(--heading); }
+  .card:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .go { display: inline-block; margin-top: 12px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; }
   .round :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
   h3 { margin: 18px 0 2px; font: 500 23px/1.15 var(--font-serif); color: var(--heading); }
   .when { margin: 0 0 6px; font: italic 400 16px/1.3 var(--font-serif); color: var(--muted); }

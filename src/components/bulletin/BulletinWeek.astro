@@ -1,0 +1,247 @@
+---
+/**
+ * One Sunday's digital bulletin: made for the phone in the pew.
+ * A navy welcome at the top, then Worship, Sermon, Notices and Prayer as tabs
+ * (all four stacked if scripts are off). With two services that day, a switch
+ * shows Espoo or Helsinki and is remembered for next time.
+ */
+import { currentAnnouncements } from "../../content/announcements";
+import { bulletinWeeks, passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM } from "../../content/bulletin";
+import type { Bulletin } from "../../content/schema";
+import { content } from "../../content/site";
+import { href } from "../../lib/url";
+
+interface Props { date: string; services: Bulletin[]; latest: boolean }
+const { date, services, latest } = Astro.props;
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const longDate = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const churchName = { both: "Both congregations", espoo: "UCC Espoo", helsinki: "UCC Helsinki" } as const;
+const notices = (b: Bulletin) => currentAnnouncements(date).filter((a) => b.church === "both" || a.church === "both" || a.church === b.church);
+const tabs = [["worship", "Worship"], ["sermon", "Sermon"], ["notices", "Notices"], ["prayer", "Prayer"]] as const;
+const past = bulletinWeeks.filter((w) => w.date !== date).slice(0, 8);
+---
+<div class="bulletin" data-bulletin data-date={date}>
+  {services.map((b) => (
+    <article class="svc" data-church={b.church} aria-label={`${churchName[b.church]}, ${longDate(b.date)}`}>
+      <header class="top">
+        <div class="col">
+          <p class="k">{latest ? "This Sunday" : "Bulletin"} · {longDate(b.date)}</p>
+          <h1>Welcome to UCC</h1>
+          <p class="welcome">{b.welcome}</p>
+          {services.length > 1 && (
+            <div class="sw" role="group" aria-label="Congregation">
+              {services.map((o) => (
+                <button type="button" data-pick={o.church} aria-pressed={String(o.church === b.church)}>{o.church === "espoo" ? "Espoo" : "Helsinki"}</button>
+              ))}
+            </div>
+          )}
+          <p class="where">{churchName[b.church]} · {b.time} · {b.place}</p>
+          {latest && <a class="live" href={content.site.liveUrl}><span class="dot" aria-hidden="true"></span>Watch live</a>}
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Bulletin" data-tabs hidden>
+        {tabs.map(([id, label], i) => (
+          <button type="button" role="tab" aria-selected={String(i === 0)} data-tab={id}>{label}</button>
+        ))}
+      </nav>
+
+      <div class="col body">
+        <section class="panel" data-panel="worship" role="tabpanel">
+          <h2>Order of worship</h2>
+          <ol class="oow">
+            {b.order.map((it) => (
+              <li class={`it it--${it.kind}`}>
+                {it.words ? (
+                  <details>
+                    <summary><span><b>{it.title}</b>{it.note && <small>{it.note} · words</small>}</span><i aria-hidden="true"></i></summary>
+                    <div class="words">{it.words.split(/\n\s*\n/).map((v) => <p>{v.split("\n").map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>)}</div>
+                  </details>
+                ) : (
+                  <div class="row">
+                    <span><b>{it.title}</b>{it.note && <small>{it.note}</small>}</span>
+                    {it.passage && <a class="read" href={passageUrl(it.passage)} target="_blank" rel="noopener">Read<span class="sr-only"> {it.passage}</span></a>}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="panel" data-panel="sermon" role="tabpanel">
+          <h2>Sermon</h2>
+          <p class="series">{b.series}</p>
+          <h3 class="stitle">{b.sermon.title}</h3>
+          <p class="smeta">{b.sermon.passage} · {b.sermon.preacher} · <a href={passageUrl(b.sermon.passage)} target="_blank" rel="noopener">Read the passage</a></p>
+          <label class="notes-l" for={`notes-${b.date}-${b.church}`}>My notes</label>
+          <textarea id={`notes-${b.date}-${b.church}`} class="notes" rows="6" placeholder="Write as you listen. Your notes stay on this device." data-notes={`ucc-notes-${b.date}-${b.church}`}></textarea>
+          {b.questions.length > 0 && (
+            <>
+              <h3 class="qh">Life Group questions</h3>
+              <ol class="qs">{b.questions.map((q) => <li>{q}</li>)}</ol>
+            </>
+          )}
+        </section>
+
+        <section class="panel" data-panel="notices" role="tabpanel">
+          <h2>Notices</h2>
+          <ul class="ns">
+            {notices(b).map((a) => (
+              <li data-until={a.until}>
+                <p class="nw">{a.when}</p>
+                <h3>{a.title}</h3>
+                <p>{a.text}</p>
+                {a.links.length > 0 && <p class="nl">{a.links.map((l) => <a href={href(l.href)}>{l.label} →</a>)}</p>}
+              </li>
+            ))}
+          </ul>
+          <a class="more" href={href("/announcements/")}>All announcements →</a>
+        </section>
+
+        <section class="panel" data-panel="prayer" role="tabpanel">
+          <h2>Prayer</h2>
+          <p class="pi">This week, please pray:</p>
+          <ul class="pr">{b.prayer.map((p) => <li>{p}</li>)}</ul>
+          <div class="forms">
+            <a class="pill" href={PRAYER_FORM} target="_blank" rel="noopener">Send a prayer request</a>
+            <a class="pill ghost" href={VISITOR_FORM} target="_blank" rel="noopener">New here? Fill in a visitor card</a>
+          </div>
+        </section>
+      </div>
+    </article>
+  ))}
+
+  <footer class="col foot">
+    <h2>Past bulletins</h2>
+    <ul class="past">
+      {past.map((w) => (
+        <li><a href={href(`/bulletin/${w.date}/`)}>{longDate(w.date)}</a><span>{w.services.map((s) => churchName[s.church]).join(" · ")}</span></li>
+      ))}
+      {!latest && <li><a href={href("/bulletin/")}>This Sunday’s bulletin</a><span>The newest</span></li>}
+    </ul>
+    <a class="more" href={PREVIOUS_SERMONS}>Previous sermons →</a>
+  </footer>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-bulletin]");
+  if (root) {
+    const svcs = [...root.querySelectorAll<HTMLElement>(".svc")];
+    // Espoo or Helsinki: show one, remember the choice.
+    const show = (church: string) => {
+      const pick = svcs.find((s) => s.dataset.church === church) ?? svcs[0]!;
+      svcs.forEach((s) => (s.hidden = s !== pick));
+    };
+    if (svcs.length > 1) {
+      let saved: string | null = null;
+      try { saved = localStorage.getItem("ucc-church"); } catch {}
+      show(saved ?? "espoo");
+      root.addEventListener("click", (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-pick]");
+        if (!b) return;
+        const c = b.dataset.pick!;
+        try { localStorage.setItem("ucc-church", c); } catch {}
+        show(c);
+        root.querySelector<HTMLElement>(`.svc[data-church="${c}"] [data-pick="${c}"]`)?.focus();
+      });
+    }
+    // Tabs: one panel at a time.
+    for (const s of svcs) {
+      const bar = s.querySelector<HTMLElement>("[data-tabs]")!;
+      const btns = [...bar.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+      const panels = [...s.querySelectorAll<HTMLElement>("[data-panel]")];
+      const open = (id: string) => {
+        btns.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
+        panels.forEach((p) => (p.hidden = p.dataset.panel !== id));
+      };
+      bar.hidden = false;
+      s.classList.add("tabbed");
+      open("worship");
+      bar.addEventListener("click", (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
+        if (!b) return;
+        open(b.dataset.tab!);
+        if (bar.getBoundingClientRect().top < 0 || window.scrollY > bar.offsetTop) bar.scrollIntoView({ block: "start" });
+      });
+    }
+    // Sermon notes stay on this device.
+    root.querySelectorAll<HTMLTextAreaElement>("[data-notes]").forEach((t) => {
+      const key = t.dataset.notes!;
+      try { t.value = localStorage.getItem(key) ?? ""; } catch {}
+      t.addEventListener("input", () => { try { localStorage.setItem(key, t.value); } catch {} });
+    });
+  }
+</script>
+
+<style>
+  .bulletin { --col: 680px; }
+  .col { max-width: var(--col); margin: 0 auto; padding: 0 22px; }
+  .top { background: var(--navy-deep); color: #fff; padding: clamp(40px, 6vw, 72px) 0 clamp(32px, 4vw, 48px); }
+  .k { margin: 0; font: 400 11.5px/1.4 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: #a3b4c8; }
+  h1 { margin: 12px 0 8px; font: 400 clamp(42px, 6vw, 64px)/1.02 var(--font-serif); color: #fff; }
+  .welcome { margin: 0; font: italic 400 clamp(19px, 2vw, 23px)/1.4 var(--font-serif); color: #dde3ea; }
+  .sw { display: inline-flex; margin-top: 22px; padding: 3px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; }
+  .sw button { border: 0; background: none; color: #fff; padding: 7px 16px; border-radius: 999px; cursor: pointer; font: 400 13px/1 var(--font-sans); }
+  .sw button[aria-pressed="true"] { background: #fff; color: var(--navy); }
+  .where { margin: 18px 0 0; font-size: 14.5px; color: #c2cbd6; }
+  .live { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; max-width: 320px; padding: 14px; border-radius: 999px; background: #fff; color: var(--navy); text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #d9534f; }
+  .tabs { position: sticky; top: var(--header-h); z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); display: flex; justify-content: center; gap: clamp(18px, 5vw, 48px); padding: 0 16px; }
+  .tabs[hidden] { display: none; }
+  .tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 16px 0 13px; cursor: pointer; font: 400 11.5px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .tabs button[aria-selected="true"] { color: var(--heading); border-color: var(--heading); }
+  .body { padding-top: 28px; padding-bottom: 40px; }
+  .panel { padding: 8px 0 32px; }
+  .panel[hidden] { display: none; }
+  .svc:not(.tabbed) .panel + .panel { border-top: 1px solid var(--line); padding-top: 32px; }
+  h2 { margin: 0 0 14px; font: 500 12px/1 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); }
+  .oow { list-style: none; margin: 0; padding: 0; counter-reset: o; }
+  .it { counter-increment: o; border-bottom: 1px solid var(--line); }
+  .row, summary { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: baseline; padding: 14px 0; }
+  .row::before, summary::before { content: counter(o); font: italic 400 17px/1 var(--font-serif); color: var(--muted); }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .it b { display: block; font: 500 20px/1.25 var(--font-serif); color: var(--heading); }
+  .it--sermon b { font-style: italic; }
+  .it small { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+  summary i { width: 14px; height: 14px; position: relative; }
+  summary i::before, summary i::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 1.5px; background: var(--heading); transition: transform 0.2s; }
+  summary i::after { transform: rotate(90deg); }
+  details[open] summary i::after { transform: rotate(0deg); }
+  .words { margin: 0 0 16px 40px; padding: 16px 18px; background: color-mix(in srgb, var(--band) 55%, var(--page)); font: italic 400 18px/1.55 var(--font-serif); color: var(--heading); }
+  .words p { margin: 0; }
+  .words p + p { margin-top: 14px; }
+  .read { font: 700 10.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 3px; }
+  .series { margin: 0; font: italic 400 18px/1.4 var(--font-serif); color: var(--muted); }
+  .stitle { margin: 6px 0 6px; font: 400 clamp(32px, 4.4vw, 42px)/1.1 var(--font-serif); color: var(--heading); }
+  .smeta { margin: 0 0 24px; font-size: 14.5px; }
+  .smeta a, .nl a { color: var(--heading); }
+  .notes-l { display: block; margin-bottom: 8px; font: 500 12px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .notes { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--text); font: 400 16px/1.6 var(--font-sans); resize: vertical; }
+  .notes:focus { outline: 1px solid var(--heading); }
+  .qh { margin: 32px 0 10px; font: 500 22px/1.2 var(--font-serif); color: var(--heading); }
+  .qs { margin: 0; padding-left: 22px; }
+  .qs li { padding: 6px 0; }
+  .ns { list-style: none; margin: 0 0 22px; padding: 0; border-top: 1px solid var(--line); }
+  .ns li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .ns li[hidden] { display: none; }
+  .nw { margin: 0; font: italic 400 16px/1.3 var(--font-serif); color: var(--muted); }
+  .ns h3 { margin: 4px 0 4px; font: 500 22px/1.2 var(--font-serif); color: var(--heading); }
+  .ns p { margin: 0; font-size: 15.5px; }
+  .nl { margin-top: 8px !important; display: flex; gap: 18px; font-size: 14px; }
+  .more { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; }
+  .pi { margin: 0 0 8px; font: italic 400 19px/1.4 var(--font-serif); color: var(--heading); }
+  .pr { margin: 0 0 26px; padding-left: 20px; }
+  .pr li { padding: 6px 0; }
+  .forms { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+  .pill { display: block; text-align: center; padding: 14px 18px; border-radius: 999px; background: var(--accent); color: var(--on-accent); text-decoration: none; font: 700 11px/1.3 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+  .pill.ghost { background: none; color: var(--heading); border: 1px solid var(--heading); }
+  .foot { padding-top: 32px; padding-bottom: clamp(56px, 7vw, 96px); border-top: 1px solid var(--line); }
+  .past { list-style: none; margin: 0 0 22px; padding: 0; }
+  .past li { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .past a { font: 500 19px/1.3 var(--font-serif); color: var(--heading); text-decoration: none; }
+  .past a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .past span { font-size: 13.5px; color: var(--muted); }
+</style>

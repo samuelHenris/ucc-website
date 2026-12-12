@@ -1,4 +1,5 @@
 ---
+import { url } from "../../lib/url";
 import { getImage } from "astro:assets";
 import { media } from "../../content/media";
 import { content } from "../../content/site";
@@ -46,7 +47,7 @@ const icons: Record<string, string> = {
       return (
         <li>
           {m.href
-            ? <a class="tile" href={m.href} aria-label={name}>{inner}</a>
+            ? <a class="tile" href={url(m.href)} aria-label={name}>{inner}</a>
             : <button class="tile" type="button" aria-label={name}>{inner}</button>}
         </li>
       );

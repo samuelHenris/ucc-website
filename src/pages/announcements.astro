@@ -1,0 +1,120 @@
+---
+import PageHero from "../components/sections/PageHero.astro";
+import SectionHead from "../components/sections/SectionHead.astro";
+import { announcements, announcementsIntro } from "../content/announcements";
+import { content } from "../content/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { href } from "../lib/url";
+import { toIso } from "../lib/event-strip";
+
+const today = toIso(new Date());
+const label = { both: "Both churches", espoo: "UCC Espoo", helsinki: "UCC Helsinki" } as const;
+const [espoo, helsinki] = content.churches;
+---
+<BaseLayout title="Announcements" description="News and notices from United Community Church in Espoo and Helsinki.">
+  <PageHero title="Announcements" subtitle="What is happening across our two congregations." image="whiteDoors" kicker="News from UCC" focus="center 60%" light />
+
+  <section id="notices" class="section">
+    <div class="wrap">
+      <ul class="sundays" role="list">
+        {[espoo, helsinki].map((c) => (
+          <li>
+            <span class="chip">Every Sunday</span>
+            <a href={href(`/${c.slug}/`)}><b>{c.name} · {c.service.time}</b></a>
+            <span>{c.service.venue ? `${c.map.area}, ${c.service.venue}` : c.service.address}</span>
+          </li>
+        ))}
+      </ul>
+
+      <SectionHead title="This month" line={announcementsIntro.series} />
+
+      <div class="filter" role="group" aria-label="Show notices for" data-filter hidden>
+        <button type="button" aria-pressed="true" data-show="all">Both churches</button>
+        <button type="button" aria-pressed="false" data-show="espoo">Espoo</button>
+        <button type="button" aria-pressed="false" data-show="helsinki">Helsinki</button>
+      </div>
+
+      <ul class="notes" role="list" data-notes>
+        {announcements.map((a) => (
+          <li data-church={a.church} data-until={a.until} hidden={a.until ? a.until < today : false}>
+            <p class="when">{a.when}</p>
+            <div>
+              <h3>{a.title}</h3>
+              <p>{a.text}</p>
+            </div>
+            <div class="side">
+              <span class="chip">{label[a.church]}</span>
+              {a.links.map((l) => <a class="more" href={href(l.href)}>{l.label} <span aria-hidden="true">→</span></a>)}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="empty" data-empty hidden>No notices for this church right now.</p>
+      <p class="foot">The full order of worship and this week’s notices are in <a href={href(content.site.bulletinUrl)}>the bulletin</a>.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Drop notices whose last day has passed (by the visitor's own date), and filter by church.
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = iso(new Date());
+  const items = [...document.querySelectorAll<HTMLElement>("[data-notes] li")];
+  const empty = document.querySelector<HTMLElement>("[data-empty]");
+  const filter = document.querySelector<HTMLElement>("[data-filter]");
+  let show = "all";
+  const apply = () => {
+    let n = 0;
+    for (const li of items) {
+      const expired = !!li.dataset.until && li.dataset.until < today;
+      const match = show === "all" || li.dataset.church === "both" || li.dataset.church === show;
+      li.hidden = expired || !match;
+      if (!li.hidden) n++;
+    }
+    if (empty) empty.hidden = n > 0;
+  };
+  if (filter) {
+    filter.hidden = false;
+    filter.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-show]");
+      if (!b) return;
+      show = b.dataset.show!;
+      filter.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      apply();
+    });
+  }
+  apply();
+</script>
+
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; text-align: left; }
+  .chip { display: inline-block; font: 400 10.5px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); border-radius: 999px; padding: 6px 11px; white-space: nowrap; }
+  .sundays { list-style: none; margin: 0 0 clamp(56px, 7vw, 88px); padding: 0; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  .sundays li { padding: 28px 32px; display: grid; gap: 10px; justify-items: start; }
+  .sundays li + li { border-left: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  .sundays a { color: var(--heading); text-decoration: none; }
+  .sundays a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .sundays b { font: 500 clamp(24px, 2.2vw, 30px)/1.2 var(--font-serif); }
+  .sundays li > span:last-child { font-size: 15px; color: var(--text); }
+  .filter { display: flex; gap: 28px; margin: -16px 0 28px; }
+  .filter button { background: none; border: 0; padding: 0 0 7px; cursor: pointer; font: 400 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid transparent; }
+  .filter button[aria-pressed="true"] { color: var(--heading); border-color: var(--heading); }
+  .filter button:hover { color: var(--heading); }
+  .notes { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  .notes li { display: grid; grid-template-columns: 180px 1fr auto; gap: 36px; padding: 30px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); align-items: start; }
+  .notes li[hidden] { display: none; }
+  .when { margin: 0; font: italic 400 19px/1.35 var(--font-serif); color: var(--muted); }
+  h3 { margin: 0 0 6px; font: 500 clamp(24px, 2vw, 28px)/1.2 var(--font-serif); color: var(--heading); }
+  .notes p { margin: 0; max-width: 640px; }
+  .side { display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
+  .more { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; white-space: nowrap; }
+  .more:hover { border-color: var(--heading); }
+  .empty, .foot { margin: 28px 0 0; color: var(--muted); font: italic 400 19px/1.4 var(--font-serif); }
+  .foot a { color: var(--heading); }
+  @media (max-width: 860px) {
+    .sundays { grid-template-columns: 1fr; }
+    .sundays li + li { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+    .notes li { grid-template-columns: 1fr; gap: 8px; }
+    .side { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  }
+</style>

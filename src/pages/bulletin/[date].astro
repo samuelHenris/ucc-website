@@ -1,0 +1,13 @@
+---
+import BulletinWeek from "../../components/bulletin/BulletinWeek.astro";
+import { bulletinWeeks } from "../../content/bulletin";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  return bulletinWeeks.map((w, i) => ({ params: { date: w.date }, props: { week: w, latest: i === 0 } }));
+}
+const { week, latest } = Astro.props as { week: (typeof bulletinWeeks)[number]; latest: boolean };
+---
+<BaseLayout overlayHeader={false} title={`Bulletin, ${week.date}`} description="A Sunday bulletin from United Community Church.">
+  <BulletinWeek date={week.date} services={week.services} latest={latest} />
+</BaseLayout>

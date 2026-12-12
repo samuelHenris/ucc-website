@@ -1,4 +1,5 @@
 ---
+import { url } from "../../lib/url";
 import type { Event } from "../../content/schema";
 import { content } from "../../content/site";
 import { pickUpcoming, shortDay, toIso, weekdayIndex } from "../../lib/event-strip";
@@ -36,7 +37,7 @@ const timeLabel = (e: Event) => (e.start ? (e.end ? `${e.start}–${e.end}` : e.
     </ol>
     <p class="empty">Nothing special planned in the next few weeks. Our weekly gatherings carry on as usual.</p>
     {/* Placeholder until there is a page with every event. */}
-    <Button href={content.site.bulletinUrl} variant="solid">All Events</Button>
+    <Button href={url("/announcements/")} variant="solid">All Events</Button>
   </div>
 </section>
 

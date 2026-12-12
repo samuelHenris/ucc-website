@@ -64,7 +64,7 @@ describe("home page looks (2, 3, 4)", () => {
     expect(band).toContain("1 Corinthians 12:27");
     expect((band.match(/<img [^>]*src="[^"]*\.webp"/g) ?? []).length).toBe(7);
     expect((band.match(/class="circle circle--plain/g) ?? []).length).toBe(3);
-    expect(band).toMatch(/<button class="tile"[^>]*aria-label="Youth: Fridays"/);
+    expect(band).toMatch(/<a class="tile" href="\/ucc-website\/ministries\/youth\/"[^>]*aria-label="Youth: Fridays"/);
     expect(band).toContain('class="when"');
   });
   it("shows the calendar with dates and an All Events button", async () => {
@@ -388,5 +388,46 @@ describe("Our Churches", () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     const css = readdirSync(`${DIST}/_astro`).filter((f) => f.endsWith(".css")).map((f) => readFileSync(`${DIST}/_astro/${f}`, "utf8")).join("");
     expect(css).toMatch(/\.card\[[^\]]+\]\{[^}]*grid-template-rows:subgrid/);
+  });
+});
+
+describe("announcements, bulletin and ministry pages", () => {
+  it("Announcements lists the notices with a church filter and the two Sunday services", async () => {
+    const html = (await readDist()).get("announcements/index.html") ?? "";
+    expect(html).toContain("photo-hero");
+    expect(html).toContain("data-filter");
+    expect(html).toContain("Friday Night Youth");
+    expect(html).toMatch(/UCC Espoo · 10:30/);
+    expect(html).toMatch(/UCC Helsinki · 16:00/);
+    expect(html).toContain('href="/ucc-website/ministries/youth/"');
+  });
+
+  it("the bulletin has the order of worship with song words, the sermon, notices and prayer, and past weeks", async () => {
+    const pages = await readDist();
+    const html = pages.get("bulletin/index.html") ?? "";
+    for (const t of ["Order of worship", "Life Group questions", "All announcements", "Send a prayer request", "Past bulletins", "Watch live"]) expect(html, t).toContain(t);
+    expect(html).toMatch(/<details[^>]*>[\s\S]*?O come, all ye faithful/);
+    expect(html).toContain('href="/ucc-website/bulletin/2026-12-06/"');
+    // A week with two services has the Espoo / Helsinki switch.
+    expect(pages.get("bulletin/2026-12-06/index.html") ?? "").toContain('data-pick="helsinki"');
+  });
+
+  it("every ministry has a page, and the church pages link to them", async () => {
+    const pages = await readDist();
+    const { ministries } = await import("../src/content/ministries");
+    for (const m of ministries) {
+      const html = pages.get(`ministries/${m.slug}/index.html`) ?? "";
+      expect(html, m.slug).toContain(`<h1`);
+      expect(html, m.slug).toContain("Other ministries");
+    }
+    expect(pages.get("ministries/index.html") ?? "").toContain("All ministries");
+    expect(pages.get("espoo/index.html") ?? "").toContain('href="/ucc-website/ministries/mother-child/"');
+    expect(pages.get("helsinki/index.html") ?? "").toContain('href="/ucc-website/ministries/men/"');
+  });
+
+  it("the Join us live buttons go to the livestream and to the bulletin on this site", async () => {
+    const html = (await readDist()).get("espoo/index.html") ?? "";
+    expect(html).toContain('href="/ucc-website/bulletin/"');
+    expect(html).toContain('href="https://ucclife.fi/bulletin/"');
   });
 });

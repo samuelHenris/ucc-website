@@ -1,4 +1,5 @@
 ---
+import { url } from "../../lib/url";
 import { Image } from "astro:assets";
 import { media } from "../../content/media";
 import type { Church } from "../../content/schema";
@@ -10,7 +11,8 @@ interface Props { church: Church }
 const { church } = Astro.props;
 const photo = media[church.page.liveImage];
 const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(nextSunday(new Date()));
-const live = content.site.bulletinUrl;
+const live = content.site.liveUrl;
+const bulletin = url(content.site.bulletinUrl);
 ---
 <!-- Join us live: a navy band, like "Who we are" on Home -->
 <section id="this-sunday" class="section live">
@@ -22,7 +24,7 @@ const live = content.site.bulletinUrl;
       <p class="txt">Can’t be there in person? Watch the service live, and follow along with the songs and readings in the bulletin.</p>
       <div class="btns">
         <a class="btn solid" href={live}><span class="dot" aria-hidden="true"></span>Watch live</a>
-        <a class="btn" href={live}>The bulletin</a>
+        <a class="btn" href={bulletin}>The bulletin</a>
       </div>
     </div>
     <a class="frame" href={live} aria-label="Watch the Sunday service live">

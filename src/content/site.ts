@@ -11,7 +11,9 @@ const data: SiteContent = {
     subtitle: "English-Speaking Church Serving the Cities of Espoo and Helsinki",
     copyright: "© 2026 United Community Church Association ry",
     social: { instagram: "https://www.instagram.com/uccfinland/", facebook: "https://www.facebook.com/uccfinland/" },
-    bulletinUrl: "https://ucclife.fi/bulletin/",
+    bulletinUrl: "/bulletin/",
+    // The livestream is still reached through the ucclife.fi bulletin page.
+    liveUrl: "https://ucclife.fi/bulletin/",
     nav: [
       { label: "About", href: "/about/" },
       { label: "Giving", href: "/giving/" },
@@ -60,6 +62,7 @@ const data: SiteContent = {
         href: "/#events",
         stack: true,
         children: [
+          { label: "Announcements", href: "/announcements/" },
           { label: "Calendar", href: "/#events" },
           { label: "Events in Espoo", href: "/espoo/#events" },
           { label: "Events in Helsinki", href: "/helsinki/#events" },
@@ -67,18 +70,20 @@ const data: SiteContent = {
       },
       {
         label: "Ministries",
-        href: "/#ministries",
+        href: "/ministries/",
         children: [
-          { label: "Children", href: "/#ministries" },
-          { label: "Youth", href: "/#ministries" },
-          { label: "Young Adults", href: "/#ministries" },
-          { label: "Women", href: "/#ministries" },
-          { label: "Men", href: "/#ministries" },
-          { label: "Music", href: "/#ministries" },
-          { label: "Small Groups", href: "/#ministries" },
-          { label: "Outreach & Missions", href: "/#ministries" },
-          { label: "Seniors", href: "/#ministries" },
-          { label: "Prayer", href: "/#ministries" },
+          { label: "All ministries", href: "/ministries/" },
+          { label: "Children", href: "/ministries/children/" },
+          { label: "Youth", href: "/ministries/youth/" },
+          { label: "Young Adults", href: "/ministries/young-adults/" },
+          { label: "Women", href: "/ministries/women/" },
+          { label: "Men", href: "/ministries/men/" },
+          { label: "Life Groups", href: "/ministries/life-groups/" },
+          { label: "Mother & Child Club", href: "/ministries/mother-child/" },
+          { label: "Music", href: "/ministries/music/" },
+          { label: "Outreach & Missions", href: "/ministries/outreach/" },
+          { label: "Seniors", href: "/ministries/seniors/" },
+          { label: "Prayer", href: "/ministries/prayer/" },
         ],
       },
       {
@@ -97,7 +102,7 @@ const data: SiteContent = {
         label: "Sundays",
         href: "/espoo/#this-sunday",
         children: [
-          { label: "Bulletin", href: "https://ucclife.fi/bulletin/" },
+          { label: "This week’s bulletin", href: "/bulletin/" },
           { label: "Live sermon", href: "https://ucclife.fi/bulletin/" },
           { label: "UCC Espoo, 10:30", href: "/espoo/" },
           { label: "UCC Helsinki, 16:00", href: "/helsinki/" },
@@ -182,18 +187,18 @@ const data: SiteContent = {
     image: "gleaners",
     // NIV wording; for the church to confirm.
     verse: { text: "Now you are the body of Christ, and each one of you is a part of it.", ref: "1 Corinthians 12:27" },
-    // Youth, Seniors and Prayer have no photo yet: their circle turns navy on hover.
+    // Youth, Seniors and Prayer have no photo yet: their circle turns navy on hover. Each opens its page under /ministries/.
     items: [
-      { label: "Children", icon: "children", image: "motherChild", when: "Sundays" },
-      { label: "Youth", icon: "youth", when: "Fridays" },
-      { label: "Young Adults", icon: "youngAdults", image: "lifegroup", when: "Wednesdays" },
-      { label: "Women", icon: "women", image: "breakfast", when: "Saturdays" },
-      { label: "Men", icon: "men", image: "breakfast", when: "Saturdays" },
-      { label: "Music", icon: "music", image: "worshipCourtyard", when: "Sundays" },
-      { label: "Small Groups", icon: "groups", image: "study", when: "In homes" },
-      { label: "Outreach & Missions", icon: "missions", image: "courtyard", when: "All year" },
-      { label: "Seniors", icon: "seniors" },
-      { label: "Prayer", icon: "prayer" },
+      { label: "Children", icon: "children", href: "/ministries/children/", image: "motherChild", when: "Sundays" },
+      { label: "Youth", icon: "youth", href: "/ministries/youth/", when: "Fridays" },
+      { label: "Young Adults", icon: "youngAdults", href: "/ministries/young-adults/", image: "lifegroup", when: "Wednesdays" },
+      { label: "Women", icon: "women", href: "/ministries/women/", image: "breakfast", when: "Saturdays" },
+      { label: "Men", icon: "men", href: "/ministries/men/", image: "breakfast", when: "Saturdays" },
+      { label: "Music", icon: "music", href: "/ministries/music/", image: "worshipCourtyard", when: "Sundays" },
+      { label: "Life Groups", icon: "groups", href: "/ministries/life-groups/", image: "study", when: "In homes" },
+      { label: "Outreach & Missions", icon: "missions", href: "/ministries/outreach/", image: "courtyard", when: "All year" },
+      { label: "Seniors", icon: "seniors", href: "/ministries/seniors/" },
+      { label: "Prayer", icon: "prayer", href: "/ministries/prayer/" },
     ],
   },
   churchesSection: {
@@ -238,11 +243,8 @@ const data: SiteContent = {
           "Parking on the property is limited; more spaces are a short walk away.",
         ],
       },
-      ministries: [
-        { name: "Kids and Youth", when: "Sundays and Fridays", text: "Sunday school during the sermon, and Friday nights for pre-teens and teens.", image: "youth" },
-        { name: "Life Groups", when: "Through the week", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
-        { name: "Mother & Child Club", when: "Wednesdays, 10:00", text: "A weekly morning for parents and little ones to meet and play.", image: "motherChild" },
-      ],
+      // Their pages, words and photos live in src/content/ministries.ts.
+      ministries: ["children", "youth", "mother-child", "life-groups"],
       // Church page words. The lead and some step notes are new wording for the church to check.
       page: {
         aboutLine: "Near the metro in Matinkylä.",
@@ -293,11 +295,7 @@ const data: SiteContent = {
           "Parking is free on Sundays in most of downtown Helsinki (check the signs).",
         ],
       },
-      ministries: [
-        { name: "Breakfasts", when: "Saturday mornings", text: "Ladies' and men's breakfasts at the church office on Saturday mornings.", image: "breakfast" },
-        { name: "Young Adults", when: "Wednesdays, 18:00", text: "Wednesday evenings of Bible study, food and friendship.", image: "lifegroup" },
-        { name: "Life Groups", when: "Through the week", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
-      ],
+      ministries: ["children", "young-adults", "life-groups", "women", "men"],
       // Church page words. The lead and some step notes are new wording for the church to check.
       page: {
         aboutLine: "In the heart of downtown Helsinki.",
@@ -317,11 +315,11 @@ const data: SiteContent = {
     },
   ],
   events: [
-    { name: "Young Adults Christmas Party", date: "2026-12-09", start: "18:00", end: "21:00", place: "UCC Offices", church: "both", image: "lifegroup" },
-    { name: "Youth Christmas Party", date: "2026-12-11", start: "17:30", end: "21:00", place: "UCC Matinkylä", church: "espoo", image: "youth" },
-    { name: "Ladies' Christmas Breakfast", date: "2026-12-12", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast" },
+    { name: "Young Adults Christmas Party", date: "2026-12-09", start: "18:00", end: "21:00", place: "UCC Offices", church: "both", image: "lifegroup", ministry: "young-adults" },
+    { name: "Youth Christmas Party", date: "2026-12-11", start: "17:30", end: "21:00", place: "UCC Matinkylä", church: "espoo", image: "youth", ministry: "youth" },
+    { name: "Ladies' Christmas Breakfast", date: "2026-12-12", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast", ministry: "women" },
     { name: "Combined Christmas Service", date: "2026-12-13", place: "UCC Matinkylä", church: "both", image: "espooService", featured: true },
-    { name: "Men's Breakfast", date: "2026-12-19", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast" },
+    { name: "Men's Breakfast", date: "2026-12-19", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast", ministry: "men" },
     { name: "Carols by Candlelight", date: "2026-12-20", start: "16:00", end: "17:30", place: "UCC Helsinki", church: "helsinki", image: "candles", featured: true },
     { name: "Carol Service in Kauniainen", date: "2026-12-23", start: "18:00", end: "19:15", place: "Kauniainen Methodist Church", church: "both", image: "candles" },
   ],

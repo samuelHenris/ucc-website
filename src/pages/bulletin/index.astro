@@ -1,0 +1,10 @@
+---
+import BulletinWeek from "../../components/bulletin/BulletinWeek.astro";
+import { bulletinWeeks } from "../../content/bulletin";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const week = bulletinWeeks[0]!;
+---
+<BaseLayout overlayHeader={false} title="Bulletin" description="This Sunday's bulletin from United Community Church: order of worship, songs, sermon, notices and prayer.">
+  <BulletinWeek date={week.date} services={week.services} latest />
+</BaseLayout>

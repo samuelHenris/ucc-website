@@ -1,0 +1,115 @@
+---
+import { Image } from "astro:assets";
+import PageHero from "../../components/sections/PageHero.astro";
+import SectionHead from "../../components/sections/SectionHead.astro";
+import { media } from "../../content/media";
+import { ministries } from "../../content/ministries";
+import type { Ministry } from "../../content/schema";
+import { content } from "../../content/site";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { href } from "../../lib/url";
+import { icsFor, toIso } from "../../lib/event-strip";
+
+export function getStaticPaths() {
+  return ministries.map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}
+
+const { m } = Astro.props as { m: Ministry };
+const where = { both: "Both churches", espoo: "UCC Espoo", helsinki: "UCC Helsinki" }[m.church];
+const today = toIso(new Date());
+// Upcoming events of this ministry; past ones also drop off in the browser by the visitor's date.
+const events = content.events.filter((e) => e.ministry === m.slug && e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const dayLine = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return [DAYS[d.getDay()], `${d.getDate()} ${MONTHS[d.getMonth()]}`]; };
+const icsHref = (e: (typeof events)[number]) => `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor(e, `${e.date}-${e.name.replace(/\W+/g, "-")}@ucclife.fi`))}`;
+const others = ministries.filter((x) => x.slug !== m.slug);
+---
+<BaseLayout title={m.name} description={`${m.name} at United Community Church: ${m.short}`}>
+  <PageHero title={m.name} subtitle={m.line} image={m.image} focus={m.focus ?? "center"} kicker={`Ministries · ${where}`} />
+
+  <section id="about" class="section">
+    <SectionHead title={`About ${m.name}`} line={m.aboutLine} />
+    <div class="two">
+      <div class="words">
+        <p class="lead">{m.lead}</p>
+        {m.about.map((p) => <p>{p}</p>)}
+        <a class="btn" href={href(m.action.href)}>{m.action.label}</a>
+      </div>
+      <dl class="facts">
+        {m.facts.map((f) => (
+          <div><dt>{f.label}</dt><dd>{f.value}{f.note && <small>{f.note}</small>}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  {events.length > 0 && (
+    <section id="events" class="section tight">
+      <SectionHead title="Coming up" line={`${m.name} events.`} />
+      <ul class="evs" role="list" data-ministry-events>
+        {events.map((e) => (
+          <li data-date={e.date}>
+            <p class="when">{dayLine(e.date)[0]}<br />{dayLine(e.date)[1]}</p>
+            <div><h3>{e.name}</h3><p>{e.start ? `${e.start}${e.end ? `–${e.end}` : ""} · ` : ""}{e.place}</p></div>
+            <a class="add" href={icsHref(e)} download={`${e.name.replace(/[^\w]+/g, "-").toLowerCase()}.ics`}>Add to calendar<span class="sr-only">: {e.name}</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section id="others" class="section tight">
+    <SectionHead title="Other ministries" line="A place for everyone, all through the week." />
+    <ul class="others" role="list">
+      {others.map((o) => (
+        <li>
+          <a href={href(`/ministries/${o.slug}/`)}>
+            <span class="r"><Image src={media[o.image].src} alt={media[o.image].alt} widths={[120, 240]} sizes="110px" loading="lazy" /></span>
+            <b>{o.name}</b>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const today = iso(new Date());
+  const list = document.querySelector<HTMLElement>("[data-ministry-events]");
+  if (list) {
+    list.querySelectorAll<HTMLElement>("li").forEach((li) => { if (li.dataset.date! < today) li.remove(); });
+    if (!list.children.length) list.closest("section")?.remove();
+  }
+</script>
+
+<style>
+  .tight { padding-top: 0; }
+  .two, .evs { text-align: left; }
+  .two { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .lead { margin: 0 0 22px; font: italic 400 clamp(25px, 2.3vw, 32px)/1.35 var(--font-serif); color: var(--heading); }
+  .words p:not(.lead) { margin: 0 0 14px; max-width: 620px; }
+  .btn { display: inline-flex; align-items: center; margin-top: 14px; padding: 15px 26px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; transition: background-color 0.15s; }
+  .btn:hover { background: var(--accent-hover); }
+  .facts { margin: 0; border-top: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 17px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  dt { font: 400 11.5px/2 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 0; font: 500 21px/1.35 var(--font-serif); color: var(--heading); }
+  dd small { display: block; font: 400 14.5px/1.6 var(--font-sans); color: var(--text); }
+  .others { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 36px; text-align: center; }
+  .others li { flex: 0 0 130px; }
+  .others a { color: inherit; text-decoration: none; display: block; }
+  .r { display: block; width: 110px; height: 110px; margin: 0 auto; border-radius: 50%; padding: 4px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); transition: border-color 0.3s; }
+  .r :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .others a:hover .r { border-color: var(--heading); }
+  .others b { display: block; margin-top: 12px; font: 500 20px/1.2 var(--font-serif); color: var(--heading); }
+  .evs { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; border-top: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  .evs li { display: grid; grid-template-columns: 180px 1fr auto; gap: 36px; padding: 26px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); align-items: start; }
+  .evs .when { margin: 0; font: italic 400 19px/1.35 var(--font-serif); color: var(--muted); }
+  .evs h3 { margin: 0 0 4px; font: 500 25px/1.2 var(--font-serif); color: var(--heading); }
+  .evs p { margin: 0; }
+  .add { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; white-space: nowrap; }
+  @media (max-width: 860px) { .evs li { grid-template-columns: 1fr; gap: 8px; } .evs .add { justify-self: start; } }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } .others li { flex-basis: 120px; } }
+</style>

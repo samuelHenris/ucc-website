@@ -1,3 +1,4 @@
+import { ministries } from "../src/content/ministries";
 import { describe, expect, it } from "vitest";
 import { media } from "../src/content/media";
 import { placeholderReport, siteSchema } from "../src/content/schema";
@@ -6,9 +7,9 @@ import { content } from "../src/content/site";
 function mediaIds(c: typeof content): string[] {
   const ids: string[] = [];
   for (const ch of c.churches) {
-    ids.push(ch.heroImage, ch.cardImage, ch.welcomeImage, ...ch.ministries.map((m) => m.image));
+    ids.push(ch.heroImage, ch.cardImage, ch.welcomeImage, ch.page.visitImage, ch.page.liveImage);
   }
-  ids.push(c.homeHeroImage);
+  ids.push(c.homeHeroImage, ...ministries.map((m) => m.image));
   for (const p of c.about.leadership) if (p.image) ids.push(p.image);
   return ids;
 }
@@ -24,6 +25,13 @@ describe("site content", () => {
 
   it("references only media that exist", () => {
     for (const id of mediaIds(content)) expect(Object.keys(media), id).toContain(id);
+  });
+
+  it("every church ministry has its own page", () => {
+    const slugs = new Set(ministries.map((m) => m.slug));
+    expect(slugs.size).toBe(ministries.length);
+    for (const ch of content.churches) for (const s of ch.ministries) expect([...slugs], `${ch.slug}: ${s}`).toContain(s);
+    for (const m of content.ministries.items) expect(m.href, m.label).toMatch(/^\/ministries\/[a-z-]+\/$/);
   });
 
   it("gives every image alt text", () => {

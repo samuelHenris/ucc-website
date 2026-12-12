@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "matinkylaMetro", "toolonlahtiStill", "ezraLaw", "jonahNineveh", "stBavo",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "matinkylaMetro", "toolonlahtiStill", "ezraLaw", "jonahNineveh", "stBavo", "whiteDoors",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -26,6 +26,8 @@ export const eventSchema = z.object({
   image: mediaIdSchema.optional(),
   /** Staff tick "Feature on Home" to make this the big card. */
   featured: z.boolean().optional(),
+  /** The ministry it belongs to: it is then listed on that ministry's page too. */
+  ministry: z.string().optional(),
 });
 export type Event = z.infer<typeof eventSchema>;
 
@@ -57,8 +59,8 @@ export const churchSchema = z.object({
     /** Map position of the venue (latitude, longitude), for the map on Contact. */
     geo: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
   }),
-  /** As many as the church has: shown as round photos, four to a row. */
-  ministries: z.array(z.object({ name: z.string().min(1), when: z.string().optional(), text: z.string().min(1), image: mediaIdSchema })).min(1),
+  /** Slugs of the ministries in src/content/ministries.ts, in order: shown as round photos, four to a row, each opening its page. */
+  ministries: z.array(z.string().min(1)).min(1),
   /** Words for the church page itself. */
   page: z.object({
     /** Italic line beside the About header. */
@@ -87,7 +89,10 @@ export const siteSchema = z.object({
     subtitle: z.string().min(1),
     copyright: z.string().min(1),
     social: z.object({ instagram: z.url(), facebook: z.url() }),
-    bulletinUrl: z.url(),
+    /** The bulletin page on this site. */
+    bulletinUrl: z.string().min(1),
+    /** Where "Watch live" goes: the livestream. */
+    liveUrl: z.url(),
     nav: z.array(link),
     /** The full-screen menu. `stack: true` puts a heading under the one before it, in the same column. */
     menu: z.array(link.extend({ children: z.array(link).optional(), stack: z.boolean().optional() })),
@@ -189,6 +194,78 @@ export const siteSchema = z.object({
   }),
 });
 export type SiteContent = z.infer<typeof siteSchema>;
+
+const audience = z.enum(["both", "espoo", "helsinki"]);
+const slug = z.string().regex(/^[a-z0-9-]+$/);
+
+/** One ministry and its own page at /ministries/<slug>/. */
+export const ministrySchema = z.object({
+  slug,
+  name: z.string().min(1),
+  church: audience,
+  /** Photo at the top of its page and in its circle on the church pages. */
+  image: mediaIdSchema,
+  focus: z.string().optional(),
+  /** Short "when", shown under its name on the church pages. */
+  when: z.string().min(1),
+  /** One sentence, shown under its name on the church pages. */
+  short: z.string().min(1),
+  /** Italic line on the right of the hero. */
+  line: z.string().min(1),
+  /** Italic line beside the About header. */
+  aboutLine: z.string().min(1),
+  lead: z.string().min(1),
+  about: z.array(z.string().min(1)).min(1),
+  facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1), note: z.string().optional() })).min(2).max(5),
+  /** The button under the text. */
+  action: z.object({ label: z.string().min(1), href: z.string().min(1) }),
+  /** True while the words are examples the church still has to write. */
+  placeholder: z.boolean(),
+});
+export type Ministry = z.infer<typeof ministrySchema>;
+
+/** A notice on /announcements/ and in the bulletin. */
+export const announcementSchema = z.object({
+  title: z.string().min(1),
+  text: z.string().min(1),
+  /** How the date reads, e.g. "Saturday 12 December" or "Every Friday". */
+  when: z.string().min(1),
+  /** Sorting date (the event, or when it was posted). */
+  date: isoDate,
+  /** The last day it shows; after that it drops off by itself. Leave out for notices that stay. */
+  until: isoDate.optional(),
+  church: audience,
+  links: z.array(link).max(3).default([]),
+});
+export type Announcement = z.infer<typeof announcementSchema>;
+
+const worshipItem = z.object({
+  title: z.string().min(1),
+  /** Small line under it: a Bible reference, "Song", the preacher. */
+  note: z.string().optional(),
+  kind: z.enum(["part", "song", "reading", "sermon"]),
+  /** Words of a song, verse by verse (verses split by a blank line). Only for songs the church may print. */
+  words: z.string().optional(),
+  /** A Bible passage to open, e.g. "Luke 2:8-20". */
+  passage: z.string().optional(),
+});
+
+/** One Sunday's bulletin. Add a new one each week at the top of src/content/bulletin.ts. */
+export const bulletinSchema = z.object({
+  date: isoDate,
+  /** Which congregation's service; "both" for a combined service. */
+  church: audience,
+  time,
+  place: z.string().min(1),
+  welcome: z.string().min(1),
+  series: z.string().min(1),
+  sermon: z.object({ title: z.string().min(1), passage: z.string().min(1), preacher: z.string().min(1) }),
+  order: z.array(worshipItem).min(3),
+  /** Life Group study questions for the week. */
+  questions: z.array(z.string().min(1)).default([]),
+  prayer: z.array(z.string().min(1)).default([]),
+});
+export type Bulletin = z.infer<typeof bulletinSchema>;
 
 /** Dotted paths of every field still marked as placeholder wording. */
 export function placeholderReport(c: SiteContent): string[] {

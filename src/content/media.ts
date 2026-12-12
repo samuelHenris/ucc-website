@@ -20,6 +20,7 @@ import matinkylaMetro from "../assets/photos/matinkyla-metro.jpg";
 import toolonlahtiStill from "../assets/photos/toolonlahti-still.jpg";
 import letterWriter from "../assets/photos/terborch-woman-writing.jpg";
 import breadButter from "../assets/photos/dehooch-bread-butter.jpg";
+import whiteDoors from "../assets/photos/hammershoi-white-doors.jpg";
 import stBavo from "../assets/photos/saenredam-st-bavo.jpg";
 import gleaners from "../assets/photos/millet-gleaners.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
@@ -91,6 +92,8 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   // kallerna, "Töölönlahti 1.jpg", CC BY-SA 3.0, Wikimedia Commons. The UCC Helsinki hero; credited on the page.
   toolonlahtiStill: { src: toolonlahtiStill, alt: "Töölönlahti bay in central Helsinki on a still day, trees and buildings mirrored in the water" },
   // Pieter Saenredam, The Interior of St Bavo, Haarlem, 1636 (public domain). Wikimedia Commons: "Saenredam, Pieter Jansz. - The Interior of St. Bavo, Haarlem - Google Art Project.jpg"
+  // Vilhelm Hammershøi, "White Doors" (1905), public domain (Wikimedia Commons). Announcements hero: our doors are open.
+  whiteDoors: { src: whiteDoors, alt: "Vilhelm Hammershøi's painting of white doors standing open onto quiet, light-filled rooms" },
   stBavo: { src: stBavo, alt: "Pieter Saenredam's painting of the bright, whitewashed interior of St Bavo's church in Haarlem" },
   // Jean-François Millet, "The Gleaners" (1857), public domain (Wikimedia Commons, Jean-François Millet - Gleaners - Google Art Project 2.jpg): behind the Home ministries.
   gleaners: { src: gleaners, alt: "Millet's painting of three women gathering leftover grain in a golden harvest field" },

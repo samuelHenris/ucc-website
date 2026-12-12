@@ -1,0 +1,45 @@
+---
+import { Image } from "astro:assets";
+import PageHero from "../../components/sections/PageHero.astro";
+import SectionHead from "../../components/sections/SectionHead.astro";
+import { media } from "../../content/media";
+import { ministries } from "../../content/ministries";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { href } from "../../lib/url";
+
+const where = { both: "Both churches", espoo: "UCC Espoo", helsinki: "UCC Helsinki" } as const;
+---
+<BaseLayout title="Ministries" description="The ministries of United Community Church in Espoo and Helsinki, all through the week.">
+  <PageHero title="Ministries" subtitle="A place for everyone, all through the week." image="gleaners" kicker="Life at UCC" focus="center 60%" light />
+
+  <section id="all" class="section">
+    <SectionHead title="All ministries" line="Open one to read more." />
+    <ul class="min" role="list">
+      {ministries.map((m) => (
+        <li>
+          <a class="card" href={href(`/ministries/${m.slug}/`)}>
+            <span class="round"><Image src={media[m.image].src} alt={media[m.image].alt} widths={[160, 320]} sizes="150px" loading="lazy" /></span>
+            <h3>{m.name}</h3>
+            <p class="when">{m.when} · {where[m.church]}</p>
+            <p>{m.short}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .min { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; display: flex; flex-wrap: wrap; justify-content: center; gap: 56px 32px; text-align: center; }
+  .min li { flex: 0 0 calc(25% - 24px); }
+  .card { display: block; color: inherit; text-decoration: none; }
+  .round { display: block; width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; padding: 5px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); transition: border-color 0.3s; }
+  .round :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .card:hover .round { border-color: var(--heading); }
+  .card:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  h3 { margin: 18px 0 2px; font: 500 23px/1.15 var(--font-serif); color: var(--heading); }
+  .when { margin: 0 0 6px; font: italic 400 16px/1.3 var(--font-serif); color: var(--muted); }
+  p { margin: 0 auto; max-width: 250px; font-size: 14.5px; line-height: 1.6; }
+  @media (max-width: 960px) { .min li { flex-basis: calc(50% - 16px); } }
+  @media (max-width: 520px) { .min li { flex-basis: 100%; } }
+</style>
