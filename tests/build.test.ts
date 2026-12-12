@@ -441,3 +441,12 @@ describe("membership", () => {
     expect(pages.get("index.html") ?? "").toContain('href="/ucc-website/membership/"');
   });
 });
+
+describe("bulletin song reader", () => {
+  it("songs open full screen in large type, with text size, next and previous", async () => {
+    const html = (await readDist()).get("bulletin/index.html") ?? "";
+    expect(html).toContain("data-reader");
+    expect(html).toMatch(/<details[^>]*data-song/);
+    for (const t of ['data-r-size="1"', 'data-r-size="-1"', 'data-r-go="1"', "Screen stays on"]) expect(html, t).toContain(t);
+  });
+});
