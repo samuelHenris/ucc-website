@@ -12,7 +12,7 @@ import worshipHands from "../assets/photos/worship-hands.jpg";
 import stainedGlass from "../assets/photos/stained-glass.jpg";
 import lutherStatue from "../assets/photos/luther-statue.jpg";
 import paulEphesus from "../assets/photos/paul-ephesus.jpg";
-import ezraReads from "../assets/photos/ezra-reads.jpg";
+import vermeerWriting from "../assets/photos/vermeer-lady-writing.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
 import daniel from "../assets/photos/daniel.jpg";
@@ -63,8 +63,9 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   // Pexels 29055951 (free to use, no credit needed): the Luther statue at St. Mary's Church, Berlin, for "Reformational".
   // Gustave Doré, "Paul at Ephesus" (1866), public domain (Wikimedia Commons, Paul_in_Ephesus_(89485605).jpg): the About hero.
   paulEphesus: { src: paulEphesus, alt: "Gustave Doré's engraving of the apostle Paul preaching at Ephesus while people burn their old books" },
-  // Gustave Doré, "Ezra Reads the Law to the People" (1866), public domain (Wikimedia Commons, 109.Ezra Reads the Law to the People.jpg): the Contact hero.
-  ezraReads: { src: ezraReads, alt: "Gustave Doré's engraving of Ezra reading the law aloud to the gathered people" },
+  // Johannes Vermeer, "Lady Writing a Letter with Her Maid" (c. 1670), public domain
+  // (Wikimedia Commons, Johannes Vermeer - Lady Writing a Letter with Her Maid - WGA24696.jpg): the Contact hero.
+  vermeerWriting: { src: vermeerWriting, alt: "Vermeer's painting of a lady writing a letter at a table by a tall window while her maid waits" },
   lutherStatue: { src: lutherStatue, alt: "A bronze statue of Martin Luther holding a Bible, above the words \"Ein' feste Burg\" in gold" },
   bibles: { src: bibles, alt: "Three people reading Bibles together in wooden church pews" },
   advent: { src: advent, alt: "An Advent wreath of fir branches, wooden stars and red candles, one of them lit" },
