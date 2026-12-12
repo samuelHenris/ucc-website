@@ -17,12 +17,14 @@ interface Props {
   focus?: string;
   /** For a tall painting: on wide screens show the whole picture on the right half, on navy, instead of cropping it across the full width. */
   whole?: boolean;
+  /** Lighter shading, for a painting that is already dark: only the bottom darkens behind the words. */
+  light?: boolean;
 }
 
-const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = false } = Astro.props;
+const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = false, light = false } = Astro.props;
 ---
 {image ? (
-  <section id="top" class:list={["photo-hero", whole && "whole"]}>
+  <section id="top" class:list={["photo-hero", whole && "whole", light && "light"]}>
     <Image class="bg" src={media[image].src} alt={media[image].alt} widths={[900, 1400, 1920]} sizes="100vw" loading="eager" fetchpriority="high" style={`object-position:${focus}`} />
     <div class="in">
       <div>
@@ -53,6 +55,8 @@ const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = fal
   }
   .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; animation: drift 24s ease-out both; }
   .photo-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(14, 20, 30, 0.55), rgba(14, 20, 30, 0.2) 32%, rgba(14, 20, 30, 0.88) 75%); }
+  .photo-hero.light::after { background: linear-gradient(180deg, rgba(14, 20, 30, 0.35), rgba(14, 20, 30, 0) 25%, rgba(14, 20, 30, 0) 55%, rgba(14, 20, 30, 0.62) 100%); }
+  .photo-hero.light .line { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4); }
   .in { width: 100%; max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(30px, 5vw, 80px); align-items: end; padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.35); }
   .in > * { animation: rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
   .in > :nth-child(2) { animation-delay: 0.15s; }
