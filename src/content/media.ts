@@ -14,6 +14,7 @@ import lutherStatue from "../assets/photos/luther-statue.jpg";
 import paulEphesus from "../assets/photos/paul-ephesus.jpg";
 import vermeerWriting from "../assets/photos/vermeer-lady-writing.jpg";
 import milkmaid from "../assets/photos/vermeer-milkmaid.jpg";
+import letterWriter from "../assets/photos/terborch-woman-writing.jpg";
 import breadButter from "../assets/photos/dehooch-bread-butter.jpg";
 import stBavo from "../assets/photos/saenredam-st-bavo.jpg";
 import gleaners from "../assets/photos/millet-gleaners.jpg";
@@ -68,12 +69,15 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   // Gustave Doré, "Paul at Ephesus" (1866), public domain (Wikimedia Commons, Paul_in_Ephesus_(89485605).jpg): the About hero.
   paulEphesus: { src: paulEphesus, alt: "Gustave Doré's engraving of the apostle Paul preaching at Ephesus while people burn their old books" },
   // Johannes Vermeer, "Lady Writing a Letter with Her Maid" (c. 1670), public domain
-  // (Wikimedia Commons, DublinVermeer.jpg, National Gallery of Ireland scan; trimmed top and bottom): the Contact hero.
+  // (Wikimedia Commons, DublinVermeer.jpg, National Gallery of Ireland scan; trimmed top and bottom). Was the Contact hero; kept for later use.
   // Johannes Vermeer, "The Milkmaid" (c. 1658), public domain (Wikimedia Commons, Johannes Vermeer - Het melkmeisje - Google Art Project.jpg). Was the Giving hero; kept for later use.
   milkmaid: { src: milkmaid, alt: "Vermeer's painting of a maid quietly pouring milk from a jug by a window" },
   // Pieter de Hooch, A Woman Preparing Bread and Butter for a Boy, about 1660-63, J. Paul Getty Museum (public domain).
   // Wikimedia Commons: "Hooch, Pieter de - A Woman Preparing Bread and Butter for a Boy - Google Art Project.jpg". The Giving hero.
   breadButter: { src: breadButter, alt: "Pieter de Hooch's painting of a mother preparing bread for her young son in a calm Dutch room, a sunny street through the open door" },
+  // Gerard ter Borch, Woman Writing a Letter, about 1655, Mauritshuis, The Hague (public domain).
+  // Wikimedia Commons: "Gerard ter Borch - Woman Writing a Letter - 797 - Mauritshuis.jpg" (trimmed top and bottom). The Contact hero.
+  letterWriter: { src: letterWriter, alt: "Gerard ter Borch's painting of a young woman in a pink jacket bending over a table, writing a letter with a quill" },
   // Pieter Saenredam, The Interior of St Bavo, Haarlem, 1636 (public domain). Wikimedia Commons: "Saenredam, Pieter Jansz. - The Interior of St. Bavo, Haarlem - Google Art Project.jpg"
   stBavo: { src: stBavo, alt: "Pieter Saenredam's painting of the bright, whitewashed interior of St Bavo's church in Haarlem" },
   // Jean-François Millet, "The Gleaners" (1857), public domain (Wikimedia Commons, Jean-François Millet - Gleaners - Google Art Project 2.jpg): behind the Home ministries.

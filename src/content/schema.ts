@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "stBavo",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "stBavo",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 

@@ -19,7 +19,7 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
   `https://www.google.com/maps?q=${encodeURIComponent([c.service.venue, c.service.address].filter(Boolean).join(", "))}&z=16&output=embed`;
 ---
 <BaseLayout title="Contact" description="Find United Community Church in Espoo and Helsinki, and get in touch.">
-  <PageHero title="Contact" subtitle="We would love to hear from you." image="vermeerWriting" kicker="Get in touch" focus="center 50%" light />
+  <PageHero title="Contact" subtitle="We would love to hear from you." image="letterWriter" kicker="Get in touch" focus="center 55%" light />
 
   <!-- Write to us: a message form on the left, the addresses and socials on the right -->
   <section id="write" class="section">
