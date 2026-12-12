@@ -16,6 +16,9 @@ const data: SiteContent = {
     liveUrl: "https://ucclife.fi/bulletin/",
     nav: [
       { label: "About", href: "/about/" },
+      { label: "Ministries", href: "/ministries/" },
+      { label: "Announcements", href: "/announcements/" },
+      { label: "Bulletin", href: "/bulletin/" },
       { label: "Giving", href: "/giving/" },
       { label: "Contact", href: "/contact/" },
     ],
@@ -58,11 +61,11 @@ const data: SiteContent = {
         ],
       },
       {
-        label: "Events",
-        href: "/#events",
+        label: "Announcements",
+        href: "/announcements/",
         stack: true,
         children: [
-          { label: "Announcements", href: "/announcements/" },
+          { label: "All announcements", href: "/announcements/" },
           { label: "Calendar", href: "/#events" },
           { label: "Events in Espoo", href: "/espoo/#events" },
           { label: "Events in Helsinki", href: "/helsinki/#events" },
@@ -99,8 +102,8 @@ const data: SiteContent = {
         ],
       },
       {
-        label: "Sundays",
-        href: "/espoo/#this-sunday",
+        label: "Bulletin",
+        href: "/bulletin/",
         children: [
           { label: "This week’s bulletin", href: "/bulletin/" },
           { label: "Live sermon", href: "https://ucclife.fi/bulletin/" },
