@@ -14,6 +14,8 @@ import lutherStatue from "../assets/photos/luther-statue.jpg";
 import paulEphesus from "../assets/photos/paul-ephesus.jpg";
 import vermeerWriting from "../assets/photos/vermeer-lady-writing.jpg";
 import milkmaid from "../assets/photos/vermeer-milkmaid.jpg";
+import boyBread from "../assets/photos/dehooch-boy-bread.jpg";
+import stBavo from "../assets/photos/saenredam-st-bavo.jpg";
 import gleaners from "../assets/photos/millet-gleaners.jpg";
 import breakfast from "../assets/photos/breakfast.jpg";
 import candles from "../assets/photos/candles.jpg";
@@ -67,8 +69,12 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   paulEphesus: { src: paulEphesus, alt: "Gustave Doré's engraving of the apostle Paul preaching at Ephesus while people burn their old books" },
   // Johannes Vermeer, "Lady Writing a Letter with Her Maid" (c. 1670), public domain
   // (Wikimedia Commons, Johannes Vermeer - Lady Writing a Letter with Her Maid - WGA24696.jpg): the Contact hero.
-  // Johannes Vermeer, "The Milkmaid" (c. 1658), public domain (Wikimedia Commons, Johannes Vermeer - Het melkmeisje - Google Art Project.jpg): the Giving hero.
+  // Johannes Vermeer, "The Milkmaid" (c. 1658), public domain (Wikimedia Commons, Johannes Vermeer - Het melkmeisje - Google Art Project.jpg). Was the Giving hero; kept for later use.
   milkmaid: { src: milkmaid, alt: "Vermeer's painting of a maid quietly pouring milk from a jug by a window" },
+  // Pieter de Hooch, A Boy Bringing Bread, about 1663 (public domain). Wikimedia Commons: "A Boy Bringing Bread Pieter de Hooch.jpg"
+  boyBread: { src: boyBread, alt: "Pieter de Hooch's painting of a woman at the door of a Dutch house taking bread from a young boy" },
+  // Pieter Saenredam, The Interior of St Bavo, Haarlem, 1636 (public domain). Wikimedia Commons: "Saenredam, Pieter Jansz. - The Interior of St. Bavo, Haarlem - Google Art Project.jpg"
+  stBavo: { src: stBavo, alt: "Pieter Saenredam's painting of the bright, whitewashed interior of St Bavo's church in Haarlem" },
   // Jean-François Millet, "The Gleaners" (1857), public domain (Wikimedia Commons, Jean-François Millet - Gleaners - Google Art Project 2.jpg): behind the Home ministries.
   gleaners: { src: gleaners, alt: "Millet's painting of three women gathering leftover grain in a golden harvest field" },
   vermeerWriting: { src: vermeerWriting, alt: "Vermeer's painting of a lady writing a letter at a table by a tall window while her maid waits" },
