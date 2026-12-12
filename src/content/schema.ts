@@ -156,7 +156,11 @@ export const siteSchema = z.object({
     /** A Bible verse set large at the top of the page. */
     verse: z.object({ text: z.string().min(1), ref: z.string().min(1) }).optional(),
   }),
-  contact: z.object({ emails: z.array(z.object({ label: z.string().min(1), address: z.email() })).min(1) }),
+  contact: z.object({
+    emails: z.array(z.object({ label: z.string().min(1), address: z.email() })).min(1),
+    /** Where the contact form posts its messages: the admin panel's inbox. Empty until the admin panel exists. */
+    formEndpoint: z.url().optional(),
+  }),
 });
 export type SiteContent = z.infer<typeof siteSchema>;
 
