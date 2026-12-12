@@ -2,6 +2,7 @@
 import { getImage } from "astro:assets";
 import { media } from "../../content/media";
 import { content } from "../../content/site";
+import SectionHead from "./SectionHead.astro";
 
 const band = content.ministries;
 const bg = await getImage({ src: media[band.image].src, width: 1920, format: "webp" });
@@ -24,8 +25,7 @@ const icons: Record<string, string> = {
 };
 ---
 <section id="ministries" class="section ministries" style={`--bg: url("${bg.src}")`}>
-  <h2 class="t-section title">Ministries</h2>
-  <hr class="rule" />
+  <SectionHead title="Ministries" line="A place for everyone, all through the week." />
   {band.verse && (
     <p class="verse">“{band.verse.text}”<cite>{band.verse.ref}</cite></p>
   )}
@@ -76,10 +76,11 @@ const icons: Record<string, string> = {
       var(--bg) center 40% / cover no-repeat,
       #1f1c19;
   }
-  .title { color: var(--white); }
-  .rule { width: 56px; height: 2px; border: 0; background: rgba(255, 255, 255, 0.7); opacity: 1; margin: 22px auto 56px; }
+  .ministries :global(.sh) { border-bottom-color: rgba(255, 255, 255, 0.22); }
+  .ministries :global(.sh h2) { color: #c9b99f; }
+  .ministries :global(.sh p) { color: var(--white); }
   .verse {
-    max-width: 640px; margin: -28px auto 56px; text-align: center;
+    max-width: 640px; margin: 0 auto 56px; text-align: center;
     font: italic 500 clamp(20px, 1.9vw, 25px)/1.45 var(--font-serif); color: #efe7dc;
   }
   .verse cite {
@@ -140,7 +141,7 @@ const icons: Record<string, string> = {
     .circle { width: 104px; height: 104px; }
     .circle svg { width: 58px; height: 58px; }
     .when { bottom: 16px; }
-    .verse { margin: -28px auto 44px; }
+    .verse { margin: 0 auto 44px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .circle, .circle::after, .circle img, .circle svg, .wash, .when { transition: none; }

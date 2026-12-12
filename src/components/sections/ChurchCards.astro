@@ -1,24 +1,16 @@
 ---
 import { Image } from "astro:assets";
 import { media } from "../../content/media";
-import type { Church } from "../../content/schema";
 import { content } from "../../content/site";
 import { url } from "../../lib/url";
+import SectionHead from "./SectionHead.astro";
 
 // West to east: Espoo on the left, Helsinki on the right.
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
 const section = content.churchesSection;
-type Icon = Church["map"]["firstVisit"][number]["icon"];
-const icons: Record<Icon, string> = {
-  metro: '<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 17l-2 4M15 17l2 4"/><circle cx="9.5" cy="14" r=".5"/><circle cx="14.5" cy="14" r=".5"/>',
-  kids: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11h8M10 21l2-6 2 6"/>',
-  coffee: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM16 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M12 3v3"/>',
-  shoes: '<path d="M3 15h18v3H3zM3 15c0-3 1-7 2-9h4l1 4c3 0 7 1 9 3"/>',
-};
 ---
 <section id="churches" class="churches section">
-  <p class="t-eyebrow eyebrow">{section.eyebrow}</p>
-  <h2 class="t-section section-title">{section.title}</h2>
+  <SectionHead title={section.title} line={`${section.eyebrow}.`} />
   <div class="map">
     <div class="cards">
       {churches.map((c) => (
@@ -31,7 +23,6 @@ const icons: Record<Icon, string> = {
             <ul class="details">
               {c.map.firstVisit.map((d) => (
                 <li>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" set:html={icons[d.icon]} />
                   <span>{d.text}</span>
                 </li>
               ))}
@@ -48,18 +39,16 @@ const icons: Record<Icon, string> = {
   .churches {
     background: var(--navy-deep); color: var(--soft); --gap: clamp(40px, 9vw, 136px);
   }
-  .eyebrow { margin: 0 0 14px; color: #a3b4c8; }
-  .churches .section-title { color: var(--white); }
-  .map { max-width: 1320px; margin: 0 auto; text-align: left; }
+  .map { max-width: 1240px; margin: 0 auto; text-align: left; }
 
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   /* No box: an arched church-window photo with the words beside it on the navy. */
   .card { position: relative; display: flex; gap: clamp(24px, 3vw, 40px); align-items: flex-end; color: var(--soft); }
-  /* Round photos, like a window, with a soft ring. */
-  .card-photo {
-    width: 220px; height: 220px; flex-shrink: 0; object-fit: cover; aspect-ratio: 1;
-    border-radius: 50%; border: 6px solid #2a3a50; box-shadow: 0 0 0 1px rgba(194, 203, 214, 0.25);
-  }
+  /* Plain photos with square corners, as on the other pages. */
+  .card-photo { width: 220px; height: 275px; flex-shrink: 0; object-fit: cover; }
+  .churches :global(.sh) { border-bottom-color: rgba(194, 203, 214, 0.2); }
+  .churches :global(.sh h2) { color: #a3b4c8; }
+  .churches :global(.sh p) { color: var(--white); }
   .card-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .meta { margin: 0; color: #a3b4c8; }
   .name { margin: 0; font: 600 clamp(36px, 3.4vw, 48px)/1 var(--font-serif); color: var(--white); }
@@ -69,7 +58,7 @@ const icons: Record<Icon, string> = {
     display: flex; gap: 12px; align-items: center; padding: 12px 0;
     border-top: 1px solid rgba(194, 203, 214, 0.22); font: 400 16px/1.45 var(--font-sans); color: var(--mist);
   }
-  .details svg { width: 20px; height: 20px; flex-shrink: 0; color: #a3b4c8; }
+  .details li::before { content: "—"; flex-shrink: 0; color: #a3b4c8; }
   .plan {
     align-self: flex-start; margin-top: 10px; padding: 13px 26px; box-sizing: border-box; width: 220px; text-align: center; border: 1.5px solid var(--white); border-radius: 999px;
     color: var(--white); text-decoration: none; transition: background-color 0.15s, color 0.15s;
@@ -79,18 +68,18 @@ const icons: Record<Icon, string> = {
 
   @media (max-width: 1299px) {
     .card { flex-direction: column; align-items: flex-start; }
-    .card-photo { width: 200px; height: 200px; }
+    .card-photo { width: 200px; height: 250px; }
   }
 
   /* Phones: the line runs down the left, one stop per church. */
   @media (max-width: 800px) {
     .cards { grid-template-columns: 1fr; gap: 56px; }
     .card { flex-direction: row; align-items: center; gap: 20px; }
-    .card-photo { width: 150px; height: 150px; border-width: 4px; }
+    .card-photo { width: 150px; height: 188px; }
   }
   @media (max-width: 560px) {
     .card { flex-direction: column; align-items: stretch; }
-    .card-photo { width: 180px; height: 180px; }
+    .card-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
   }
 
   /* Side by side: both churches share one set of rows (subgrid), so the names,

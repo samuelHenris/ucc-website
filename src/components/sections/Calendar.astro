@@ -3,6 +3,7 @@ import type { Event } from "../../content/schema";
 import { content } from "../../content/site";
 import { pickUpcoming, shortDay, toIso, weekdayIndex } from "../../lib/event-strip";
 import Button from "../Button.astro";
+import SectionHead from "./SectionHead.astro";
 
 interface Props { events: Event[] }
 
@@ -17,8 +18,7 @@ const timeLabel = (e: Event) => (e.start ? (e.end ? `${e.start}–${e.end}` : e.
 ---
 <section id="events" class="section section--mist calendar">
   <div data-event-list data-empty={shown.size ? undefined : ""}>
-    <h2 class="t-section">Calendar</h2>
-    <hr class="rule" />
+    <SectionHead title="Calendar" line="What is coming up at UCC." />
     <ol class="events" role="list">
       {sorted.map((e, i) => (
         <li class="event" data-date={e.date} hidden={!shown.has(i)}>
@@ -46,19 +46,16 @@ const timeLabel = (e: Event) => (e.start ? (e.end ? `${e.start}–${e.end}` : e.
 </script>
 
 <style>
-  .rule { width: 56px; height: 2px; border: 0; background: var(--muted); opacity: 1; margin: 22px auto 28px; }
-  .events { list-style: none; max-width: 760px; margin: 0 auto 44px; padding: 0; text-align: left; }
-  .event { display: flex; gap: 24px; align-items: center; padding: 20px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); }
+  .events { list-style: none; max-width: 1240px; margin: 0 auto 44px; padding: 0; text-align: left; }
+  .event { display: flex; gap: clamp(20px, 4vw, 56px); align-items: baseline; padding: 22px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
   .event[hidden] { display: none; }
-  .date {
-    flex: 0 0 74px; margin: 0; padding: 10px 0; text-align: center; background: var(--accent); color: var(--on-accent);
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-  }
-  .date b { font: 600 32px/1 var(--font-serif); }
-  .date span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+  /* The date in quiet serif type, no box */
+  .date { flex: 0 0 120px; margin: 0; display: flex; align-items: baseline; gap: 10px; color: var(--heading); }
+  .date b { font: 400 38px/1 var(--font-serif); }
+  .date span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
   .event h3 { margin: 0; font: 500 clamp(22px, 2vw, 26px)/1.2 var(--font-serif); color: var(--heading); }
   .meta { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
   .empty { display: none; margin: 0 auto 32px; font: italic 600 22px/1.3 var(--font-serif); color: var(--heading); }
   [data-empty] .empty { display: block; }
-  @media (max-width: 680px) { .event { gap: 16px; } }
+  @media (max-width: 680px) { .event { gap: 16px; } .date { flex-basis: 84px; } .date b { font-size: 30px; } }
 </style>
