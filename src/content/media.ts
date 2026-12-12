@@ -14,6 +14,8 @@ import lutherStatue from "../assets/photos/luther-statue.jpg";
 import paulEphesus from "../assets/photos/paul-ephesus.jpg";
 import vermeerWriting from "../assets/photos/vermeer-lady-writing.jpg";
 import milkmaid from "../assets/photos/vermeer-milkmaid.jpg";
+import ezraLaw from "../assets/photos/dore-ezra-law.jpg";
+import jonahNineveh from "../assets/photos/dore-jonah-nineveh.jpg";
 import matinkylaMetro from "../assets/photos/matinkyla-metro.jpg";
 import toolonlahtiStill from "../assets/photos/toolonlahti-still.jpg";
 import letterWriter from "../assets/photos/terborch-woman-writing.jpg";
@@ -81,6 +83,10 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   // Wikimedia Commons: "Gerard ter Borch - Woman Writing a Letter - 797 - Mauritshuis.jpg" (trimmed top and bottom). The Contact hero.
   letterWriter: { src: letterWriter, alt: "Gerard ter Borch's painting of a young woman in a pink jacket bending over a table, writing a letter with a quill" },
   // Markus Säynevirta, "Matinkylä metro station (Nov 2017)", CC BY-SA 4.0, Wikimedia Commons. The UCC Espoo hero; credited on the page.
+  // Gustave Doré, "Ezra Reads the Law to the People" (1866), public domain (Wikimedia Commons, 109.Ezra Reads the Law to the People.jpg). UCC Espoo, Join us live.
+  ezraLaw: { src: ezraLaw, alt: "Gustave Doré's engraving of Ezra holding up the Law on the steps as the people gather to listen" },
+  // Gustave Doré, "Jonah Preaches to the Ninevites" (1866), public domain (Wikimedia Commons, 138.Jonah Preaches to the Ninevites.jpg). UCC Helsinki, Join us live.
+  jonahNineveh: { src: jonahNineveh, alt: "Gustave Doré's engraving of Jonah preaching from the steps as the people of Nineveh listen and kneel" },
   matinkylaMetro: { src: matinkylaMetro, alt: "The bright, curving platform hall of Matinkylä metro station with an orange train waiting" },
   // kallerna, "Töölönlahti 1.jpg", CC BY-SA 3.0, Wikimedia Commons. The UCC Helsinki hero; credited on the page.
   toolonlahtiStill: { src: toolonlahtiStill, alt: "Töölönlahti bay in central Helsinki on a still day, trees and buildings mirrored in the water" },

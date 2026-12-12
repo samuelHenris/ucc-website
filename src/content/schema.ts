@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "matinkylaMetro", "toolonlahtiStill", "stBavo",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "matinkylaMetro", "toolonlahtiStill", "ezraLaw", "jonahNineveh", "stBavo",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -70,6 +70,10 @@ export const churchSchema = z.object({
     /** "Your first visit": the round photo and the numbered steps. */
     visitImage: mediaIdSchema,
     visit: z.array(z.object({ title: z.string().min(1), note: z.string().min(1) })).min(3).max(5),
+    /** The picture beside "Sunday Service" in the Join us live band. */
+    liveImage: mediaIdSchema,
+    /** Where to keep the eye when that picture is cropped, as CSS object-position. */
+    liveFocus: z.string().optional(),
     /** Credit for the photo at the top, as its licence asks: shown small at the foot of the page. */
     heroCredit: z.object({ title: z.string().min(1), author: z.string().min(1), license: z.string().min(1), licenseUrl: z.url(), source: z.url() }).optional(),
   }),

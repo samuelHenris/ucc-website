@@ -249,6 +249,8 @@ const data: SiteContent = {
         lead: "A family-friendly congregation, with worship old and new and preaching that works carefully through the Bible.",
         getHere: { title: "Matinkylä metro", note: "About a 10-minute walk" },
         visitImage: "courtyard",
+        liveImage: "ezraLaw",
+        liveFocus: "center 30%",
         visit: [
           { title: "10 minutes on foot from Matinkylä metro", note: "Enter through the main doors from the courtyard." },
           { title: "Second floor; please leave your shoes at the door", note: "Someone will be there to welcome you." },
@@ -302,6 +304,8 @@ const data: SiteContent = {
         lead: "A small, multigenerational congregation, with worship old and new and preaching that works carefully through the Bible.",
         getHere: { title: "Central Station", note: "About a 15-minute walk; buses and trams within 5 minutes" },
         visitImage: "candles",
+        liveImage: "jonahNineveh",
+        liveFocus: "center 55%",
         visit: [
           { title: "15 minutes on foot from Central Station", note: "Buses and trams stop within 5 minutes." },
           { title: "The service is on the third floor", note: "Someone will be there to welcome you." },
