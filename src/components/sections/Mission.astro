@@ -10,7 +10,7 @@ const mark = `url("${url("/logo/mark-blue.png")}")`;
   <p class="statement">{statement}</p>
   {reference && <p class="reference">{reference}</p>}
   {/* The cross from the logo between two fine lines, drawn in the heading colour so it follows day and night mode. */}
-  <div class="rule" aria-hidden="true"><span class="mark"></span></div>
+  <div class="divider" aria-hidden="true"><span class="mark"></span></div>
 </section>
 
 <style>
@@ -19,8 +19,8 @@ const mark = `url("${url("/logo/mark-blue.png")}")`;
   .label { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
   .statement { margin: 0; font: italic 400 clamp(28px, 3vw, 42px)/1.3 var(--font-serif); color: var(--heading); }
   .reference { margin: 0; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
-  .rule { display: flex; align-items: center; gap: 22px; margin-top: 6px; }
-  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--heading) 14%, transparent); }
+  .divider { display: flex; align-items: center; gap: 22px; margin-top: 6px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--heading) 14%, transparent); }
   .mark {
     width: 44px; height: 44px; flex-shrink: 0; background: var(--heading);
     -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
