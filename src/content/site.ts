@@ -213,8 +213,7 @@ const data: SiteContent = {
         "We meet on Sunday mornings at Espoo Christian School, with Sunday school for children and coffee together after the service.",
       ],
       cardText: "Sundays at 10:30 in Matinkylä, a short walk from the metro. Sunday school for children from age 3.",
-      heroImage: "espooService",
-      heroVideo: "/videos/espoo.mp4",
+      heroImage: "matinkylaMetro",
       cardImage: "espooService",
       map: {
         area: "Matinkylä",
@@ -240,9 +239,9 @@ const data: SiteContent = {
         ],
       },
       ministries: [
-        { name: "Kids and Youth", text: "Sunday school during the sermon, and Friday nights for pre-teens and teens.", image: "youth" },
-        { name: "Life Groups", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
-        { name: "Mother & Child Club", text: "A weekly morning for parents and little ones to meet and play.", image: "motherChild" },
+        { name: "Kids and Youth", when: "Sundays and Fridays", text: "Sunday school during the sermon, and Friday nights for pre-teens and teens.", image: "youth" },
+        { name: "Life Groups", when: "Through the week", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
+        { name: "Mother & Child Club", when: "Wednesdays, 10:00", text: "A weekly morning for parents and little ones to meet and play.", image: "motherChild" },
       ],
       // Church page words. The lead and some step notes are new wording for the church to check.
       page: {
@@ -256,6 +255,7 @@ const data: SiteContent = {
           { title: "Sunday school for children from age 3", note: "Children go to their classes during the sermon." },
           { title: "Parking is limited", note: "More spaces are a short walk away." },
         ],
+        heroCredit: { title: "Matinkylä metro station", author: "Markus Säynevirta", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:Matinkyl%C3%A4_metro_station_(Nov_2017).jpg" },
       },
     },
     {
@@ -268,8 +268,7 @@ const data: SiteContent = {
         "We meet on Sunday afternoons at Annankatu 7, with a nursery and a Sunday school class, and coffee together after the service.",
       ],
       cardText: "Sundays at 16:00 on Annankatu, 15 minutes' walk from the central railway station.",
-      heroImage: "helsinkiService",
-      heroVideo: "/videos/helsinki.mp4",
+      heroImage: "toolonlahtiStill",
       cardImage: "helsinkiService",
       map: {
         area: "Downtown",
@@ -293,9 +292,9 @@ const data: SiteContent = {
         ],
       },
       ministries: [
-        { name: "Breakfasts", text: "Ladies' and men's breakfasts at the church office on Saturday mornings.", image: "breakfast" },
-        { name: "Young Adults", text: "Wednesday evenings of Bible study, food and friendship.", image: "lifegroup" },
-        { name: "Life Groups", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
+        { name: "Breakfasts", when: "Saturday mornings", text: "Ladies' and men's breakfasts at the church office on Saturday mornings.", image: "breakfast" },
+        { name: "Young Adults", when: "Wednesdays, 18:00", text: "Wednesday evenings of Bible study, food and friendship.", image: "lifegroup" },
+        { name: "Life Groups", when: "Through the week", text: "Small groups that meet in homes to study the Bible, pray and eat together.", image: "study" },
       ],
       // Church page words. The lead and some step notes are new wording for the church to check.
       page: {
@@ -309,6 +308,7 @@ const data: SiteContent = {
           { title: "A nursery and a Sunday school class", note: "For little ones and children during the service." },
           { title: "Coffee together on the second floor afterwards", note: "Parking is free on Sundays in most of downtown (check the signs)." },
         ],
+        heroCredit: { title: "Töölönlahti", author: "kallerna", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:T%C3%B6%C3%B6l%C3%B6nlahti_1.jpg" },
       },
     },
   ],

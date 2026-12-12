@@ -24,8 +24,8 @@ const jump = [
 ];
 ---
 <BaseLayout overlayHeader church={church.slug} title={church.name} description={`${church.name}: ${church.tagline}. ${church.service.day}s at ${church.service.time}.`}>
-  <!-- Hero like About, Giving and Contact, with the church's video playing behind it -->
-  <PageHero title={church.name} subtitle={`${church.tagline}.`} image={church.heroImage} video={church.heroVideo} kicker={`${church.service.day}s at ${church.service.time} · ${church.map.area}`} />
+  <!-- Hero like About, Giving and Contact, over a photo of the neighbourhood -->
+  <PageHero title={church.name} subtitle={`${church.tagline}.`} image={church.heroImage} kicker={`${church.service.day}s at ${church.service.time} · ${church.map.area}`} />
   <!-- Quiet links to each part of the page -->
   <nav class="jump" aria-label="On this page">
     <ul role="list">{jump.map((j) => <li><a href={j.href}>{j.label}</a></li>)}</ul>
@@ -35,6 +35,12 @@ const jump = [
   <ThisSunday church={church} />
   <Ministries church={church} />
   <EventCards events={events} church={church.slug} band={false} />
+  {church.page.heroCredit && (
+    <p class="credit">
+      Photo at the top: <a href={church.page.heroCredit.source}>{church.page.heroCredit.title}</a> by {church.page.heroCredit.author},
+      <a href={church.page.heroCredit.licenseUrl} rel="license">{church.page.heroCredit.license}</a>, via Wikimedia Commons.
+    </p>
+  )}
 </BaseLayout>
 
 <style>
@@ -45,5 +51,7 @@ const jump = [
     font: 400 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; transition: border-color 0.2s, color 0.2s;
   }
   .jump a:hover { color: var(--heading); border-color: currentColor; }
+  .credit { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad-x) 28px; font-size: 12.5px; color: var(--muted); }
+  .credit a { color: inherit; }
   @media (prefers-reduced-motion: reduce) { .jump a { transition: none; } }
 </style>

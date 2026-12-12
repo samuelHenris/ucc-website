@@ -14,6 +14,8 @@ import lutherStatue from "../assets/photos/luther-statue.jpg";
 import paulEphesus from "../assets/photos/paul-ephesus.jpg";
 import vermeerWriting from "../assets/photos/vermeer-lady-writing.jpg";
 import milkmaid from "../assets/photos/vermeer-milkmaid.jpg";
+import matinkylaMetro from "../assets/photos/matinkyla-metro.jpg";
+import toolonlahtiStill from "../assets/photos/toolonlahti-still.jpg";
 import letterWriter from "../assets/photos/terborch-woman-writing.jpg";
 import breadButter from "../assets/photos/dehooch-bread-butter.jpg";
 import stBavo from "../assets/photos/saenredam-st-bavo.jpg";
@@ -78,6 +80,10 @@ export const media: Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
   // Gerard ter Borch, Woman Writing a Letter, about 1655, Mauritshuis, The Hague (public domain).
   // Wikimedia Commons: "Gerard ter Borch - Woman Writing a Letter - 797 - Mauritshuis.jpg" (trimmed top and bottom). The Contact hero.
   letterWriter: { src: letterWriter, alt: "Gerard ter Borch's painting of a young woman in a pink jacket bending over a table, writing a letter with a quill" },
+  // Markus Säynevirta, "Matinkylä metro station (Nov 2017)", CC BY-SA 4.0, Wikimedia Commons. The UCC Espoo hero; credited on the page.
+  matinkylaMetro: { src: matinkylaMetro, alt: "The bright, curving platform hall of Matinkylä metro station with an orange train waiting" },
+  // kallerna, "Töölönlahti 1.jpg", CC BY-SA 3.0, Wikimedia Commons. The UCC Helsinki hero; credited on the page.
+  toolonlahtiStill: { src: toolonlahtiStill, alt: "Töölönlahti bay in central Helsinki on a still day, trees and buildings mirrored in the water" },
   // Pieter Saenredam, The Interior of St Bavo, Haarlem, 1636 (public domain). Wikimedia Commons: "Saenredam, Pieter Jansz. - The Interior of St. Bavo, Haarlem - Google Art Project.jpg"
   stBavo: { src: stBavo, alt: "Pieter Saenredam's painting of the bright, whitewashed interior of St Bavo's church in Haarlem" },
   // Jean-François Millet, "The Gleaners" (1857), public domain (Wikimedia Commons, Jean-François Millet - Gleaners - Google Art Project 2.jpg): behind the Home ministries.

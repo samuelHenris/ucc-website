@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
   "helsinkiService", "espooService", "youth", "baptism", "lifegroup", "breakfast",
-  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "stBavo",
+  "study", "candles", "landscape", "toolonlahti", "motherChild", "shaun", "daniel", "miriam", "sean", "advent", "bibles", "baptismDay", "worshipCourtyard", "courtyard", "uccBuilding", "sanctuary", "bibleHand", "worshipHands", "stainedGlass", "lutherStatue", "paulEphesus", "vermeerWriting", "milkmaid", "gleaners", "breadButter", "letterWriter", "matinkylaMetro", "toolonlahtiStill", "stBavo",
 ]);
 export type MediaId = z.infer<typeof mediaIdSchema>;
 
@@ -57,7 +57,8 @@ export const churchSchema = z.object({
     /** Map position of the venue (latitude, longitude), for the map on Contact. */
     geo: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
   }),
-  ministries: z.array(z.object({ name: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
+  /** As many as the church has: shown as round photos, four to a row. */
+  ministries: z.array(z.object({ name: z.string().min(1), when: z.string().optional(), text: z.string().min(1), image: mediaIdSchema })).min(1),
   /** Words for the church page itself. */
   page: z.object({
     /** Italic line beside the About header. */
@@ -69,6 +70,8 @@ export const churchSchema = z.object({
     /** "Your first visit": the round photo and the numbered steps. */
     visitImage: mediaIdSchema,
     visit: z.array(z.object({ title: z.string().min(1), note: z.string().min(1) })).min(3).max(5),
+    /** Credit for the photo at the top, as its licence asks: shown small at the foot of the page. */
+    heroCredit: z.object({ title: z.string().min(1), author: z.string().min(1), license: z.string().min(1), licenseUrl: z.url(), source: z.url() }).optional(),
   }),
 });
 export type Church = z.infer<typeof churchSchema>;

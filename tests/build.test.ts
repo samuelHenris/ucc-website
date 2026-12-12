@@ -208,14 +208,13 @@ describe("warm header", () => {
 });
 
 describe("hero videos", () => {
-  it("Espoo and Helsinki play a muted looping video with a pause button", async () => {
+  it("Espoo and Helsinki open on a photo of the neighbourhood (no video), credited at the foot as its licence asks", async () => {
     const pages = await readDist();
-    for (const [page, file] of [["espoo/index.html", "espoo.mp4"], ["helsinki/index.html", "helsinki.mp4"]]) {
+    for (const [page, author] of [["espoo/index.html", "Markus Säynevirta"], ["helsinki/index.html", "kallerna"]]) {
       const html = pages.get(page) ?? "";
-      expect(html, page).toMatch(/<video[^>]*autoplay[^>]*muted[^>]*loop[^>]*playsinline/);
-      expect(html, page).toContain(`src="/ucc-website/videos/${file}"`);
-      expect(html, page).toContain("data-hero-pause");
-      expect(existsSync(`${DIST}videos/${file}`), file).toBe(true);
+      expect(html, page).not.toMatch(/<video/);
+      expect(html, page).toContain(`by ${author}`);
+      expect(html, page).toContain('rel="license"');
     }
   });
 });
@@ -258,10 +257,10 @@ describe("home polish", () => {
   });
 
 
-  it("Espoo and Helsinki each have their own video", async () => {
+  it("Espoo and Helsinki each have their own hero photo", async () => {
     const pages = await readDist();
-    const src = (p: string) => (pages.get(p) ?? "").match(/<source src="([^"]+)"/)?.[1];
-    const files = [src("espoo/index.html"), src("helsinki/index.html")];
+    const bg = (p: string) => (pages.get(p) ?? "").match(/<img[^>]*class="bg"[^>]*src="([^"]+)"/)?.[1] ?? (pages.get(p) ?? "").match(/<img[^>]*src="([^"]+)"[^>]*class="bg"/)?.[1];
+    const files = [bg("espoo/index.html"), bg("helsinki/index.html")];
     expect(files.every(Boolean), String(files)).toBe(true);
     expect(new Set(files).size, String(files)).toBe(2);
   });
