@@ -431,3 +431,13 @@ describe("announcements, bulletin and ministry pages", () => {
     expect(html).toContain('href="https://ucclife.fi/bulletin/"');
   });
 });
+
+describe("membership", () => {
+  it("has its own page, linked from the menu", async () => {
+    const pages = await readDist();
+    const html = pages.get("membership/index.html") ?? "";
+    expect(html).toContain("Membership Class");
+    expect(html).toContain("does not automatically mean you become a member");
+    expect(pages.get("index.html") ?? "").toContain('href="/ucc-website/membership/"');
+  });
+});

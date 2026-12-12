@@ -97,7 +97,7 @@ const data: Announcement[] = [
     when: "Coming later",
     date: "2026-11-01",
     church: "both",
-    links: [{ label: "I’m interested", href: "/contact/#write" }],
+    links: [{ label: "Membership", href: "/membership/" }],
   },
 ];
 

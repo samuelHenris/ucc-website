@@ -1,0 +1,45 @@
+---
+import PageHero from "../components/sections/PageHero.astro";
+import SectionHead from "../components/sections/SectionHead.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { href } from "../lib/url";
+
+// Words from the ucclife.fi Announcements page (December 2026).
+// The interest form: until the church's own form link is added, it goes to the contact form.
+const FORM = "/contact/#write";
+---
+<BaseLayout title="Membership" description="Membership at United Community Church: the Membership Class, what membership means and how to take the next step.">
+  <PageHero title="Membership" subtitle="One step on your journey with us at UCC." image="vermeerWriting" kicker="Belonging to UCC" focus="center 45%" light />
+
+  <section id="class" class="section">
+    <SectionHead title="Membership at UCC" line="What it means to be a church member." />
+    <div class="two">
+      <div class="words">
+        <p class="lead">Our Membership Class is for anyone who is interested in learning more about membership at UCC: what we believe it means to be a church member, and what that looks like in practice at UCC.</p>
+        <p>The purpose of the class is to give you all the information you will need to make a decision, one way or another, about church membership. Taking the class does not automatically mean you become a member; it is simply one step on your journey with us here at UCC.</p>
+        <p>We do not currently have a class scheduled, but let us know if you’re interested in taking one.</p>
+        <a class="btn" href={href(FORM)}>I’m interested</a>
+      </div>
+      <dl class="facts">
+        <div><dt>The class</dt><dd>Not scheduled yet<small>Let us know and we will tell you when the next one starts</small></dd></div>
+        <div><dt>Who</dt><dd>Anyone interested<small>From either congregation</small></dd></div>
+        <div><dt>Covers</dt><dd>What membership means<small>And what it looks like in practice at UCC</small></dd></div>
+        <div><dt>After</dt><dd>Your decision<small>Taking the class does not make you a member automatically</small></dd></div>
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .two { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; text-align: left; }
+  .lead { margin: 0 0 22px; font: italic 400 clamp(24px, 2.2vw, 30px)/1.4 var(--font-serif); color: var(--heading); }
+  .words p:not(.lead) { margin: 0 0 14px; max-width: 620px; }
+  .btn { display: inline-flex; align-items: center; margin-top: 14px; padding: 15px 26px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; transition: background-color 0.15s; }
+  .btn:hover { background: var(--accent-hover); }
+  .facts { margin: 0; border-top: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  .facts div { display: grid; grid-template-columns: 110px 1fr; gap: 18px; padding: 17px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
+  dt { font: 400 11.5px/2 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  dd { margin: 0; font: 500 21px/1.35 var(--font-serif); color: var(--heading); }
+  dd small { display: block; font: 400 14.5px/1.6 var(--font-sans); color: var(--text); }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+</style>

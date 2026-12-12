@@ -44,6 +44,7 @@ const data: SiteContent = {
           { label: "Statement of faith", href: "/beliefs/" },
           { label: "Our story", href: "/about/#story" },
           { label: "Leadership", href: "/about/#leadership" },
+          { label: "Membership", href: "/membership/" },
           { label: "Contact us", href: "/contact/" },
         ],
       },
@@ -56,6 +57,7 @@ const data: SiteContent = {
           { label: "Visiting UCC Helsinki", href: "/helsinki/#about" },
           { label: "Find us", href: "/contact/#find-us" },
           { label: "Write to us", href: "/contact/#write" },
+          { label: "Membership", href: "/membership/" },
         ],
       },
       {
