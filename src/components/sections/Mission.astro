@@ -3,14 +3,16 @@ import { content } from "../../content/site";
 import { url } from "../../lib/url";
 
 const { statement, reference } = content.mission.value;
-const mark = `url("${url("/logo/mark-blue.png")}")`;
 ---
-<section id="mission" class="section mission" style={`--mark: ${mark}`}>
+<section id="mission" class="section mission">
   <p class="label">Our Mission</p>
   <p class="statement">{statement}</p>
   {reference && <p class="reference">{reference}</p>}
-  {/* The cross from the logo between two fine lines, drawn in the heading colour so it follows day and night mode. */}
-  <div class="divider" aria-hidden="true"><span class="mark"></span></div>
+  {/* The cross from the logo between two fine lines: the logo file itself (crisper than a mask), blue by day, white by night. */}
+  <div class="divider" aria-hidden="true">
+    <img class="mark day" src={url("/logo/mark-blue.png")} alt="The cross from the UCC logo" width="44" height="44" />
+    <img class="mark night" src={url("/logo/mark-white.png")} alt="The cross from the UCC logo" width="44" height="44" />
+  </div>
 </section>
 
 <style>
@@ -21,8 +23,12 @@ const mark = `url("${url("/logo/mark-blue.png")}")`;
   .reference { margin: 0; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
   .divider { display: flex; align-items: center; gap: 22px; margin-top: 6px; }
   .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--heading) 14%, transparent); }
-  .mark {
-    width: 44px; height: 44px; flex-shrink: 0; background: var(--heading);
-    -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
+  .mark { display: block; width: 44px; height: 44px; flex-shrink: 0; }
+  .night { display: none; }
+  :global(html[data-theme="dark"]) .day { display: none; }
+  :global(html[data-theme="dark"]) .night { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .day { display: none; }
+    :global(html:not([data-theme="light"])) .night { display: block; }
   }
 </style>
