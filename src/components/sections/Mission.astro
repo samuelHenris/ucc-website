@@ -5,28 +5,24 @@ import { url } from "../../lib/url";
 const { statement, reference } = content.mission.value;
 const mark = `url("${url("/logo/mark-blue.png")}")`;
 ---
-<section id="mission" class="section section--mist mission" style={`--mark: ${mark}`}>
-  {/* The cross from the logo: drawn in the heading colour, so it follows day and night mode. */}
-  <span class="watermark" aria-hidden="true"></span>
-  <span class="mark" aria-hidden="true"></span>
-  <p class="t-eyebrow eyebrow">Our Mission</p>
-  <p class="t-tagline statement">{statement}</p>
+<section id="mission" class="section mission" style={`--mark: ${mark}`}>
+  <p class="label">Our Mission</p>
+  <p class="statement">{statement}</p>
   {reference && <p class="reference">{reference}</p>}
+  {/* The cross from the logo between two fine lines, drawn in the heading colour so it follows day and night mode. */}
+  <div class="rule" aria-hidden="true"><span class="mark"></span></div>
 </section>
 
 <style>
-  .mission { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 24px; }
-  .mission > :not(.watermark) { position: relative; }
-  .watermark, .mark {
-    background: var(--heading);
+  .mission { display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
+  .mission > * { max-width: 980px; width: 100%; }
+  .label { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+  .statement { margin: 0; font: italic 400 clamp(28px, 3vw, 42px)/1.3 var(--font-serif); color: var(--heading); }
+  .reference { margin: 0; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
+  .rule { display: flex; align-items: center; gap: 22px; margin-top: 6px; }
+  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--heading) 14%, transparent); }
+  .mark {
+    width: 44px; height: 44px; flex-shrink: 0; background: var(--heading);
     -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
   }
-  .watermark {
-    position: absolute; left: 50%; top: 50%; width: min(560px, 90vw); aspect-ratio: 1; transform: translate(-50%, -50%);
-    opacity: 0.06; pointer-events: none;
-  }
-  .mark { width: 72px; height: 72px; }
-  .eyebrow { color: var(--heading); font-size: clamp(15px, 1.3vw, 18px); }
-  .statement { color: var(--heading); max-width: 960px; font-size: clamp(24px, 2.6vw, 36px); }
-  .reference { margin: 0; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
 </style>

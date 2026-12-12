@@ -75,11 +75,12 @@ describe("home page looks (2, 3, 4)", () => {
     expect(cal).toContain("All Events");
     expect(html).not.toContain('id="life"');
   });
-  it("sets the mission on the grey band with the cross mark", async () => {
+  it("sets the mission centred on white with the cross between fine lines", async () => {
     const html = (await readDist()).get("index.html")!;
     const mission = html.slice(html.indexOf('id="mission"'), html.indexOf('id="churches"'));
-    expect(mission).toContain("section--mist");
-    expect(mission).toContain('class="watermark');
+    expect(mission).not.toContain("section--mist");
+    expect(mission).not.toContain('class="watermark');
+    expect(mission).toContain('class="mark');
     expect(mission).toContain("mark-blue.png");
   });
 });
