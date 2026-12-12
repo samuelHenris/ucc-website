@@ -44,8 +44,11 @@ const section = content.churchesSection;
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
   /* No box: an arched church-window photo with the words beside it on the navy. */
   .card { position: relative; display: flex; gap: clamp(24px, 3vw, 40px); align-items: flex-end; color: var(--soft); }
-  /* Plain photos with square corners, as on the other pages. */
-  .card-photo { width: 220px; height: 275px; flex-shrink: 0; object-fit: cover; }
+  /* Round photos, like a window (the pastor's wish), with one fine ring set a little apart. */
+  .card-photo {
+    width: 220px; height: 220px; flex-shrink: 0; object-fit: cover; aspect-ratio: 1;
+    border-radius: 50%; padding: 6px; border: 1px solid rgba(194, 203, 214, 0.35); background-clip: content-box;
+  }
   .churches :global(.sh) { border-bottom-color: rgba(194, 203, 214, 0.2); }
   .churches :global(.sh h2) { color: #a3b4c8; }
   .churches :global(.sh p) { color: var(--white); }
@@ -68,18 +71,18 @@ const section = content.churchesSection;
 
   @media (max-width: 1299px) {
     .card { flex-direction: column; align-items: flex-start; }
-    .card-photo { width: 200px; height: 250px; }
+    .card-photo { width: 200px; height: 200px; }
   }
 
   /* Phones: the line runs down the left, one stop per church. */
   @media (max-width: 800px) {
     .cards { grid-template-columns: 1fr; gap: 56px; }
     .card { flex-direction: row; align-items: center; gap: 20px; }
-    .card-photo { width: 150px; height: 188px; }
+    .card-photo { width: 150px; height: 150px; }
   }
   @media (max-width: 560px) {
     .card { flex-direction: column; align-items: stretch; }
-    .card-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+    .card-photo { width: 180px; height: 180px; }
   }
 
   /* Side by side: both churches share one set of rows (subgrid), so the names,

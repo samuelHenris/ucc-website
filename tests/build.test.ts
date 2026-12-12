@@ -352,7 +352,7 @@ describe("header text matches the body text", () => {
 });
 
 describe("Our Churches", () => {
-  it("shows Espoo then Helsinki, each with a photo, three first-visit details and a visit link, and no metro line", async () => {
+  it("shows Espoo then Helsinki, each with a round photo, three first-visit details and a visit link, and no metro line", async () => {
     const home = (await readDist()).get("index.html")!;
     const sec = home.slice(home.indexOf('id="churches"'), home.indexOf('id="about"'));
     expect(sec.indexOf('data-church="espoo"')).toBeGreaterThan(0);
