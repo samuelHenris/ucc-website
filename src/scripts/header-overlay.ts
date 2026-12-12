@@ -3,9 +3,12 @@ export function overVideo(scrollY: number, heroBottom: number, headerH: number):
   return scrollY + headerH < heroBottom;
 }
 
-/** See-through header over the opening video; white once you scroll past it. */
+/** Every kind of opening picture a page can start with: the Home and church heroes, About's, and the PageHero ones (Giving, Contact, What We Believe). */
+export const HERO_SELECTOR = "main .hero, main .photo-hero, main .page-hero";
+
+/** See-through header over the opening picture; white once you scroll past it. */
 export function initHeaderOverlay(header: HTMLElement): void {
-  const hero = document.querySelector<HTMLElement>("main .hero");
+  const hero = document.querySelector<HTMLElement>(HERO_SELECTOR);
   if (!hero) return;
   let queued = false;
   const update = () => {

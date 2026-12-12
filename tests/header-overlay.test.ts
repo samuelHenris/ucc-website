@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { overVideo } from "../src/scripts/header-overlay";
+import { overVideo, HERO_SELECTOR } from "../src/scripts/header-overlay";
 
 describe("see-through header", () => {
   // The header (80px) stays see-through while it sits over the video (900px tall).
@@ -12,5 +12,11 @@ describe("see-through header", () => {
   it("turns white once the header reaches the end of the video", () => {
     expect(overVideo(820, 900, 80)).toBe(false);
     expect(overVideo(2000, 900, 80)).toBe(false);
+  });
+});
+
+describe("which opening pictures the header watches", () => {
+  it("covers every kind of hero, so the header turns white after the picture on every page", () => {
+    for (const cls of [".hero", ".photo-hero", ".page-hero"]) expect(HERO_SELECTOR).toContain(`main ${cls}`);
   });
 });
