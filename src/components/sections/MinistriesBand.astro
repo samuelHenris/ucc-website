@@ -10,7 +10,7 @@ const bg = await getImage({ src: media[band.image].src, width: 1920, format: "we
 const photos = await Promise.all(
   band.items.map((m) => (m.image ? getImage({ src: media[m.image].src, width: 320, format: "webp" }) : null)),
 );
-// Line icons from the ucclife.fi staging design, 48×48, drawn in the navy.
+// Line icons from the ucclife.fi staging design, 48×48, drawn as fine white lines.
 const icons: Record<string, string> = {
   children: `<circle cx="24" cy="24" r="16"/><circle cx="18" cy="20" r="1.3" fill="currentColor"/><circle cx="30" cy="20" r="1.3" fill="currentColor"/><path d="M16 28c2.5 4.5 13.5 4.5 16 0"/>`,
   youth: `<path d="M27 6 13 27h10l-2 15 14-21H25z"/>`,
@@ -38,9 +38,8 @@ const icons: Record<string, string> = {
             {photo && m.image && <img src={photo.src} alt={media[m.image].alt} loading="lazy" decoding="async" />}
             <span class="wash"></span>
             <svg viewBox="0 0 48 48" aria-hidden="true" set:html={icons[m.icon]} />
-            {m.when && <span class="when">{m.when}</span>}
           </span>
-          <span class="lbl">{m.label}</span>
+          <span class="lbl">{m.label}{m.when && <span class="when">{m.when}</span>}</span>
         </>
       );
       const name = m.when ? `${m.label}: ${m.when}` : m.label;
@@ -68,24 +67,24 @@ const icons: Record<string, string> = {
 </script>
 
 <style>
-  /* A warm charcoal shade, not navy, so it stands apart from the dark blue Our Churches band above. */
+  /* Navy over the photo of open Bibles, like the rest of the site. */
   .ministries {
     color: var(--white);
     background:
-      linear-gradient(180deg, rgba(20, 18, 16, 0.62), rgba(20, 18, 16, 0.78)),
+      linear-gradient(180deg, rgba(18, 26, 38, 0.78), rgba(18, 26, 38, 0.88)),
       var(--bg) center 40% / cover no-repeat,
-      #1f1c19;
+      #18222f;
   }
   .ministries :global(.sh) { border-bottom-color: rgba(255, 255, 255, 0.22); }
-  .ministries :global(.sh h2) { color: #c9b99f; }
+  .ministries :global(.sh h2) { color: #c2cbd6; }
   .ministries :global(.sh p) { color: var(--white); }
   .verse {
     max-width: 640px; margin: 0 auto 56px; text-align: center;
-    font: italic 500 clamp(20px, 1.9vw, 25px)/1.45 var(--font-serif); color: #efe7dc;
+    font: italic 500 clamp(20px, 1.9vw, 25px)/1.45 var(--font-serif); color: var(--white);
   }
   .verse cite {
-    display: block; margin-top: 8px; font: 700 11px/1 var(--font-sans); font-style: normal;
-    letter-spacing: 0.2em; text-transform: uppercase; color: #c9b99f;
+    display: block; margin-top: 10px; font: 700 11px/1 var(--font-sans); font-style: normal;
+    letter-spacing: 0.2em; text-transform: uppercase; color: #c2cbd6;
   }
   .grid {
     list-style: none; margin: 0 auto; padding: 0; max-width: 1100px;
@@ -95,55 +94,37 @@ const icons: Record<string, string> = {
     display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%;
     padding: 0; border: 0; background: none; font: inherit; color: var(--white); text-decoration: none; cursor: pointer;
   }
-  .tile:focus-visible { outline: 2px solid #e0c48a; outline-offset: 8px; border-radius: 16px; }
+  .tile:focus-visible { outline: 1px solid var(--white); outline-offset: 8px; border-radius: 16px; }
 
-  /* At rest: frosted glass, so the photo behind glows through. */
+  /* At rest: one fine white line and a thin icon. */
   .circle {
-    position: relative; width: 124px; height: 124px; border-radius: 50%; display: grid; place-items: center;
-    color: var(--white); background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.55);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s, background-color 0.4s;
+    position: relative; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+    color: var(--white); border: 1px solid rgba(255, 255, 255, 0.45); transition: border-color 0.4s;
   }
-  /* The gold ring that opens around a circle on hover. */
-  .circle::after {
-    content: ""; position: absolute; inset: -9px; border-radius: 50%;
-    border: 1px solid rgba(224, 196, 138, 0); transition: border-color 0.4s, inset 0.4s;
-  }
-  .circle img, .wash { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
-  .circle img { object-fit: cover; opacity: 0; transform: scale(1.15); transition: opacity 0.45s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .circle img, .wash { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); border-radius: 50%; }
+  .circle img { object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity 0.5s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
   .wash { background: transparent; transition: background-color 0.45s; }
   .circle svg {
-    position: relative; width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 2.2;
-    stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.35s, transform 0.35s;
+    position: relative; width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 1.3;
+    stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.4s;
   }
-  .when {
-    position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; opacity: 0; transition: opacity 0.45s;
-    font: 700 10px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--white);
-  }
-  .lbl { font: 700 12px/1.4 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; text-align: center; }
+  .lbl { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 700 11.5px/1.3 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; text-align: center; }
+  .when { font: italic 500 16px/1 var(--font-serif); letter-spacing: 0; text-transform: none; color: #c2cbd6; }
 
-  /* Hover, keyboard focus or tap: the group's photo fades in with when it meets. */
-  .tile:hover .circle, .tile:focus-visible .circle, .tile.is-open .circle {
-    transform: translateY(-6px) scale(1.05); border-color: rgba(255, 255, 255, 0.9); background-color: var(--navy);
-  }
-  .tile:hover .circle::after, .tile:focus-visible .circle::after, .tile.is-open .circle::after { border-color: rgba(224, 196, 138, 0.9); inset: -13px; }
-  .tile:hover img, .tile:focus-visible img, .tile.is-open img { opacity: 1; transform: scale(1); }
-  .tile:hover .wash, .tile:focus-visible .wash, .tile.is-open .wash { background-color: rgba(24, 34, 47, 0.35); }
-  .tile:hover .when, .tile:focus-visible .when, .tile.is-open .when { opacity: 1; }
-  .tile:hover .circle:not(.circle--plain) svg, .tile:focus-visible .circle:not(.circle--plain) svg, .tile.is-open .circle:not(.circle--plain) svg { opacity: 0; transform: scale(0.8); }
-  /* No photo yet: stay navy and lift the icon to make room for the "when". */
-  .tile:hover .circle--plain svg, .tile:focus-visible .circle--plain svg, .tile.is-open .circle--plain svg { transform: scale(0.75) translateY(-8px); }
+  /* Hover, keyboard focus or tap: the line brightens and the group's photo fades in. */
+  .tile:hover .circle, .tile:focus-visible .circle, .tile.is-open .circle { border-color: var(--white); }
+  .tile:hover img, .tile:focus-visible img, .tile.is-open img { opacity: 1; transform: none; }
+  .tile:hover .circle:not(.circle--plain) svg, .tile:focus-visible .circle:not(.circle--plain) svg, .tile.is-open .circle:not(.circle--plain) svg { opacity: 0; }
+  /* No photo yet: a soft navy fill instead. */
+  .tile:hover .circle--plain .wash, .tile:focus-visible .circle--plain .wash, .tile.is-open .circle--plain .wash { background-color: rgba(49, 70, 96, 0.85); }
 
   @media (max-width: 960px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 680px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 12px; }
     .circle { width: 104px; height: 104px; }
-    .circle svg { width: 58px; height: 58px; }
-    .when { bottom: 16px; }
     .verse { margin: 0 auto 44px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .circle, .circle::after, .circle img, .circle svg, .wash, .when { transition: none; }
+    .circle, .circle img, .circle svg, .wash { transition: none; }
   }
 </style>
