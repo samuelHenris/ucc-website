@@ -256,7 +256,11 @@ export const bulletinSchema = z.object({
   /** Which congregation's service; "both" for a combined service. */
   church: audience,
   time,
+  /** The service's name at the top, e.g. "Combined Christmas Service". Leave out for "Sunday Service". */
+  title: z.string().min(1).optional(),
+  /** "Building, Area": the part before the last comma is shown large, the rest small beside Directions. */
   place: z.string().min(1),
+  /** One short line under the name. */
   welcome: z.string().min(1),
   series: z.string().min(1),
   sermon: z.object({ title: z.string().min(1), passage: z.string().min(1), preacher: z.string().min(1) }),

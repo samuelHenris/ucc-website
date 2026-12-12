@@ -10,6 +10,8 @@ import { bulletinWeeks, passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM 
 import type { Bulletin } from "../../content/schema";
 import { content } from "../../content/site";
 import { href } from "../../lib/url";
+import { getImage } from "astro:assets";
+import { media } from "../../content/media";
 
 interface Props { date: string; services: Bulletin[]; latest: boolean }
 const { date, services, latest } = Astro.props;
@@ -21,14 +23,24 @@ const churchName = { both: "Both congregations", espoo: "UCC Espoo", helsinki: "
 const notices = (b: Bulletin) => currentAnnouncements(date).filter((a) => b.church === "both" || a.church === "both" || a.church === b.church);
 const tabs = [["worship", "Worship"], ["sermon", "Sermon"], ["notices", "Notices"], ["prayer", "Prayer"]] as const;
 const past = bulletinWeeks.filter((w) => w.date !== date).slice(0, 8);
+const dayMonth = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+// "Espoo Christian School, Matinkylä" → building large, area small.
+const splitPlace = (p: string) => { const i = p.lastIndexOf(","); return i < 0 ? [p, ""] : [p.slice(0, i), p.slice(i + 1).trim()]; };
+// The church page's Doré engraving, faded into the navy: Ezra for Espoo (and combined services there), Jonah for Helsinki.
+const churchOf = (b: Bulletin) => content.churches.find((c) => c.slug === (b.church === "helsinki" ? "helsinki" : "espoo"))!;
+const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
+  const c = churchOf(b);
+  return [b.church, { src: (await getImage({ src: media[c.page.liveImage].src, width: 900, format: "webp" })).src, focus: c.page.liveFocus ?? "center" }];
+})));
 ---
 <div class="bulletin" data-bulletin data-date={date}>
   {services.map((b) => (
     <article class="svc" data-church={b.church} aria-label={`${churchName[b.church]}, ${longDate(b.date)}`}>
       <header class="top">
+        <div class="art" aria-hidden="true" style={`--art:url("${art[b.church].src}");--focus:${art[b.church].focus}`}></div>
         <div class="col">
-          <p class="k">{latest ? "This Sunday" : "Bulletin"} · {longDate(b.date)}</p>
-          <h1>Welcome to UCC</h1>
+          <p class="k">{latest ? dayMonth(b.date) : longDate(b.date)}</p>
+          <h1>{b.title ?? "Sunday Service"}</h1>
           <p class="welcome">{b.welcome}</p>
           {services.length > 1 && (
             <div class="sw" role="group" aria-label="Congregation">
@@ -37,7 +49,13 @@ const past = bulletinWeeks.filter((w) => w.date !== date).slice(0, 8);
               ))}
             </div>
           )}
-          <p class="where">{churchName[b.church]} · {b.time} · {b.place}</p>
+          <div class="when">
+            <p class="tm"><span class="sr-only">Starts at </span>{b.time}</p>
+            <p class="pl">
+              <b>{splitPlace(b.place)[0]}</b>
+              {splitPlace(b.place)[1]}{splitPlace(b.place)[1] && " · "}<a href={href("/contact/#find-us")}>Directions</a>
+            </p>
+          </div>
           {latest && <a class="live" href={content.site.liveUrl}><span class="dot" aria-hidden="true"></span>Watch live</a>}
         </div>
       </header>
@@ -286,15 +304,28 @@ const past = bulletinWeeks.filter((w) => w.date !== date).slice(0, 8);
 <style>
   .bulletin { --col: 680px; }
   .col { max-width: var(--col); margin: 0 auto; padding: 0 22px; }
-  .top { background: var(--navy-deep); color: #fff; padding: clamp(40px, 6vw, 72px) 0 clamp(32px, 4vw, 48px); }
-  .k { margin: 0; font: 400 11.5px/1.4 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: #a3b4c8; }
-  h1 { margin: 12px 0 8px; font: 400 clamp(42px, 6vw, 64px)/1.02 var(--font-serif); color: #fff; }
-  .welcome { margin: 0; font: italic 400 clamp(19px, 2vw, 23px)/1.4 var(--font-serif); color: #dde3ea; }
-  .sw { display: inline-flex; margin-top: 22px; padding: 3px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; }
+  .top { position: relative; isolation: isolate; overflow: hidden; background: var(--navy-deep); color: #fff; padding: clamp(40px, 6vw, 72px) 0 clamp(28px, 4vw, 44px); }
+  /* The engraving sits on the right of the text column and fades softly into the navy */
+  .art { position: absolute; inset: 0; z-index: -1; max-width: var(--col); margin: 0 auto; }
+  .art::before { content: ""; position: absolute; top: 0; right: 0; width: 72%; height: 100%; background: var(--art) var(--focus) / cover no-repeat; opacity: 0.55; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24, 34, 47, 0) 35%, rgba(24, 34, 47, 0.92)); }
+  /* On wider screens the column ends before the screen does: fade the right side too */
+  @media (min-width: 720px) {
+    .art::before { right: -8%; width: 80%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 65%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 65%, transparent); }
+  }
+  .k { margin: 0; font: 400 11.5px/1.4 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: #c9d3df; }
+  h1 { margin: 12px 0 8px; font: 400 clamp(38px, 6vw, 60px)/1.04 var(--font-serif); color: #fff; text-wrap: balance; }
+  .welcome { margin: 0; font: italic 400 clamp(19px, 2vw, 23px)/1.4 var(--font-serif); color: #e3e8ee; }
+  .sw { display: inline-flex; margin-top: 20px; padding: 3px; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 999px; background: rgba(24, 34, 47, 0.35); }
   .sw button { border: 0; background: none; color: #fff; padding: 7px 16px; border-radius: 999px; cursor: pointer; font: 400 13px/1 var(--font-sans); }
   .sw button[aria-pressed="true"] { background: #fff; color: var(--navy); }
-  .where { margin: 18px 0 0; font-size: 14.5px; color: #c2cbd6; }
-  .live { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; max-width: 320px; padding: 14px; border-radius: 999px; background: #fff; color: var(--navy); text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; }
+  /* The time large, the place beside it */
+  .when { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.25); }
+  .tm { margin: 0; font: 400 clamp(56px, 9vw, 76px)/0.9 var(--font-serif); color: #fff; }
+  .pl { margin: 0; text-align: right; font-size: 14px; line-height: 1.5; color: #d0d8e2; }
+  .pl b { display: block; font: 500 clamp(18px, 2vw, 21px)/1.25 var(--font-serif); color: #fff; }
+  .pl a { color: #fff; text-underline-offset: 3px; }
+  .live { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; padding: 14px; border-radius: 999px; background: #fff; color: var(--navy); text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #d9534f; }
   .tabs { position: sticky; top: var(--header-h); z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); display: flex; justify-content: center; gap: clamp(18px, 5vw, 48px); padding: 0 16px; }
   .tabs[hidden] { display: none; }
