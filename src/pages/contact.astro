@@ -22,7 +22,7 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
   <PageHero title="Contact" subtitle="We would love to hear from you." image="courtyard" kicker="Get in touch" focus="center 45%" />
 
   <!-- Write to us: a message form on the left, the addresses and socials on the right -->
-  <section class="section">
+  <section id="write" class="section">
     <SectionHead title="Write to us" line="Questions about visiting, faith or the church are always welcome." />
     <div class="wrap write">
       <form class="form" data-form novalidate data-endpoint={content.contact.formEndpoint ?? ""}>

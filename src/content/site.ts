@@ -17,23 +17,69 @@ const data: SiteContent = {
       { label: "Giving", href: "/giving/" },
       { label: "Contact", href: "/contact/" },
     ],
+    // The full-screen menu: one column per page, its sections listed underneath.
     menu: [
-      { label: "Home", href: "/" },
-      { label: "UCC Espoo", href: "/espoo/" },
-      { label: "UCC Helsinki", href: "/helsinki/" },
+      {
+        label: "Home",
+        href: "/",
+        children: [
+          { label: "Our mission", href: "/#mission" },
+          { label: "Our churches", href: "/#churches" },
+          { label: "Ministries", href: "/#ministries" },
+          { label: "Calendar", href: "/#events" },
+        ],
+      },
       {
         label: "About",
         href: "/about/",
         children: [
-          { label: "Mission", href: "/about/#mission" },
-          { label: "Beliefs", href: "/beliefs/" },
-          { label: "History", href: "/about/#story" },
+          { label: "Our mission", href: "/about/#mission" },
+          { label: "What makes us distinct", href: "/about/#distinctives" },
+          { label: "What we believe", href: "/about/#beliefs" },
+          { label: "Statement of faith", href: "/beliefs/" },
+          { label: "Our story", href: "/about/#story" },
           { label: "Leadership", href: "/about/#leadership" },
-          { label: "Visitors", href: "/about/#visitors" },
+          { label: "Your first visit", href: "/about/#visitors" },
         ],
       },
-      { label: "Giving", href: "/giving/" },
-      { label: "Contact", href: "/contact/" },
+      {
+        label: "UCC Espoo",
+        href: "/espoo/",
+        children: [
+          { label: "About", href: "/espoo/#about" },
+          { label: "Welcome", href: "/espoo/#welcome" },
+          { label: "This Sunday", href: "/espoo/#this-sunday" },
+          { label: "Ministries", href: "/espoo/#ministries" },
+          { label: "Events", href: "/espoo/#events" },
+        ],
+      },
+      {
+        label: "UCC Helsinki",
+        href: "/helsinki/",
+        children: [
+          { label: "About", href: "/helsinki/#about" },
+          { label: "Welcome", href: "/helsinki/#welcome" },
+          { label: "This Sunday", href: "/helsinki/#this-sunday" },
+          { label: "Ministries", href: "/helsinki/#ministries" },
+          { label: "Events", href: "/helsinki/#events" },
+        ],
+      },
+      {
+        label: "Giving",
+        href: "/giving/",
+        children: [
+          { label: "Ways to give", href: "/giving/#ways" },
+          { label: "Bank details", href: "/giving/#bank" },
+        ],
+      },
+      {
+        label: "Contact",
+        href: "/contact/",
+        children: [
+          { label: "Write to us", href: "/contact/#write" },
+          { label: "Find us", href: "/contact/#find-us" },
+        ],
+      },
     ],
     footer: [
       { label: "Home", href: "/" },

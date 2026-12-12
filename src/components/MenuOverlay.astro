@@ -1,26 +1,51 @@
 ---
 import { content } from "../content/site";
 import { url } from "../lib/url";
+
+// One column per page; the last two pages (Giving, Contact) share the fifth column.
+const pages = content.site.menu;
+const columns = [...pages.slice(0, 4).map((p) => [p]), pages.slice(4)];
+const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
 ---
 <div id="site-menu" class="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
   <div class="menu-top">
-    <span class="t-wordmark">{content.site.name}</span>
-    <button type="button" class="close t-nav" data-menu-close>Close</button>
+    {/* Close comes first so it gets focus when the menu opens; CSS shows it on the right. */}
+    <button type="button" class="close" data-menu-close>Close <span aria-hidden="true">×</span></button>
+    <a class="brand" href={url("/")}><img src={url("/logo/logo-white.png")} alt={content.site.name} width="187" height="46" /></a>
   </div>
-  <nav aria-label="Site">
-    <ul class="menu-list">
-      {content.site.menu.map((item) => (
-        <li>
-          <a class="t-card" href={url(item.href)}>{item.label}</a>
-          {item.children && (
-            <ul class="menu-sub">
-              {item.children.map((c) => <li><a class="t-nav" href={url(c.href)}>{c.label}</a></li>)}
-            </ul>
-          )}
-        </li>
+
+  <div class="inner">
+    <p class="motto">One family, two congregations.</p>
+
+    <nav aria-label="Site" class="cols">
+      {columns.map((group) => (
+        <div class="col">
+          {group.map((page) => (
+            <div class="page">
+              <a class="head" href={url(page.href)}>{page.label}</a>
+              {page.children && (
+                <ul>
+                  {page.children.map((c) => <li><a href={url(c.href)}>{c.label}</a></li>)}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
       ))}
-    </ul>
-  </nav>
+    </nav>
+
+    <div class="foot">
+      <p class="k">Sundays</p>
+      {churches.map((c) => (
+        <a href={url(`/${c.slug}/`)}><b>{c.name}</b> <span>{c.service.time} · {c.map.area}</span></a>
+      ))}
+      <a href={content.site.bulletinUrl} rel="noopener"><b>Watch live</b> <span>Digital bulletin</span></a>
+      <span class="social">
+        <a href={content.site.social.instagram} rel="noopener">Instagram</a>
+        <a href={content.site.social.facebook} rel="noopener">Facebook</a>
+      </span>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -29,19 +54,62 @@ import { url } from "../lib/url";
 </script>
 
 <style>
+  /* Full-screen navy menu: an italic line, then one column per page with its sections, then the Sunday times. */
   .menu {
+    --rule: rgba(194, 203, 214, 0.18);
     position: fixed; inset: 0; z-index: 50; overflow-y: auto;
     background: var(--navy-deep); color: var(--white);
-    padding: 24px var(--pad-x) 48px;
+    padding: 22px var(--pad-x) 48px;
+    animation: menu-in 0.35s ease both;
   }
+  @keyframes menu-in { from { opacity: 0; } }
   .menu[hidden] { display: none; }
-  .menu-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
-  .close { background: none; border: 1.5px solid var(--white); color: var(--white); border-radius: 999px; padding: 12px 24px; cursor: pointer; }
-  .menu-list, .menu-sub { list-style: none; margin: 0; padding: 0; }
-  .menu-list { display: grid; gap: 20px; max-width: 640px; margin: 0 auto; text-align: center; }
-  .menu-list a { color: var(--white); text-decoration: none; }
-  .menu-list a:hover { color: var(--soft); }
-  .menu-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 12px; }
-  .menu-sub a { color: var(--soft); }
-  @media (max-width: 700px) { .menu-top .t-wordmark { font-size: 16px; } }
+  .menu-top { display: flex; justify-content: space-between; align-items: center; }
+  .brand img { display: block; height: 42px; width: auto; }
+  .close {
+    order: 2; display: inline-flex; gap: 10px; align-items: center; background: none; border: 0; padding: 10px 0; cursor: pointer;
+    color: var(--white); font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase;
+  }
+  .close span { font: 400 22px/1 var(--font-sans); }
+  .close:hover { color: var(--soft); }
+
+  .inner { max-width: 1240px; margin: 0 auto; }
+  .motto {
+    margin: clamp(40px, 7vh, 88px) 0 clamp(36px, 5vh, 56px); padding-bottom: clamp(28px, 4vh, 40px); border-bottom: 1px solid var(--rule);
+    font: italic 400 clamp(36px, 4.6vw, 64px)/1.05 var(--font-serif); color: var(--white); text-align: center;
+  }
+
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .col { padding: 0 clamp(14px, 2vw, 28px); border-left: 1px solid var(--rule); display: grid; align-content: start; gap: 36px; }
+  .col:first-child { padding-left: 0; border-left: 0; }
+  .head { display: inline-block; font: 500 clamp(26px, 2.3vw, 34px)/1.1 var(--font-serif); color: var(--white); text-decoration: none; }
+  .page ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 9px; }
+  .page li a { font: 400 15px/1.4 var(--font-sans); color: var(--soft); text-decoration: none; }
+  .head, .page li a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s; }
+  .head:hover, .page li a:hover { background-size: 100% 1px; color: var(--white); }
+
+  .foot {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px clamp(24px, 3vw, 48px);
+    margin-top: clamp(44px, 7vh, 80px); padding-top: 24px; border-top: 1px solid var(--rule);
+  }
+  .foot .k { margin: 0; font: 400 11.5px/1.5 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--soft); }
+  .foot a { color: var(--white); text-decoration: none; }
+  .foot b { font: 500 20px/1 var(--font-serif); }
+  .foot span { font: italic 400 17px/1 var(--font-serif); color: var(--soft); }
+  .foot a:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .social { margin-left: auto; display: flex; gap: 24px; }
+  .social a { font: 400 15px/1 var(--font-sans); color: var(--soft) !important; font-style: normal; }
+  .social a:hover { color: var(--white) !important; }
+
+  @media (max-width: 1000px) {
+    .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 40px; }
+    .col:nth-child(4) { padding-left: 0; border-left: 0; }
+  }
+  @media (max-width: 640px) {
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col:nth-child(3), .col:nth-child(5) { padding-left: 0; border-left: 0; }
+    .col:nth-child(4) { padding-left: clamp(14px, 2vw, 28px); border-left: 1px solid var(--rule); }
+    .social { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .head, .page li a { transition: none; } }
 </style>
