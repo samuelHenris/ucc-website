@@ -54,6 +54,8 @@ export const churchSchema = z.object({
     venue: z.string().optional(),
     address: z.string().min(1),
     directions: z.array(z.string().min(1)),
+    /** Map position of the venue (latitude, longitude), for the map on Contact. */
+    geo: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
   }),
   ministries: z.array(z.object({ name: z.string().min(1), text: z.string().min(1), image: mediaIdSchema })).length(3),
 });

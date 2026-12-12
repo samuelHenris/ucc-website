@@ -148,6 +148,7 @@ const data: SiteContent = {
         time: "10:30",
         venue: "Espoo Christian School",
         address: "Matinkartanontie 13 C, 02230 Espoo",
+        geo: { lat: 60.16134, lon: 24.75122 },
         directions: [
           "About a 10-minute walk from Matinkylä metro station.",
           "Enter through the main doors from the courtyard; we meet on the second floor.",
@@ -188,6 +189,7 @@ const data: SiteContent = {
         day: "Sunday",
         time: "16:00",
         address: "Annankatu 7 (3rd floor), 00120 Helsinki",
+        geo: { lat: 60.16393, lon: 24.94179 },
         directions: [
           "About 15 minutes' walk from Helsinki central railway station; buses and trams stop within 5 minutes.",
           "The service is on the third floor, and coffee is served on the second floor afterwards.",
