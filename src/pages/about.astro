@@ -15,8 +15,11 @@ const founded = history.timeline[0]?.year ?? "2007";
 const shortYear = (y: string) => y.replace(/^(\d{4}) to \d{2}(\d{2})$/, "$1–$2");
 /** Where to keep the eye when a tall photo is cropped into a panel. */
 const panelFocus: Record<string, string> = { lutherStatue: "50% 12%" };
-const pictured = leadership.filter((p) => p.image);
-const others = leadership.filter((p) => !p.image);
+/** Left out of "Our leaders" here; they are still on the Senior Pastor page with their bios. */
+const notOnAbout = new Set(["Miriam Brown", "Sean de Villiers"]);
+const shown = leadership.filter((p) => !notOnAbout.has(p.name));
+const pictured = shown.filter((p) => p.image);
+const others = shown.filter((p) => !p.image);
 
 ---
 <BaseLayout title="About" description="UCC is a family of English-speaking congregations in Espoo and Helsinki: Bible-based, evangelical, reformational and multi-ethnic.">

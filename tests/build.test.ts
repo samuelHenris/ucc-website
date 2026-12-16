@@ -143,7 +143,9 @@ describe("about page", () => {
 
   it("names the leadership team", async () => {
     const html = (await readDist()).get("about/index.html") ?? "";
-    for (const name of ["Shaun Rossi", "Daniel Ottoson", "Miriam Brown"]) expect(html).toContain(name);
+    const leaders = html.slice(html.indexOf('id="leadership"'), html.indexOf('id="visitors"'));
+    for (const name of ["Shaun Rossi", "Daniel Ottoson"]) expect(leaders).toContain(name);
+    for (const name of ["Miriam Brown", "Sean de Villiers"]) expect(leaders).not.toContain(name);
   });
 });
 
