@@ -493,7 +493,7 @@ describe("ministry coordinators", () => {
     for (const [page, name, id] of cases) {
       const html = pages.get(page) ?? "";
       expect(html, page).toContain(`href="/ucc-website/senior-pastor/#bio-${id}"`);
-      expect(html, page).toContain(`<b>${name}</b>`);
+      expect(html, page).toMatch(new RegExp(`<b[^>]*>${name}</b>`));
       expect(pastor, id).toContain(`id="bio-${id}"`);
     }
     expect(pages.get("ministries/women/index.html")).not.toContain('class="coord"');
