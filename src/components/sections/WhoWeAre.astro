@@ -236,10 +236,10 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   .hit { pointer-events: visiblePainted; }
   .list { grid-area: list; }
 
-  /* "—— WHO WE ARE" */
+  /* "WHO WE ARE" */
   .label { display: flex; align-items: center; gap: 18px; margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
-  .label::before { content: ""; width: 46px; height: 1px; background: var(--accent); }
   .lead { margin: 22px 0 0; font: italic 400 clamp(30px, 2.9vw, 44px)/1.15 var(--font-serif); color: var(--white); }
+  .lead { text-wrap: balance; }
   .lead .br { display: none; }
 
   .list { margin-top: 30px; border-top: 1px solid var(--rule); }
@@ -289,7 +289,6 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
     .inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "venn" "list"; grid-template-rows: auto; }
     .head { text-align: center; }
     .label { justify-content: center; }
-    .label::after { content: ""; width: 46px; height: 1px; background: var(--accent); }
     .lead .br { display: inline; }
     .venn { max-width: 470px; margin-top: 34px; }
     .tag { display: none; }

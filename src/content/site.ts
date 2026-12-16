@@ -140,7 +140,7 @@ const data: SiteContent = {
   // New wording for the church to check.
   whoWeAre: {
     label: "Who we are",
-    lead: "Many nations, one Lord, one church.",
+    lead: "United in Christ, rooted in community, and on mission in creation.",
     centre: "United",
     items: [
       { icon: "word", title: "Christ", tagline: "The gospel we proclaim.", heading: "United in Christ",
