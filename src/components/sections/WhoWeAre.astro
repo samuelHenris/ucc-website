@@ -6,6 +6,9 @@ const { label, lead, centre, items } = content.whoWeAre;
 /* On phones the line breaks after its first comma: "Many nations, / one Lord, one church." */
 const cut = lead.indexOf(", ");
 const [leadA, leadB] = cut > 0 ? [lead.slice(0, cut + 1), lead.slice(cut + 2)] : [lead, ""];
+// The circles' names (Christ, Community, Creation) are set upright inside the italic line
+const keys = new RegExp(`\\b(${items.map((i) => i.title).join("|")})\\b`, "i");
+const mark = (text: string) => text.split(keys).map((part, n) => ({ part, key: n % 2 === 1 }));
 
 /* Three circles of radius R whose centres form an equilateral triangle (side S),
    drawn in a 654 x 622 box: Christ on top, Community bottom left, Creation bottom right. */
@@ -73,7 +76,10 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   <div class="inner">
     <header class="head">
       <h2 id="who-title" class="label">{label}</h2>
-      <p class="lead">{leadA}{leadB && <><br class="br" /> {leadB}</>}</p>
+      <p class="lead">
+        {mark(leadA).map((x) => (x.key ? <b>{x.part}</b> : x.part))}
+        {leadB && <><br class="br" /> {mark(leadB).map((x) => (x.key ? <b>{x.part}</b> : x.part))}</>}
+      </p>
     </header>
 
     <div class="venn" aria-hidden="true">
@@ -240,6 +246,7 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   .label { display: flex; align-items: center; gap: 18px; margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
   .lead { margin: 22px 0 0; font: italic 400 clamp(30px, 2.9vw, 44px)/1.15 var(--font-serif); color: var(--white); }
   .lead { text-wrap: balance; }
+  .lead b { font-style: normal; font-weight: 500; }
   .lead .br { display: none; }
 
   .list { margin-top: 30px; border-top: 1px solid var(--rule); }
