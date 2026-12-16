@@ -485,6 +485,7 @@ describe("senior pastor page", () => {
     expect(buttons.length).toBe(7);
     for (const id of buttons) expect(html, id).toContain(`<dialog class="card" autofocus id="bio-${id}"`);
     expect(html).toContain("Sean worked with OM on the Doulos Ship");
+    expect(html).not.toContain("University of Wales");
     expect(html).toContain("A short bio is coming soon.");
   });
 });

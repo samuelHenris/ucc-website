@@ -437,7 +437,7 @@ const data: SiteContent = {
       { name: "Sunkyung Sommarberg", role: "Adult Ministries Coordinator" },
       { name: "Oliver Salonen", role: "Interim Youth Coordinator" },
       { name: "Valtteri Kärkkäinen", role: "Missions Coordinator", bio: "Valtteri is currently studying at seminary full-time and doing a ministry apprenticeship at UCC with the aim of becoming a long-term cross-cultural missionary." },
-      { name: "Sean de Villiers", role: "Office Administrator", image: "sean", bio: "Sean is currently studying Business administration and working with the staff team as our office administrator. He is married to Sofia and they have two kids. Originally from South Africa, Sean came to Finland in 2004. Sean worked with OM on the Doulos Ship for two years. After moving to Finland, Sean studied to be a chef, and worked as a chef for 15 years. Sean has a B.A. in Theology from University of Wales and is still finishing his Masters in Theology with Agricola Theological Seminary." },
+      { name: "Sean de Villiers", role: "Office Administrator", image: "sean", bio: "Sean is currently studying Business administration and working with the staff team as our office administrator. He is married to Sofia and they have two kids. Originally from South Africa, Sean came to Finland in 2004. Sean worked with OM on the Doulos Ship for two years. After moving to Finland, Sean studied to be a chef, and worked as a chef for 15 years. Sean has a B.A. in Theology and is still finishing his Masters in Theology." },
     ],
     visitors: [
       { title: "In English", text: "Services are in English, and people from many countries and backgrounds feel at home." },
