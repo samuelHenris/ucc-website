@@ -236,22 +236,22 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
 
   /* Opening: the three circles start as one, then part into Christ, Community and Creation
      while their bands draw themselves. Then the centre, the icons and the names appear. */
-  .who.anim .m { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.94); transform-box: view-box; transform-origin: 327px 346px; }
+  .who.anim .m { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.96); transform-box: view-box; transform-origin: 327px 346px; will-change: transform, opacity; }
   .who.anim .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
   .who.anim .late, .who.anim .pop { opacity: 0; }
-  .who.anim .pop { transform: translateY(10px); }
+  .who.anim .pop { transform: translateY(6px); }
   .who.anim.in .m {
     opacity: 1; transform: none;
-    transition: opacity 0.9s ease, transform 2s cubic-bezier(0.65, 0, 0.25, 1) 0.6s;
+    transition: opacity 1.4s cubic-bezier(0.25, 0.1, 0.25, 1), transform 2.8s cubic-bezier(0.45, 0.05, 0.2, 1) 0.35s;
   }
-  .who.anim.in .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.1s; }
-  .who.anim.in .late { opacity: 1; transition: opacity 1s ease 2.4s; }
-  .who.anim.in .pop { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .who.anim.in .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 3s cubic-bezier(0.4, 0, 0.2, 1); }
+  .who.anim.in .late { opacity: 1; transition: opacity 1.6s ease 2.3s; }
+  .who.anim.in .pop { opacity: 1; transform: none; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
   .who.anim.in .p0 { transition-delay: 2.5s; }
-  .who.anim.in .p1 { transition-delay: 2.7s; }
-  .who.anim.in .p2 { transition-delay: 2.9s; }
-  .who.anim.in .pc { transition-delay: 3.2s; }
-  .who.anim.in .glow { animation: who-glow 2.8s ease 3.2s both; }
+  .who.anim.in .p1 { transition-delay: 2.75s; }
+  .who.anim.in .p2 { transition-delay: 3s; }
+  .who.anim.in .pc { transition-delay: 3.3s; }
+  .who.anim.in .glow { animation: who-glow 3.2s ease-in-out 3.3s both; }
   @keyframes who-glow { 0% { opacity: 0; } 40% { opacity: 0.9; } 100% { opacity: 0.35; } }
 
   @media (max-width: 900px) {
@@ -278,9 +278,12 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
       svg.pauseAnimations();
     } else if ("IntersectionObserver" in window) {
       who.classList.add("anim");
+      // Hold the slow light on the bands until the opening has finished, so the two never compete.
+      svg.pauseAnimations();
       const io = new IntersectionObserver((entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           requestAnimationFrame(() => who.classList.add("in"));
+          setTimeout(() => svg.unpauseAnimations(), 4800);
           io.disconnect();
         }
       }, { threshold: 0.35 });
