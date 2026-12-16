@@ -111,11 +111,18 @@ export const siteSchema = z.object({
     /** Christ, Community, Creation: a short line, with longer text behind "Read more". */
     points: z.array(z.object({ title: z.string().min(1), short: z.string().min(1), long: z.string().min(1) })).length(3),
   })),
-  /** "Who we are" on Home: three circles spelling U, C, C, each with a sentence. */
+  /** "Who we are" on Home: three overlapping circles (Christ, Community, Creation) with "United" where they meet. */
   whoWeAre: z.object({
     label: z.string().min(1),
     lead: z.string().min(1),
-    items: z.array(z.object({ letter: z.string().length(1), title: z.string().min(1), text: z.string().min(1) })).length(3),
+    centre: z.string().min(1),
+    items: z.array(z.object({
+      icon: z.enum(["word", "people", "globe"]),
+      title: z.string().min(1),
+      tagline: z.string().min(1),
+      heading: z.string().min(1),
+      text: z.string().min(1),
+    })).length(3),
   }),
   /** "Life at UCC" photo ring on Home. */
   gallery: z.object({

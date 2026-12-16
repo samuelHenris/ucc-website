@@ -2,65 +2,186 @@
 import { content } from "../../content/site";
 import { url } from "../../lib/url";
 
-const { label, lead, items } = content.whoWeAre;
+const { label, lead, centre, items } = content.whoWeAre;
+/* On phones the line breaks after its first comma: "Many nations, / one Lord, one church." */
+const cut = lead.indexOf(", ");
+const [leadA, leadB] = cut > 0 ? [lead.slice(0, cut + 1), lead.slice(cut + 2)] : [lead, ""];
+
+/* Three circles of radius R whose centres form an equilateral triangle (side S),
+   drawn in a 654 x 622 box: Christ on top, Community bottom left, Creation bottom right. */
+const R = 200;
+const discs = [
+  { cx: 327, cy: 206 },
+  { cx: 206, cy: 416 },
+  { cx: 448, cy: 416 },
+];
+/* Where each circle's icon, name and line sit: in the part of the circle no other circle covers. */
+const spots = [
+  { x: 327, icon: 82, title: 180, line: 210, scale: 1.25 },
+  { x: 132, icon: 362, title: 444, line: 474, scale: 1.1 },
+  { x: 522, icon: 362, title: 444, line: 474, scale: 1.1 },
+];
+
+/* Sun rays over the open Bible, and the small rays over the globe. */
+const rays = (from: number, to: number, step: number, r1: number, r2: number, r2alt: number) =>
+  Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => {
+    const a = ((from + i * step) * Math.PI) / 180;
+    const r = i % 2 ? r2alt : r2;
+    return `M${(r1 * Math.cos(a)).toFixed(1)} ${(r1 * Math.sin(a)).toFixed(1)}L${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
+  }).join("");
+const sunRays = rays(-180, 0, 12, 18, 33, 27);
+const globeRays = rays(-155, -25, 13, 25, 32, 29);
 ---
 <section id="who-we-are" class="section who" aria-labelledby="who-title">
   <div class="inner">
-    {/* U · C · C: three rings that overlap, one for each word of the name */}
-    <div class="venn" aria-hidden="true">
-      {items.map((it) => (
-        <span class="c"><span><b>{it.letter}</b><small>{it.title}</small></span></span>
-      ))}
-    </div>
-    <div class="words">
+    <header class="head">
       <h2 id="who-title" class="label">{label}</h2>
-      <p class="lead">{lead}</p>
-      <dl>
-        {items.map((it) => (
-          <div><dt>{it.title}</dt><dd>{it.text}</dd></div>
+      <p class="lead">{leadA}{leadB && <><br class="br" /> {leadB}</>}</p>
+    </header>
+
+    <svg class="venn" viewBox="0 0 654 622" aria-hidden="true">
+      <defs>
+        <linearGradient id="who-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f3e3bd" />
+          <stop offset="0.5" stop-color="#d6b97f" />
+          <stop offset="1" stop-color="#a98a55" />
+        </linearGradient>
+        <radialGradient id="who-glass" cx="0.4" cy="0.3" r="0.8">
+          <stop offset="0" stop-color="#3a5170" stop-opacity="0.55" />
+          <stop offset="1" stop-color="#1f2d3f" stop-opacity="0.5" />
+        </radialGradient>
+        <radialGradient id="who-heart" cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0" stop-color="#1d2c44" />
+          <stop offset="1" stop-color="#121b2a" />
+        </radialGradient>
+        {discs.map((d, i) => <clipPath id={`who-clip-${i}`}><circle cx={d.cx} cy={d.cy} r={R} /></clipPath>)}
+      </defs>
+
+      {/* Glass discs: where two overlap the colour deepens into a lighter blue */}
+      {discs.map((d, i) => <circle class={`disc disc-${i}`} cx={d.cx} cy={d.cy} r={R} fill="url(#who-glass)" />)}
+
+      {/* The heart, where all three meet: dark, with the cross and "United" */}
+      <g clip-path="url(#who-clip-0)"><g clip-path="url(#who-clip-1)">
+        <rect x="0" y="0" width="654" height="622" fill="url(#who-heart)" clip-path="url(#who-clip-2)" />
+      </g></g>
+
+      {/* Fine gold rings: a strong outer line and a faint inner one */}
+      <g fill="none" stroke="url(#who-gold)">
+        {discs.map((d, i) => (
+          <g class={`ring ring-${i}`}>
+            <circle cx={d.cx} cy={d.cy} r={R} stroke-width="2.2" />
+            <circle cx={d.cx} cy={d.cy} r={R - 7} stroke-width="0.9" opacity="0.5" />
+          </g>
         ))}
-      </dl>
+      </g>
+
+      <g class="art" fill="none" stroke="url(#who-gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        {/* Christ: an open Bible under a rising sun */}
+        <g transform={`translate(${spots[0].x} ${spots[0].icon}) scale(${spots[0].scale})`}>
+          <path d={sunRays} stroke-width="1.2" />
+          <path d="M-13 1A13 13 0 0 1 13 1" />
+          <path d="M0 6C-10 0-25 0-35 4V27C-25 23-10 23 0 29C10 23 25 23 35 27V4C25 0 10 0 0 6Z" />
+          <path d="M0 6V29" />
+          <path d="M-38 29C-26 26-10 27 0 32C10 27 26 26 38 29" />
+          <path d="M-30 11C-22 8.5-12 9-5 12M-30 16C-22 13.5-12 14-5 17M-30 21C-22 18.5-12 19-5 22M5 12C12 9 22 8.5 30 11M5 17C12 14 22 13.5 30 16M5 22C12 19 22 18.5 30 21" stroke-width="1.1" />
+        </g>
+
+        {/* Community: three people around one table */}
+        <g transform={`translate(${spots[1].x} ${spots[1].icon}) scale(${spots[1].scale})`}>
+          <circle cx="-18" cy="-12" r="6.5" />
+          <circle cx="18" cy="-12" r="6.5" />
+          <circle cx="0" cy="-17" r="8" />
+          <path d="M-31 12C-31 1-25-2-18-2C-14-2-11-1-9 1" />
+          <path d="M31 12C31 1 25-2 18-2C14-2 11-1 9 1" />
+          <path d="M-13 12C-13 0-7-5 0-5C7-5 13 0 13 12" />
+          <path d="M-38 14H38M-36 19H36M-31 19V30M31 19V30" />
+        </g>
+
+        {/* Creation: the world, with light coming over it */}
+        <g transform={`translate(${spots[2].x} ${spots[2].icon}) scale(${spots[2].scale})`}>
+          <path d={globeRays} stroke-width="1.2" />
+          <circle cx="0" cy="6" r="20" />
+          <ellipse cx="0" cy="6" rx="9" ry="20" />
+          <path d="M0-14V26M-20 6H20M-17.3-4H17.3M-17.3 16H17.3" />
+        </g>
+      </g>
+
+      <g class="names" text-anchor="middle">
+        {items.map((it, i) => (
+          <g>
+            <text class="name" x={spots[i].x} y={spots[i].title}>{it.title}</text>
+            <text class="tag" x={spots[i].x} y={spots[i].line}>{it.tagline}</text>
+          </g>
+        ))}
+        <path class="cross" d="M324.5 287h5v11h10v5h-10v26h-5v-26h-10v-5h10z" fill="url(#who-gold)" />
+        <text class="centre" x="327" y="364">{centre}</text>
+      </g>
+    </svg>
+
+    <div class="list">
+      {items.map((it) => (
+        <div class="item">
+          <h3>{it.heading}</h3>
+          <p class="tagline">{it.tagline}</p>
+          <p>{it.text}</p>
+        </div>
+      ))}
       <a class="more" href={url("/about/")}>More about UCC <i aria-hidden="true">→</i></a>
     </div>
   </div>
 </section>
 
 <style>
-  /* A navy banner between the white mission and the white churches */
-  .who { --rule: rgba(194, 203, 214, 0.2); background: var(--navy-deep); color: #dde3ea; text-align: left; }
-  .inner { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-
-  .venn { position: relative; width: min(100%, 460px); aspect-ratio: 1 / 0.93; margin: 0 auto; }
-  .c {
-    position: absolute; width: 56%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
-    border: 1px solid rgba(194, 203, 214, 0.5); transition: background-color 0.5s, border-color 0.5s;
+  .who { --gold: #d8bd8a; --rule: rgba(194, 203, 214, 0.18); background: var(--navy-deep); color: #d5dce5; text-align: left; }
+  .inner {
+    max-width: 1280px; margin: 0 auto; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "venn ." "venn head" "venn list" "venn .";
+    grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(40px, 6vw, 110px); align-items: start;
   }
-  .c:nth-child(1) { left: 22%; top: 0; }
-  .c:nth-child(2) { left: 0; top: 40%; }
-  .c:nth-child(3) { left: 44%; top: 40%; }
-  /* Each letter sits in the part of its ring that no other ring covers */
-  .c > span { text-align: center; }
-  .c:nth-child(1) > span { transform: translateY(-18%); }
-  .c:nth-child(2) > span { transform: translate(-16%, 10%); }
-  .c:nth-child(3) > span { transform: translate(16%, 10%); }
-  .c b { display: block; font: 400 clamp(48px, 5vw, 64px)/1 var(--font-serif); color: var(--white); }
-  .c small { display: block; margin-top: 6px; font: 400 11px/1 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: #a3b4c8; }
-  .c:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--white); }
+  .head { grid-area: head; }
+  .venn { grid-area: venn; align-self: center; width: 100%; max-width: 700px; height: auto; justify-self: center; overflow: visible; }
+  .list { grid-area: list; }
 
-  .label { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: #a3b4c8; }
-  .lead { margin: 18px 0 0; font: italic 400 clamp(28px, 2.8vw, 40px)/1.25 var(--font-serif); color: var(--white); }
-  dl { margin: 28px 0 0; border-top: 1px solid var(--rule); }
-  dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  dt { font: 500 22px/1.2 var(--font-serif); color: var(--white); }
-  dd { margin: 0; font-size: 15.5px; line-height: 1.6; color: #dde3ea; }
-  .more { display: inline-flex; gap: 10px; align-items: center; margin-top: 28px; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--white); text-decoration: none; }
-  .more i { font-style: normal; transition: transform 0.4s; }
+  /* "—— WHO WE ARE" */
+  .label { display: flex; align-items: center; gap: 18px; margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+  .label::before { content: ""; width: 46px; height: 1px; background: var(--gold); }
+  .lead { margin: 22px 0 0; font: italic 400 clamp(30px, 2.9vw, 44px)/1.15 var(--font-serif); color: var(--white); }
+  .lead .br { display: none; }
+
+  .list { margin-top: 30px; border-top: 1px solid var(--rule); }
+  .item { padding: 22px 0 24px; border-bottom: 1px solid var(--rule); }
+  .item h3 { margin: 0; font: 500 clamp(25px, 2.1vw, 30px)/1.2 var(--font-serif); color: var(--white); }
+  .item p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.7; color: #cdd5df; }
+  .item .tagline { display: none; }
+  .more { display: inline-flex; gap: 14px; align-items: center; margin-top: 30px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); text-decoration: none; }
+  .more i { font-style: normal; font-size: 18px; transition: transform 0.4s; }
   .more:hover i { transform: translateX(5px); }
 
-  @media (max-width: 860px) {
-    .inner { grid-template-columns: minmax(0, 1fr); }
-    .venn { width: min(100%, 340px); }
-    dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* Words inside the circles */
+  .name { font: 500 42px/1 var(--font-serif); fill: #fbf8f1; }
+  .tag { font: 400 15.5px/1 var(--font-sans); fill: #d5dce5; }
+  .centre { font: 500 22px/1 var(--font-serif); letter-spacing: 0.16em; text-transform: uppercase; fill: var(--gold); }
+
+  /* Pointing at a paragraph lights up its circle */
+  .disc, .ring { transition: opacity 0.5s, filter 0.5s; }
+  .who:has(.item:nth-child(1):hover) .disc-0,
+  .who:has(.item:nth-child(2):hover) .disc-1,
+  .who:has(.item:nth-child(3):hover) .disc-2 { filter: brightness(1.35); }
+  .who:has(.item:nth-child(1):hover) .ring-0,
+  .who:has(.item:nth-child(2):hover) .ring-1,
+  .who:has(.item:nth-child(3):hover) .ring-2 { filter: drop-shadow(0 0 6px rgba(216, 189, 138, 0.55)); }
+
+  @media (max-width: 900px) {
+    .inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "venn" "list"; grid-template-rows: auto; }
+    .head { text-align: center; }
+    .label { justify-content: center; }
+    .label::after { content: ""; width: 46px; height: 1px; background: var(--gold); }
+    .lead .br { display: inline; }
+    .venn { max-width: 470px; margin-top: 34px; }
+    .tag { display: none; }
+    .list { margin-top: 36px; }
+    .item .tagline { display: block; margin-top: 4px; font: italic 400 22px/1.3 var(--font-serif); color: var(--gold); }
   }
-  @media (prefers-reduced-motion: reduce) { .c, .more i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .disc, .ring, .more i { transition: none; } }
 </style>

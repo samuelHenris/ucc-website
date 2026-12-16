@@ -140,10 +140,14 @@ const data: SiteContent = {
   whoWeAre: {
     label: "Who we are",
     lead: "Many nations, one Lord, one church.",
+    centre: "United",
     items: [
-      { letter: "U", title: "United", text: "One church in two congregations, Espoo and Helsinki, united in Christ and in the one gospel." },
-      { letter: "C", title: "Community", text: "People from many nations who share their lives, in homes, around tables and through the week." },
-      { letter: "C", title: "Church", text: "A Reformed church that opens the Bible carefully and worships God together every Sunday." },
+      { icon: "word", title: "Christ", tagline: "The gospel we proclaim.", heading: "United in Christ",
+        text: "At the heart of all we do is the gospel of Jesus Christ, who died for our sins and rose again. We gather each Sunday to worship him and hear his Word." },
+      { icon: "people", title: "Community", tagline: "The people we are becoming.", heading: "Formed in community",
+        text: "Because we belong to Christ, we belong to one another. Together we grow as disciples, share our lives and carry one another’s burdens." },
+      { icon: "globe", title: "Creation", tagline: "The world we are sent to serve.", heading: "Sent into all creation",
+        text: "Christ is Lord over all creation. We seek to make him known in word and deed, serving our neighbours and planting churches in Finland and beyond." },
     ],
   },
   mission: {
