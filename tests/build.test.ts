@@ -288,7 +288,11 @@ describe("about page (short, editorial)", () => {
     const pages = await readDist();
     const words = "forming disciples in community, on mission to extend God";
     expect(pages.get("about/index.html")).toContain(words);
-    expect(pages.get("index.html")).toContain(words);
+    // On Home the three mission words sit in highlight spans, so compare the text without tags.
+    expect(pages.get("index.html")!.replace(/<[^>]+>/g, "")).toContain(words);
+    const home = pages.get("index.html")!;
+    for (const key of ["Christ", "community", "creation"]) expect(home, key).toContain(`<span class="key"`);
+    expect((home.match(/<span class="key[^"]*"[^>]*>(Christ|community|creation)<\/span>/g) ?? []).length).toBe(3);
     const html = await about();
     expect(html).toMatch(/<h1[^>]*>Our church</);
     expect(html.slice(html.indexOf('id="top"'), html.indexOf('id="mission"'))).toContain("A church for every nation");
