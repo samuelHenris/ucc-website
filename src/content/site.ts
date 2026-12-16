@@ -429,14 +429,15 @@ const data: SiteContent = {
       intro: "Each congregation has its own elders and its own character. Together we share one vision, one elder board and one statement of faith.",
       unitedBy: ["Shared vision", "Shared resources", "Relationships", "One elder board", "One statement of faith"],
     },
+    // Bios word for word from ucclife.fi/staff (December 2026); Sunkyung and Oliver have none yet ("Coming soon" there).
     leadership: [
-      { name: "Shaun Rossi", role: "Senior Pastor", congregation: "Espoo and Helsinki", image: "shaun" },
-      { name: "Daniel Ottoson", role: "Executive Pastor", congregation: "Espoo", image: "daniel", email: "daniel@ucclife.fi" },
-      { name: "Miriam Brown", role: "Worship Leader and Helsinki Admin Coordinator", congregation: "Helsinki", image: "miriam", email: "miriam@ucclife.fi" },
+      { name: "Shaun Rossi", role: "Senior Pastor", congregation: "Espoo and Helsinki", image: "shaun", bio: "Shaun serves as senior pastor of UCC. A native of Connecticut, in the USA, Shaun is married to Katja, and they have five young children. Shaun moved to Tampere, Finland, about 25 years ago, where he entered a degree program in European Studies while planting a church. After, he earned degrees in theology from the U.K. (London, Cambridge, Manchester) and has recently completed a Ph.D. in theology." },
+      { name: "Daniel Ottoson", role: "Executive Pastor", congregation: "Espoo", image: "daniel", email: "daniel@ucclife.fi", bio: "Daniel is the administrative coordinator of UCC Espoo and looks after the executive functions at UCC. Originally from the USA, Daniel moved to Finland with his wife Anne in 2007 after spending two years on the missions field in south Asia. The Ottosons have four children. Daniel has a BA in Theology from Agricola Theological Seminary and has a heart for soulcare and discipleship. He is currently working on a certification in Biblical counseling." },
+      { name: "Miriam Brown", role: "Worship Leader and Helsinki Admin Coordinator", congregation: "Helsinki", image: "miriam", email: "miriam@ucclife.fi", bio: "Miriam works for UCC as an administrative coordinator of UCC Helsinki as well as the music coordinator and communications officer for all of UCC. Miriam has a Masters degree in Theological Studies from Agricola Theological Seminary, and is working on a second album. Her first album, titled “Where Else Can I Go” is available online on all the usual platforms." },
       { name: "Sunkyung Sommarberg", role: "Adult Ministries Coordinator" },
       { name: "Oliver Salonen", role: "Interim Youth Coordinator" },
-      { name: "Valtteri Kärkkäinen", role: "Missions Coordinator" },
-      { name: "Sean de Villiers", role: "Office Administrator", image: "sean" },
+      { name: "Valtteri Kärkkäinen", role: "Missions Coordinator", bio: "Valtteri is currently studying at seminary full-time and doing a ministry apprenticeship at UCC with the aim of becoming a long-term cross-cultural missionary." },
+      { name: "Sean de Villiers", role: "Office Administrator", image: "sean", bio: "Sean is currently studying Business administration and working with the staff team as our office administrator. He is married to Sofia and they have two kids. Originally from South Africa, Sean came to Finland in 2004. Sean worked with OM on the Doulos Ship for two years. After moving to Finland, Sean studied to be a chef, and worked as a chef for 15 years. Sean has a B.A. in Theology from University of Wales and is still finishing his Masters in Theology with Agricola Theological Seminary." },
     ],
     visitors: [
       { title: "In English", text: "Services are in English, and people from many countries and backgrounds feel at home." },

@@ -67,11 +67,6 @@ const box = (i: number) => {
   ].join("; ");
 };
 const vb = (i: number) => `${discs[i].cx - R - PAD} ${discs[i].cy - R - PAD} ${SIDE} ${SIDE}`;
-/* The slow light on each band: a soft arc that turns around its circle */
-const light = (i: number) => {
-  const { cx, cy } = discs[i];
-  return arc({ cx, cy }, R - 2.75, -Math.PI / 2 - 0.55, 0.55);
-};
 const globeRays = rays(-155, -25, 13, 25, 32, 29);
 ---
 <section id="who-we-are" class="section who" aria-labelledby="who-title">
@@ -112,7 +107,6 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
             <stop offset="1" stop-color="#101826" />
           </radialGradient>
           <filter id="who-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8" /></filter>
-          <filter id="who-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" /></filter>
           <filter id="who-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
           {discs.map((d, i) => <clipPath id={`who-clip-${i}`}><circle cx={d.cx} cy={d.cy} r={R} /></clipPath>)}
         </defs>
@@ -161,15 +155,6 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
         ))}
       </svg>
 
-      {/* A soft light that travels slowly around each band */}
-      {discs.map((_, i) => (
-        <div class={`L light light-${i}`} style={box(i)}>
-          <svg viewBox={vb(i)} fill="none" stroke-linecap="round">
-            <path d={light(i)} stroke="#ffffff" stroke-width="4" opacity="0.5" filter="url(#who-blur)" />
-            <path d={light(i)} stroke="#ffffff" stroke-width="1.4" opacity="0.55" />
-          </svg>
-        </div>
-      ))}
 
       <svg class="L full pop p0" viewBox="0 0 654 622">
         <g fill="none" stroke="url(#who-silver)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><g><g transform={`translate(${spots[0].x} ${spots[0].icon}) scale(${spots[0].scale})`}>
@@ -281,18 +266,12 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   .who:has(.disc-1 .hit:hover) .ring-1, .who:has(.item:nth-child(2):hover) .ring-1,
   .who:has(.disc-2 .hit:hover) .ring-2, .who:has(.item:nth-child(3):hover) .ring-2 { filter: drop-shadow(0 0 6px rgba(201, 211, 223, 0.5)); }
 
-  /* The slow light on the bands: each layer turns on the graphics card, nothing is redrawn */
-  .light { opacity: 0.9; animation: who-turn 22s linear infinite; }
-  .light-1 { animation-delay: -7s; }
-  .light-2 { animation-delay: -15s; }
-  @keyframes who-turn { to { transform: rotate(360deg); } }
-
   /* Opening: the three circles start as one, then part into Christ, Community and Creation
      while their bands draw themselves. Then the centre, the icons and the names appear.
      Only opacity and transform move (cheap for the browser), apart from the bands' drawing. */
   .who.anim .m { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.96); }
   .who.anim .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .who.anim .late, .who.anim .pop, .who.anim .light { opacity: 0; }
+  .who.anim .late, .who.anim .pop { opacity: 0; }
   .who.anim .pop { transform: translateY(1%); }
   .who.anim.in .m {
     opacity: 1; transform: none;
@@ -300,7 +279,6 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   }
   .who.anim.in .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 2.6s cubic-bezier(0.4, 0, 0.2, 1); }
   .who.anim.in .late { opacity: 1; transition: opacity 1.6s ease 2.3s; }
-  .who.anim.in .light { opacity: 0.9; transition: opacity 2s ease 4.2s; }
   .who.anim.in .pop { opacity: 1; transform: none; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
   .who.anim.in .p0 { transition-delay: 2.5s; }
   .who.anim.in .p1 { transition-delay: 2.75s; }
@@ -318,7 +296,7 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
     .list { margin-top: 36px; }
     .item .tagline { display: block; margin-top: 4px; font: italic 400 22px/1.3 var(--font-serif); color: var(--accent); }
   }
-  @media (prefers-reduced-motion: reduce) { .disc, .ring, .more i { transition: none; } .light { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .disc, .ring, .more i { transition: none; } }
 </style>
 
 <script>

@@ -182,6 +182,8 @@ export const siteSchema = z.object({
       congregation: z.string().optional(),
       image: mediaIdSchema.optional(),
       email: z.email().optional(),
+      /** A short bio, word for word from ucclife.fi/staff; shown when someone opens the person on the Senior Pastor page. */
+      bio: z.string().min(1).optional(),
     })),
     visitors: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })),
   }),

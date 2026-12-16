@@ -19,6 +19,8 @@ const tiers = p.tiers.map((t) => ({
     return person;
   }),
 }));
+const people = tiers.flatMap((t) => t.people);
+const slug = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");
 const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
 ---
 <BaseLayout title={p.kicker} overlayHeader={false} description={`${p.name}, ${p.kicker.toLowerCase()} of United Community Church in Espoo and Helsinki, and how UCC is led.`}>
@@ -47,11 +49,15 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").sli
           <ul class="people">
             {t.people.map((person) => (
               <li class="person">
-                {person.image
-                  ? <Image class="face" src={media[person.image].src} alt={person.name} widths={[160, 300]} sizes={i < 2 ? "136px" : "104px"} />
-                  : <span class="face ini" aria-hidden="true">{initials(person.name)}</span>}
-                <b>{person.name}</b>
-                <span class="role">{person.role}</span>
+                {/* The whole person is a button that opens their bio */}
+                <button class="open" type="button" data-bio={slug(person.name)} aria-haspopup="dialog">
+                  {person.image
+                    ? <Image class="face" src={media[person.image].src} alt={person.name} widths={[160, 300]} sizes={i < 2 ? "136px" : "104px"} />
+                    : <span class="face ini" aria-hidden="true">{initials(person.name)}</span>}
+                  <b>{person.name}</b>
+                  <span class="role">{person.role}</span>
+                  <span class="more">Read bio <i aria-hidden="true">+</i></span>
+                </button>
               </li>
             ))}
           </ul>
@@ -65,7 +71,35 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").sli
       ))}
     </ol>
   </section>
+
+  {/* One bio card per person, opened from the tree */}
+  {people.map((person) => (
+    <dialog class="card" autofocus id={`bio-${slug(person.name)}`} aria-labelledby={`bio-${slug(person.name)}-name`}>
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      {person.image
+        ? <Image class="card-face" src={media[person.image].src} alt={person.name} widths={[300]} sizes="150px" />
+        : <span class="card-face ini" aria-hidden="true">{initials(person.name)}</span>}
+      <p class="card-role">{person.role}{person.congregation && <> · {person.congregation}</>}</p>
+      <h3 id={`bio-${slug(person.name)}-name`}>{person.name}</h3>
+      {person.bio ? <p class="card-bio">{person.bio}</p> : <p class="card-bio soon">A short bio is coming soon.</p>}
+      <p class="card-contact">
+        {person.email
+          ? <a href={`mailto:${person.email}`}>{person.email}</a>
+          : <a href={href("/contact/#write")}>Write through the church office →</a>}
+      </p>
+    </dialog>
+  ))}
 </BaseLayout>
+
+<script>
+  /* Open a person's bio card; it closes with the × button, Escape, or a click outside the card. */
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("button[data-bio]")) {
+    btn.addEventListener("click", () => document.querySelector<HTMLDialogElement>(`#bio-${btn.dataset.bio}`)?.showModal());
+  }
+  for (const card of document.querySelectorAll<HTMLDialogElement>("dialog.card")) {
+    card.addEventListener("click", (e) => { if (e.target === card) card.close(); });
+  }
+</script>
 
 <style>
   /* Photo and bio side by side */
@@ -113,6 +147,35 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").sli
   .teams li { padding: 8px 16px; border: 1px solid color-mix(in srgb, var(--heading) 16%, transparent); border-radius: 999px; font-size: 14.5px; color: var(--heading); }
   .note { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
 
+  /* Each person opens their bio */
+  .open { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: 100%; cursor: pointer; border-radius: 6px; padding: 6px 4px 10px; }
+  .open:focus-visible { outline: 2px solid var(--heading); outline-offset: 4px; }
+  .open .face { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s; }
+  .open:hover .face { transform: scale(1.05); border-color: var(--heading); }
+  .more { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font: 700 10.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); opacity: 0.6; transition: opacity 0.3s; }
+  .more i { font-style: normal; font-size: 14px; }
+  .open:hover .more, .open:focus-visible .more { opacity: 1; }
+
+  /* The bio card */
+  .card {
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: clamp(30px, 5vw, 48px); border: 0; border-radius: 4px;
+    background: var(--navy-deep); color: #d5dce5; text-align: center; box-shadow: 0 30px 80px rgba(8, 12, 18, 0.45);
+  }
+  .card:focus { outline: none; }
+  .card::backdrop { background: rgba(14, 20, 28, 0.62); backdrop-filter: blur(3px); }
+  .card[open] { animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes card-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+  .close { position: absolute; top: 12px; right: 14px; width: 44px; height: 44px; border: 0; background: none; color: #c9d3df; font: 300 30px/1 var(--font-sans); cursor: pointer; }
+  .close:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%; }
+  .card-face { display: block; width: 132px; height: 132px; margin: 0 auto 18px; border-radius: 50%; object-fit: cover; padding: 5px; border: 1px solid rgba(201, 211, 223, 0.5); background-clip: content-box; }
+  .card-face.ini { display: grid; place-items: center; background-color: var(--navy); color: #fff; font: 500 40px/1 var(--font-serif); }
+  .card-role { margin: 0; font: 500 12px/1.5 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: #a9b9cc; }
+  .card h3 { margin: 8px 0 16px; font: 500 clamp(32px, 4vw, 40px)/1.1 var(--font-serif); color: #fff; }
+  .card-bio { margin: 0 auto; max-width: 46ch; font-size: 16px; line-height: 1.75; text-align: left; }
+  .card-bio.soon { text-align: center; font: italic 400 21px/1.4 var(--font-serif); color: #c9d3df; }
+  .card-contact { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid rgba(194, 203, 214, 0.18); }
+  .card-contact a { color: #fff; font: 700 12px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
+
   @media (max-width: 860px) {
     .bio { grid-template-columns: minmax(0, 1fr); }
     .portrait img { max-width: 340px; aspect-ratio: 1; margin: 0 auto; }
@@ -122,5 +185,5 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").sli
     .person { width: 140px; }
     .tier.many .people::before { left: 6%; right: 6%; }
   }
-  @media (prefers-reduced-motion: reduce) { .write i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .write i, .open .face { transition: none; } .card[open] { animation: none; } }
 </style>

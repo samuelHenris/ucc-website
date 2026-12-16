@@ -470,4 +470,13 @@ describe("senior pastor page", () => {
     expect(html.slice(html.indexOf(">Serving<"))).toContain("Sean de Villiers");
     expect(html).toContain("These teams are examples");
   });
+
+  it("opens a bio card for every person in the tree", async () => {
+    const html = (await readDist()).get("senior-pastor/index.html") ?? "";
+    const buttons = [...html.matchAll(/data-bio="([a-z-]+)"/g)].map((m) => m[1]);
+    expect(buttons.length).toBe(7);
+    for (const id of buttons) expect(html, id).toContain(`<dialog class="card" autofocus id="bio-${id}"`);
+    expect(html).toContain("Sean worked with OM on the Doulos Ship");
+    expect(html).toContain("A short bio is coming soon.");
+  });
 });
