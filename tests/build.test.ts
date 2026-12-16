@@ -465,8 +465,11 @@ describe("senior pastor page", () => {
   it("shows Shaun's photo and bio, then the leadership tree from Senior Pastor down to Serving", async () => {
     const html = (await readDist()).get("senior-pastor/index.html") ?? "";
     expect(html).toMatch(/<h1[^>]*>Shaun Rossi</);
-    expect(html).toContain("Shaun serves as senior pastor of UCC.");
-    expect(html).toContain("has recently completed a Ph.D.");
+    expect(html).toContain("Shaun moved to Finland in 2000");
+    expect(html).toContain("Doctor of Ministry (DMin)");
+    // school names are left out of Shaun's bio on request
+    const bio = html.slice(html.indexOf('class="bio"'), html.indexOf('id="leadership"'));
+    for (const school of ["Tampere", "Agricola", "Gateway", "Cambridge"]) expect(bio).not.toContain(school);
     const levels = [...html.matchAll(/<h2 class="level"[^>]*>([^<]+)</g)].map((m) => m[1]);
     expect(levels).toEqual(["Senior Pastor", "Executive Pastor", "Staff", "Serving"]);
     // Sean serves; he is not listed with the staff

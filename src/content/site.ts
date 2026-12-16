@@ -431,7 +431,7 @@ const data: SiteContent = {
     },
     // Bios word for word from ucclife.fi/staff (December 2026); Sunkyung and Oliver have none yet ("Coming soon" there).
     leadership: [
-      { name: "Shaun Rossi", role: "Senior Pastor", congregation: "Espoo and Helsinki", image: "shaun", bio: "Shaun serves as senior pastor of UCC. A native of Connecticut, in the USA, Shaun is married to Katja, and they have five young children. Shaun moved to Tampere, Finland, about 25 years ago, where he entered a degree program in European Studies while planting a church. After, he earned degrees in theology from the U.K. (London, Cambridge, Manchester) and has recently completed a Ph.D. in theology." },
+      { name: "Shaun Rossi", role: "Senior Pastor", congregation: "Espoo and Helsinki", image: "shaun", bio: "A native of Connecticut, USA, Shaun moved to Finland in 2000, where he studied at university and was involved in church planting. He has served as Senior Pastor of UCC for nearly twenty years. Shaun and his wife, Katja, have been married for 22 years and have five children. His passion is to see people grow in Christ, healthy churches established and the next generation of Christian leaders equipped for ministry." },
       { name: "Daniel Ottoson", role: "Executive Pastor", congregation: "Espoo", image: "daniel", email: "daniel@ucclife.fi", bio: "Daniel is the administrative coordinator of UCC Espoo and looks after the executive functions at UCC. Originally from the USA, Daniel moved to Finland with his wife Anne in 2007 after spending two years on the missions field in south Asia. The Ottosons have four children. Daniel has a BA in Theology from Agricola Theological Seminary and has a heart for soulcare and discipleship. He is currently working on a certification in Biblical counseling." },
       { name: "Miriam Brown", role: "Worship Leader and Helsinki Admin Coordinator", congregation: "Helsinki", image: "miriam", email: "miriam@ucclife.fi", bio: "Miriam works for UCC as an administrative coordinator of UCC Helsinki as well as the music coordinator and communications officer for all of UCC. Miriam has a Masters degree in Theological Studies from Agricola Theological Seminary, and is working on a second album. Her first album, titled “Where Else Can I Go” is available online on all the usual platforms." },
       { name: "Sunkyung Sommarberg", role: "Adult Ministries Coordinator" },
@@ -451,15 +451,16 @@ const data: SiteContent = {
     image: "shaun",
     kicker: "Senior Pastor",
     line: "Senior pastor of UCC, Espoo and Helsinki",
-    // Words from ucclife.fi/staff (December 2026); only "complete" corrected to "completed".
+    // Bio supplied for the site, December 2026; school names left out on request.
     bio: [
-      "Shaun serves as senior pastor of UCC. A native of Connecticut, in the USA, Shaun is married to Katja, and they have five young children. Shaun moved to Tampere, Finland, about 25 years ago, where he entered a degree program in European Studies while planting a church.",
-      "After, he earned degrees in theology from the U.K. (London, Cambridge, Manchester) and has recently completed a Ph.D. in theology. In addition to his primary responsibility as Senior pastor of UCC, Shaun is the Dean of Agricola Theological Seminary, serves as an adjunct faculty member at a couple of other seminaries in Europe, and recently stepped down as the European director of church planting for Operation Mobilisation.",
+      "A native of Connecticut, USA, Shaun moved to Finland in 2000, where he studied at university and was involved in church planting. He has served as Senior Pastor of UCC for nearly twenty years. Shaun and his wife, Katja, have been married for 22 years and have five children.",
+      "Shaun earned degrees in theology in the United Kingdom and holds a PhD in Theology and a Doctor of Ministry (DMin). Alongside his pastoral responsibilities, he serves as a seminary dean and senior lecturer, and as an adjunct professor in the USA. He previously served as European Director of Church Planting for Operation Mobilisation.",
+      "His passion is to see people grow in Christ, healthy churches established and the next generation of Christian leaders equipped for ministry.",
     ],
     facts: [
-      { label: "In Finland", value: "About 25 years" },
-      { label: "Studied", value: "London, Cambridge, Manchester" },
-      { label: "Also", value: "Dean, Agricola Theological Seminary" },
+      { label: "In Finland", value: "Since 2000" },
+      { label: "At UCC", value: "Nearly twenty years" },
+      { label: "Degrees", value: "PhD in Theology, DMin" },
     ],
     write: { label: "Write to Shaun", href: "/contact/#write" },
     // EXAMPLE verse until the church chooses one (ESV wording).
