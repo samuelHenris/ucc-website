@@ -29,7 +29,26 @@ const rays = (from: number, to: number, step: number, r1: number, r2: number, r2
     const r = i % 2 ? r2alt : r2;
     return `M${(r1 * Math.cos(a)).toFixed(1)} ${(r1 * Math.sin(a)).toFixed(1)}L${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
   }).join("");
-const sunRays = rays(-180, 0, 12, 18, 33, 27);
+const sunRays = rays(-180, 0, 7.5, 17, 33, 26);
+
+/* Each pair of circles crosses twice. Like a woven knot, one band passes over at the first
+   crossing and the other band at the second. */
+const crossings = [[0, 1], [1, 2], [2, 0]].flatMap(([i, j]) => {
+  const a = discs[i], b = discs[j];
+  const dx = b.cx - a.cx, dy = b.cy - a.cy, d = Math.hypot(dx, dy);
+  const h = Math.sqrt(R * R - (d / 2) ** 2);
+  const mx = a.cx + dx / 2, my = a.cy + dy / 2;
+  const points = [[mx - (dy / d) * h, my + (dx / d) * h], [mx + (dy / d) * h, my - (dx / d) * h]];
+  return points.map(([x, y], k) => {
+    const over = discs[k === 0 ? i : j];
+    return { over, angle: Math.atan2(y - over.cy, x - over.cx) };
+  });
+});
+/* A short piece of a circle's band around one angle. */
+const arc = (c: { cx: number; cy: number }, r: number, angle: number, spread: number) => {
+  const p = (t: number) => `${(c.cx + r * Math.cos(t)).toFixed(2)} ${(c.cy + r * Math.sin(t)).toFixed(2)}`;
+  return `M${p(angle - spread)}A${r} ${r} 0 0 1 ${p(angle + spread)}`;
+};
 const globeRays = rays(-155, -25, 13, 25, 32, 29);
 ---
 <section id="who-we-are" class="section who" aria-labelledby="who-title">
@@ -41,66 +60,95 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
 
     <svg class="venn" viewBox="0 0 654 622" aria-hidden="true">
       <defs>
-        <linearGradient id="who-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f3e3bd" />
-          <stop offset="0.5" stop-color="#d6b97f" />
-          <stop offset="1" stop-color="#a98a55" />
+        {/* Champagne gold, catching light at the top left like a metal band */}
+        <linearGradient id="who-gold" x1="0" y1="0" x2="0.9" y2="1">
+          <stop offset="0" stop-color="#f6ead0" />
+          <stop offset="0.45" stop-color="#d9c398" />
+          <stop offset="1" stop-color="#a48d63" />
         </linearGradient>
-        <radialGradient id="who-glass" cx="0.4" cy="0.3" r="0.8">
-          <stop offset="0" stop-color="#3a5170" stop-opacity="0.55" />
-          <stop offset="1" stop-color="#1f2d3f" stop-opacity="0.5" />
+        {/* Each disc is glass: lighter at the top, deeper at the bottom */}
+        <linearGradient id="who-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a6282" stop-opacity="0.42" />
+          <stop offset="1" stop-color="#2a3b52" stop-opacity="0.34" />
+        </linearGradient>
+        {/* A soft shadow just inside the rim, so the discs look domed */}
+        <radialGradient id="who-rim" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.82" stop-color="#0b111a" stop-opacity="0" />
+          <stop offset="0.97" stop-color="#0b111a" stop-opacity="0.26" />
+          <stop offset="1" stop-color="#0b111a" stop-opacity="0.38" />
         </radialGradient>
-        <radialGradient id="who-heart" cx="0.5" cy="0.45" r="0.6">
-          <stop offset="0" stop-color="#1d2c44" />
-          <stop offset="1" stop-color="#121b2a" />
+        {/* A faint sheen on the upper left */}
+        <radialGradient id="who-sheen" cx="0.32" cy="0.2" r="0.6">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.07" />
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="who-heart" cx="0.5" cy="0.35" r="0.75">
+          <stop offset="0" stop-color="#1a2a44" />
+          <stop offset="1" stop-color="#0f1828" />
         </radialGradient>
         {discs.map((d, i) => <clipPath id={`who-clip-${i}`}><circle cx={d.cx} cy={d.cy} r={R} /></clipPath>)}
       </defs>
 
-      {/* Glass discs: where two overlap the colour deepens into a lighter blue */}
-      {discs.map((d, i) => <circle class={`disc disc-${i}`} cx={d.cx} cy={d.cy} r={R} fill="url(#who-glass)" />)}
+      {discs.map((d, i) => (
+        <g class={`disc disc-${i}`}>
+          <circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-glass)" />
+          <circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-sheen)" />
+        </g>
+      ))}
 
-      {/* The heart, where all three meet: dark, with the cross and "United" */}
+      {/* The heart, where all three meet: deep navy, with the cross and "United" */}
       <g clip-path="url(#who-clip-0)"><g clip-path="url(#who-clip-1)">
         <rect x="0" y="0" width="654" height="622" fill="url(#who-heart)" clip-path="url(#who-clip-2)" />
       </g></g>
 
-      {/* Fine gold rings: a strong outer line and a faint inner one */}
-      <g fill="none" stroke="url(#who-gold)">
+      {discs.map((d) => <circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-rim)" />)}
+
+      {/* Gold bands: two fine lines with a dark gap between them */}
+      <g fill="none">
         {discs.map((d, i) => (
           <g class={`ring ring-${i}`}>
-            <circle cx={d.cx} cy={d.cy} r={R} stroke-width="2.2" />
-            <circle cx={d.cx} cy={d.cy} r={R - 7} stroke-width="0.9" opacity="0.5" />
+            <circle cx={d.cx} cy={d.cy} r={R - 3} stroke="#0d141f" stroke-width="6" opacity="0.55" />
+            <circle cx={d.cx} cy={d.cy} r={R} stroke="url(#who-gold)" stroke-width="2.2" />
+            <circle cx={d.cx} cy={d.cy} r={R - 5.5} stroke="url(#who-gold)" stroke-width="1.1" opacity="0.85" />
+          </g>
+        ))}
+        {/* Where two bands cross, one passes over the other, with a thin shadow either side */}
+        {crossings.map((c) => (
+          <g>
+            <path d={arc(c.over, R - 2.75, c.angle, 0.075)} stroke="#0b111b" stroke-width="13" opacity="0.92" />
+            <path d={arc(c.over, R, c.angle, 0.085)} stroke="url(#who-gold)" stroke-width="2.2" />
+            <path d={arc(c.over, R - 5.5, c.angle, 0.085)} stroke="url(#who-gold)" stroke-width="1.1" opacity="0.85" />
           </g>
         ))}
       </g>
 
-      <g class="art" fill="none" stroke="url(#who-gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <g class="art" fill="none" stroke="url(#who-gold)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
         {/* Christ: an open Bible under a rising sun */}
         <g transform={`translate(${spots[0].x} ${spots[0].icon}) scale(${spots[0].scale})`}>
-          <path d={sunRays} stroke-width="1.2" />
-          <path d="M-13 1A13 13 0 0 1 13 1" />
-          <path d="M0 6C-10 0-25 0-35 4V27C-25 23-10 23 0 29C10 23 25 23 35 27V4C25 0 10 0 0 6Z" />
+          <path d={sunRays} stroke-width="0.9" />
+          <path d="M-12 2A12 12 0 0 1 12 2" stroke-width="1.4" />
+          <path d="M-9 2A9 9 0 0 1 9 2" stroke-width="0.8" />
+          <path d="M0 6C-10 0-25 0-35 4V27C-25 23-10 23 0 29C10 23 25 23 35 27V4C25 0 10 0 0 6Z" stroke-width="1.5" />
           <path d="M0 6V29" />
-          <path d="M-38 29C-26 26-10 27 0 32C10 27 26 26 38 29" />
-          <path d="M-30 11C-22 8.5-12 9-5 12M-30 16C-22 13.5-12 14-5 17M-30 21C-22 18.5-12 19-5 22M5 12C12 9 22 8.5 30 11M5 17C12 14 22 13.5 30 16M5 22C12 19 22 18.5 30 21" stroke-width="1.1" />
+          <path d="M-38 29C-26 26-10 27 0 32C10 27 26 26 38 29" stroke-width="1.5" />
+          <path d="M-30 10.5C-22 8-12 8.5-5 11.5M-30 15C-22 12.5-12 13-5 16M-30 19.5C-22 17-12 17.5-5 20.5M-30 24C-22 21.5-12 22-5 25M5 11.5C12 8.5 22 8 30 10.5M5 16C12 13 22 12.5 30 15M5 20.5C12 17.5 22 17 30 19.5M5 25C12 22 22 21.5 30 24" stroke-width="0.8" />
         </g>
 
-        {/* Community: three people around one table */}
-        <g transform={`translate(${spots[1].x} ${spots[1].icon}) scale(${spots[1].scale})`}>
-          <circle cx="-18" cy="-12" r="6.5" />
-          <circle cx="18" cy="-12" r="6.5" />
-          <circle cx="0" cy="-17" r="8" />
-          <path d="M-31 12C-31 1-25-2-18-2C-14-2-11-1-9 1" />
-          <path d="M31 12C31 1 25-2 18-2C14-2 11-1 9 1" />
-          <path d="M-13 12C-13 0-7-5 0-5C7-5 13 0 13 12" />
-          <path d="M-38 14H38M-36 19H36M-31 19V30M31 19V30" />
+        {/* Community: three people behind one table */}
+        <g transform={`translate(${spots[1].x} ${spots[1].icon}) scale(${spots[1].scale})`} stroke-width="1.5">
+          <circle cx="-19" cy="-11" r="6.5" />
+          <circle cx="19" cy="-11" r="6.5" />
+          <circle cx="0" cy="-16" r="7.5" />
+          <path d="M-32 12V6C-32-1-27-3-19-3C-14-3-11-2-9 0" />
+          <path d="M32 12V6C32-1 27-3 19-3C14-3 11-2 9 0" />
+          <path d="M-13 12V3C-13-3-8-6 0-6C8-6 13-3 13 3V12" />
+          <path d="M-39 12C-26 15 26 15 39 12M-38 12V17C-26 20 26 20 38 17V12M-32 18.5V28M32 18.5V28" />
         </g>
 
         {/* Creation: the world, with light coming over it */}
         <g transform={`translate(${spots[2].x} ${spots[2].icon}) scale(${spots[2].scale})`}>
-          <path d={globeRays} stroke-width="1.2" />
-          <circle cx="0" cy="6" r="20" />
+          <path d={globeRays} stroke-width="0.9" />
+          <circle cx="0" cy="6" r="20" stroke-width="1.5" />
           <ellipse cx="0" cy="6" rx="9" ry="20" />
           <path d="M0-14V26M-20 6H20M-17.3-4H17.3M-17.3 16H17.3" />
         </g>
@@ -113,7 +161,7 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
             <text class="tag" x={spots[i].x} y={spots[i].line}>{it.tagline}</text>
           </g>
         ))}
-        <path class="cross" d="M324.5 287h5v11h10v5h-10v26h-5v-26h-10v-5h10z" fill="url(#who-gold)" />
+        <path class="cross" d="M325 288h4v11h9v4h-9v25h-4v-25h-9v-4h9z" fill="url(#who-gold)" />
         <text class="centre" x="327" y="364">{centre}</text>
       </g>
     </svg>
@@ -132,7 +180,7 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
 </section>
 
 <style>
-  .who { --gold: #d8bd8a; --rule: rgba(194, 203, 214, 0.18); background: var(--navy-deep); color: #d5dce5; text-align: left; }
+  .who { --gold: #dcc495; --rule: rgba(194, 203, 214, 0.18); background: var(--navy-deep); color: #d5dce5; text-align: left; }
   .inner {
     max-width: 1280px; margin: 0 auto; display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -159,7 +207,7 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   .more:hover i { transform: translateX(5px); }
 
   /* Words inside the circles */
-  .name { font: 500 42px/1 var(--font-serif); fill: #fbf8f1; }
+  .name { font: 500 42px/1 var(--font-serif); fill: #f7f3ea; }
   .tag { font: 400 15.5px/1 var(--font-sans); fill: #d5dce5; }
   .centre { font: 500 22px/1 var(--font-serif); letter-spacing: 0.16em; text-transform: uppercase; fill: var(--gold); }
 
