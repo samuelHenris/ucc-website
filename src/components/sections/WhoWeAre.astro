@@ -44,6 +44,9 @@ const crossings = [[0, 1], [1, 2], [2, 0]].flatMap(([i, j]) => {
     return { over, angle: Math.atan2(y - over.cy, x - over.cx) };
   });
 });
+/* Opening animation: every circle starts at the shared centre point and moves out to its place. */
+const centroid = { x: 327, y: (discs[0].cy + discs[1].cy + discs[2].cy) / 3 };
+const move = (i: number) => `--dx: ${(centroid.x - discs[i].cx).toFixed(1)}px; --dy: ${(centroid.y - discs[i].cy).toFixed(1)}px`;
 /* A short piece of a circle's band around one angle. */
 const arc = (c: { cx: number; cy: number }, r: number, angle: number, spread: number) => {
   const p = (t: number) => `${(c.cx + r * Math.cos(t)).toFixed(2)} ${(c.cy + r * Math.sin(t)).toFixed(2)}`;
@@ -58,73 +61,83 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
       <p class="lead">{leadA}{leadB && <><br class="br" /> {leadB}</>}</p>
     </header>
 
-    <svg class="venn" viewBox="0 0 654 622" aria-hidden="true">
+    <svg class="venn" viewBox="0 0 654 622" aria-hidden="true" shape-rendering="geometricPrecision">
       <defs>
-        {/* Champagne gold, catching light at the top left like a metal band */}
-        <linearGradient id="who-gold" x1="0" y1="0" x2="0.9" y2="1">
-          <stop offset="0" stop-color="#f6ead0" />
-          <stop offset="0.45" stop-color="#d9c398" />
-          <stop offset="1" stop-color="#a48d63" />
+        {/* Silver-white bands in UCC's own colours. A soft light travels slowly around each one. */}
+        <linearGradient id="who-band" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="0.3" stop-color="#c9d3df" />
+          <stop offset="0.62" stop-color="#7f91a8" />
+          <stop offset="1" stop-color="#dfe6ee" />
+          <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="18s" repeatCount="indefinite" />
         </linearGradient>
-        {/* Each disc is glass: lighter at the top, deeper at the bottom */}
+        {/* The icons and the cross: still silver, light at the top */}
+        <linearGradient id="who-silver" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset="1" stop-color="#b4c1d0" />
+        </linearGradient>
         <linearGradient id="who-glass" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#4a6282" stop-opacity="0.42" />
-          <stop offset="1" stop-color="#2a3b52" stop-opacity="0.34" />
+          <stop offset="0" stop-color="#5a7393" stop-opacity="0.34" />
+          <stop offset="1" stop-color="#314660" stop-opacity="0.3" />
         </linearGradient>
-        {/* A soft shadow just inside the rim, so the discs look domed */}
         <radialGradient id="who-rim" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0.82" stop-color="#0b111a" stop-opacity="0" />
-          <stop offset="0.97" stop-color="#0b111a" stop-opacity="0.26" />
-          <stop offset="1" stop-color="#0b111a" stop-opacity="0.38" />
+          <stop offset="0.8" stop-color="#0b111a" stop-opacity="0" />
+          <stop offset="1" stop-color="#0b111a" stop-opacity="0.3" />
         </radialGradient>
-        {/* A faint sheen on the upper left */}
-        <radialGradient id="who-sheen" cx="0.32" cy="0.2" r="0.6">
-          <stop offset="0" stop-color="#ffffff" stop-opacity="0.07" />
+        <radialGradient id="who-sheen" cx="0.32" cy="0.18" r="0.65">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.06" />
           <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
         </radialGradient>
         <radialGradient id="who-heart" cx="0.5" cy="0.35" r="0.75">
-          <stop offset="0" stop-color="#1a2a44" />
-          <stop offset="1" stop-color="#0f1828" />
+          <stop offset="0" stop-color="#1b2a40" />
+          <stop offset="1" stop-color="#101826" />
         </radialGradient>
+        <filter id="who-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8" /></filter>
+        <filter id="who-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
         {discs.map((d, i) => <clipPath id={`who-clip-${i}`}><circle cx={d.cx} cy={d.cy} r={R} /></clipPath>)}
       </defs>
 
+      {/* Layer by layer; each circle's pieces carry its start offset (--dx, --dy) for the opening animation */}
       {discs.map((d, i) => (
-        <g class={`disc disc-${i}`}>
+        <g class={`m disc disc-${i}`} style={move(i)}>
           <circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-glass)" />
           <circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-sheen)" />
         </g>
       ))}
 
-      {/* The heart, where all three meet: deep navy, with the cross and "United" */}
-      <g clip-path="url(#who-clip-0)"><g clip-path="url(#who-clip-1)">
-        <rect x="0" y="0" width="654" height="622" fill="url(#who-heart)" clip-path="url(#who-clip-2)" />
-      </g></g>
-
-      {discs.map((d) => <circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-rim)" />)}
-
-      {/* Gold bands: two fine lines with a dark gap between them */}
-      <g fill="none">
-        {discs.map((d, i) => (
-          <g class={`ring ring-${i}`}>
-            <circle cx={d.cx} cy={d.cy} r={R - 3} stroke="#0d141f" stroke-width="6" opacity="0.55" />
-            <circle cx={d.cx} cy={d.cy} r={R} stroke="url(#who-gold)" stroke-width="2.2" />
-            <circle cx={d.cx} cy={d.cy} r={R - 5.5} stroke="url(#who-gold)" stroke-width="1.1" opacity="0.85" />
-          </g>
-        ))}
-        {/* Where two bands cross, one passes over the other, with a thin shadow either side */}
-        {crossings.map((c) => (
-          <g>
-            <path d={arc(c.over, R - 2.75, c.angle, 0.075)} stroke="#0b111b" stroke-width="13" opacity="0.92" />
-            <path d={arc(c.over, R, c.angle, 0.085)} stroke="url(#who-gold)" stroke-width="2.2" />
-            <path d={arc(c.over, R - 5.5, c.angle, 0.085)} stroke="url(#who-gold)" stroke-width="1.1" opacity="0.85" />
-          </g>
-        ))}
+      <g class="late heart">
+        <g clip-path="url(#who-clip-0)"><g clip-path="url(#who-clip-1)">
+          <rect x="0" y="0" width="654" height="622" fill="url(#who-heart)" clip-path="url(#who-clip-2)" />
+        </g></g>
       </g>
 
-      <g class="art" fill="none" stroke="url(#who-gold)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
-        {/* Christ: an open Bible under a rising sun */}
-        <g transform={`translate(${spots[0].x} ${spots[0].icon}) scale(${spots[0].scale})`}>
+      {discs.map((d, i) => <g class="m" style={move(i)}><circle cx={d.cx} cy={d.cy} r={R} fill="url(#who-rim)" /></g>)}
+
+      <g fill="none">
+        {discs.map((d, i) => (
+          <g class={`m ring ring-${i}`} style={move(i)}>
+            <g transform={`rotate(-90 ${d.cx} ${d.cy})`}>
+              <circle class="draw" cx={d.cx} cy={d.cy} r={R - 2.75} stroke="#0d141f" stroke-width="5.5" opacity="0.4" pathLength="1" />
+              <circle class="draw" cx={d.cx} cy={d.cy} r={R} stroke="url(#who-band)" stroke-width="2" pathLength="1" />
+              <circle class="draw" cx={d.cx} cy={d.cy} r={R - 5.5} stroke="url(#who-band)" stroke-width="1" opacity="0.8" pathLength="1" />
+            </g>
+          </g>
+        ))}
+        {/* Where two bands cross, one passes over the other with a soft shadow */}
+        <g class="late cross-over">
+          {crossings.map((c) => (
+            <g>
+              <path d={arc(c.over, R - 2.75, c.angle, 0.07)} stroke="#0a1019" stroke-width="10" opacity="0.8" filter="url(#who-soft)" />
+              <path d={arc(c.over, R - 2.75, c.angle, 0.085)} stroke="#1a2433" stroke-width="5.5" />
+              <path d={arc(c.over, R, c.angle, 0.085)} stroke="url(#who-band)" stroke-width="2" />
+              <path d={arc(c.over, R - 5.5, c.angle, 0.085)} stroke="url(#who-band)" stroke-width="1" opacity="0.8" />
+            </g>
+          ))}
+        </g>
+      </g>
+
+      <g class="art" fill="none" stroke="url(#who-silver)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <g class="pop p0"><g transform={`translate(${spots[0].x} ${spots[0].icon}) scale(${spots[0].scale})`}>
           <path d={sunRays} stroke-width="0.9" />
           <path d="M-12 2A12 12 0 0 1 12 2" stroke-width="1.4" />
           <path d="M-9 2A9 9 0 0 1 9 2" stroke-width="0.8" />
@@ -132,10 +145,8 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
           <path d="M0 6V29" />
           <path d="M-38 29C-26 26-10 27 0 32C10 27 26 26 38 29" stroke-width="1.5" />
           <path d="M-30 10.5C-22 8-12 8.5-5 11.5M-30 15C-22 12.5-12 13-5 16M-30 19.5C-22 17-12 17.5-5 20.5M-30 24C-22 21.5-12 22-5 25M5 11.5C12 8.5 22 8 30 10.5M5 16C12 13 22 12.5 30 15M5 20.5C12 17.5 22 17 30 19.5M5 25C12 22 22 21.5 30 24" stroke-width="0.8" />
-        </g>
-
-        {/* Community: three people behind one table */}
-        <g transform={`translate(${spots[1].x} ${spots[1].icon}) scale(${spots[1].scale})`} stroke-width="1.5">
+        </g></g>
+        <g class="pop p1"><g transform={`translate(${spots[1].x} ${spots[1].icon}) scale(${spots[1].scale})`} stroke-width="1.5">
           <circle cx="-19" cy="-11" r="6.5" />
           <circle cx="19" cy="-11" r="6.5" />
           <circle cx="0" cy="-16" r="7.5" />
@@ -143,26 +154,27 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
           <path d="M32 12V6C32-1 27-3 19-3C14-3 11-2 9 0" />
           <path d="M-13 12V3C-13-3-8-6 0-6C8-6 13-3 13 3V12" />
           <path d="M-39 12C-26 15 26 15 39 12M-38 12V17C-26 20 26 20 38 17V12M-32 18.5V28M32 18.5V28" />
-        </g>
-
-        {/* Creation: the world, with light coming over it */}
-        <g transform={`translate(${spots[2].x} ${spots[2].icon}) scale(${spots[2].scale})`}>
+        </g></g>
+        <g class="pop p2"><g transform={`translate(${spots[2].x} ${spots[2].icon}) scale(${spots[2].scale})`}>
           <path d={globeRays} stroke-width="0.9" />
           <circle cx="0" cy="6" r="20" stroke-width="1.5" />
           <ellipse cx="0" cy="6" rx="9" ry="20" />
           <path d="M0-14V26M-20 6H20M-17.3-4H17.3M-17.3 16H17.3" />
-        </g>
+        </g></g>
       </g>
 
       <g class="names" text-anchor="middle">
         {items.map((it, i) => (
-          <g>
+          <g class={`pop p${i}`}>
             <text class="name" x={spots[i].x} y={spots[i].title}>{it.title}</text>
             <text class="tag" x={spots[i].x} y={spots[i].line}>{it.tagline}</text>
           </g>
         ))}
-        <path class="cross" d="M325 288h4v11h9v4h-9v25h-4v-25h-9v-4h9z" fill="url(#who-gold)" />
-        <text class="centre" x="327" y="364">{centre}</text>
+        <g class="pop pc">
+          <path class="glow" d="M325 288h4v11h9v4h-9v25h-4v-25h-9v-4h9z" fill="#ffffff" filter="url(#who-glow)" />
+          <path d="M325 288h4v11h9v4h-9v25h-4v-25h-9v-4h9z" fill="url(#who-silver)" />
+          <text class="centre" x="327" y="364">{centre}</text>
+        </g>
       </g>
     </svg>
 
@@ -180,7 +192,7 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
 </section>
 
 <style>
-  .who { --gold: #dcc495; --rule: rgba(194, 203, 214, 0.18); background: var(--navy-deep); color: #d5dce5; text-align: left; }
+  .who { --accent: #a9b9cc; --rule: rgba(194, 203, 214, 0.18); background: var(--navy-deep); color: #d5dce5; text-align: left; }
   .inner {
     max-width: 1280px; margin: 0 auto; display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -192,8 +204,8 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   .list { grid-area: list; }
 
   /* "—— WHO WE ARE" */
-  .label { display: flex; align-items: center; gap: 18px; margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
-  .label::before { content: ""; width: 46px; height: 1px; background: var(--gold); }
+  .label { display: flex; align-items: center; gap: 18px; margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+  .label::before { content: ""; width: 46px; height: 1px; background: var(--accent); }
   .lead { margin: 22px 0 0; font: italic 400 clamp(30px, 2.9vw, 44px)/1.15 var(--font-serif); color: var(--white); }
   .lead .br { display: none; }
 
@@ -202,34 +214,77 @@ const globeRays = rays(-155, -25, 13, 25, 32, 29);
   .item h3 { margin: 0; font: 500 clamp(25px, 2.1vw, 30px)/1.2 var(--font-serif); color: var(--white); }
   .item p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.7; color: #cdd5df; }
   .item .tagline { display: none; }
-  .more { display: inline-flex; gap: 14px; align-items: center; margin-top: 30px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); text-decoration: none; }
+  .more { display: inline-flex; gap: 14px; align-items: center; margin-top: 30px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--white); text-decoration: none; }
   .more i { font-style: normal; font-size: 18px; transition: transform 0.4s; }
   .more:hover i { transform: translateX(5px); }
 
   /* Words inside the circles */
-  .name { font: 500 42px/1 var(--font-serif); fill: #f7f3ea; }
-  .tag { font: 400 15.5px/1 var(--font-sans); fill: #d5dce5; }
-  .centre { font: 500 22px/1 var(--font-serif); letter-spacing: 0.16em; text-transform: uppercase; fill: var(--gold); }
+  .name { font: 500 42px/1 var(--font-serif); fill: #ffffff; }
+  .tag { font: 400 15.5px/1 var(--font-sans); fill: #cdd5df; }
+  .centre { font: 500 22px/1 var(--font-serif); letter-spacing: 0.16em; text-transform: uppercase; fill: #d5dde7; }
+  .glow { opacity: 0.35; }
 
-  /* Pointing at a paragraph lights up its circle */
-  .disc, .ring { transition: opacity 0.5s, filter 0.5s; }
+  /* Pointing at a circle, or at its paragraph, lights it up */
+  .disc, .ring { transition: filter 0.6s ease; }
+  .disc:hover,
   .who:has(.item:nth-child(1):hover) .disc-0,
   .who:has(.item:nth-child(2):hover) .disc-1,
-  .who:has(.item:nth-child(3):hover) .disc-2 { filter: brightness(1.35); }
-  .who:has(.item:nth-child(1):hover) .ring-0,
-  .who:has(.item:nth-child(2):hover) .ring-1,
-  .who:has(.item:nth-child(3):hover) .ring-2 { filter: drop-shadow(0 0 6px rgba(216, 189, 138, 0.55)); }
+  .who:has(.item:nth-child(3):hover) .disc-2 { filter: brightness(1.3); }
+  .who:has(.disc-0:hover) .ring-0, .who:has(.item:nth-child(1):hover) .ring-0,
+  .who:has(.disc-1:hover) .ring-1, .who:has(.item:nth-child(2):hover) .ring-1,
+  .who:has(.disc-2:hover) .ring-2, .who:has(.item:nth-child(3):hover) .ring-2 { filter: drop-shadow(0 0 6px rgba(201, 211, 223, 0.5)); }
+
+  /* Opening: the three circles start as one, then part into Christ, Community and Creation
+     while their bands draw themselves. Then the centre, the icons and the names appear. */
+  .who.anim .m { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.94); transform-box: view-box; transform-origin: 327px 346px; }
+  .who.anim .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .who.anim .late, .who.anim .pop { opacity: 0; }
+  .who.anim .pop { transform: translateY(10px); }
+  .who.anim.in .m {
+    opacity: 1; transform: none;
+    transition: opacity 0.9s ease, transform 2s cubic-bezier(0.65, 0, 0.25, 1) 0.6s;
+  }
+  .who.anim.in .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0, 0.2, 1) 0.1s; }
+  .who.anim.in .late { opacity: 1; transition: opacity 1s ease 2.4s; }
+  .who.anim.in .pop { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .who.anim.in .p0 { transition-delay: 2.5s; }
+  .who.anim.in .p1 { transition-delay: 2.7s; }
+  .who.anim.in .p2 { transition-delay: 2.9s; }
+  .who.anim.in .pc { transition-delay: 3.2s; }
+  .who.anim.in .glow { animation: who-glow 2.8s ease 3.2s both; }
+  @keyframes who-glow { 0% { opacity: 0; } 40% { opacity: 0.9; } 100% { opacity: 0.35; } }
 
   @media (max-width: 900px) {
     .inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "venn" "list"; grid-template-rows: auto; }
     .head { text-align: center; }
     .label { justify-content: center; }
-    .label::after { content: ""; width: 46px; height: 1px; background: var(--gold); }
+    .label::after { content: ""; width: 46px; height: 1px; background: var(--accent); }
     .lead .br { display: inline; }
     .venn { max-width: 470px; margin-top: 34px; }
     .tag { display: none; }
     .list { margin-top: 36px; }
-    .item .tagline { display: block; margin-top: 4px; font: italic 400 22px/1.3 var(--font-serif); color: var(--gold); }
+    .item .tagline { display: block; margin-top: 4px; font: italic 400 22px/1.3 var(--font-serif); color: var(--accent); }
   }
   @media (prefers-reduced-motion: reduce) { .disc, .ring, .more i { transition: none; } }
 </style>
+
+<script>
+  /* Play the opening once, when the circles come into view. Without JavaScript, or for
+     people who ask for less motion, everything simply shows in its final place. */
+  const who = document.querySelector<HTMLElement>(".who");
+  const svg = who?.querySelector<SVGSVGElement>(".venn");
+  if (who && svg) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      svg.pauseAnimations();
+    } else if ("IntersectionObserver" in window) {
+      who.classList.add("anim");
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          requestAnimationFrame(() => who.classList.add("in"));
+          io.disconnect();
+        }
+      }, { threshold: 0.35 });
+      io.observe(svg);
+    }
+  }
+</script>
