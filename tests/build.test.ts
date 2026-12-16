@@ -43,7 +43,8 @@ describe("home page", () => {
     expect(hero).not.toContain("forming disciples in community");
     expect(hero).not.toContain("One family, two congregations");
     expect((hero.match(/class="btn /g) ?? []).length).toBe(4);
-    for (const label of ["Visit", "Watch live", "Give", "Contact"]) expect(hero, label).toContain(`>${label}</a>`);
+    for (const label of ["Visit", "Watch live", "Give", "Senior Pastor"]) expect(hero, label).toContain(`>${label}</a>`);
+    expect(hero).toContain('href="/ucc-website/senior-pastor/"');
     // The slideshow's controls sit at the bottom instead of the scroll cue.
     expect(hero).toMatch(/data-slides-pause/);
     expect(html).not.toContain('id="sunday"');
@@ -452,5 +453,21 @@ describe("bulletin song reader", () => {
     expect(html).toContain("data-reader");
     expect(html).toMatch(/<details[^>]*data-song/);
     for (const t of ['data-r-size="1"', 'data-r-size="-1"', 'data-r-go="1"', "Screen stays on"]) expect(html, t).toContain(t);
+  });
+});
+
+describe("senior pastor page", () => {
+  it("shows Shaun's photo and bio, then the leadership tree from Senior Pastor down to Serving", async () => {
+    const html = (await readDist()).get("senior-pastor/index.html") ?? "";
+    expect(html).toMatch(/<h1[^>]*>Shaun Rossi</);
+    expect(html).toContain("Shaun serves as senior pastor of UCC.");
+    expect(html).toContain("has recently completed a Ph.D.");
+    const levels = [...html.matchAll(/<h2 class="level"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    expect(levels).toEqual(["Senior Pastor", "Executive Pastor", "Staff", "Serving"]);
+    // Sean serves; he is not listed with the staff
+    const staff = html.slice(html.indexOf(">Staff<"), html.indexOf(">Serving<"));
+    expect(staff).not.toContain("Sean de Villiers");
+    expect(html.slice(html.indexOf(">Serving<"))).toContain("Sean de Villiers");
+    expect(html).toContain("These teams are examples");
   });
 });

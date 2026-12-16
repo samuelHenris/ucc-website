@@ -44,6 +44,7 @@ const data: SiteContent = {
           { label: "Statement of faith", href: "/beliefs/" },
           { label: "Our story", href: "/about/#story" },
           { label: "Leadership", href: "/about/#leadership" },
+          { label: "Senior Pastor", href: "/senior-pastor/" },
           { label: "Membership", href: "/membership/" },
           { label: "Contact us", href: "/contact/" },
         ],
@@ -442,6 +443,30 @@ const data: SiteContent = {
       { title: "For children", text: "Espoo has Sunday school during the sermon for ages 3 to grade 6 and a nursery for under-3s. Helsinki has a nursery and a Sunday school class." },
       { title: "The service", text: "Singing, prayer, Bible reading and a sermon that explains a passage of Scripture. It lasts about an hour and a half." },
       { title: "Afterwards", text: "Stay for coffee and light refreshments. We would love to meet you." },
+    ],
+  },
+  pastor: {
+    name: "Shaun Rossi",
+    image: "shaun",
+    kicker: "Senior Pastor",
+    line: "Senior pastor of UCC, Espoo and Helsinki",
+    // Words from ucclife.fi/staff (December 2026); only "complete" corrected to "completed".
+    bio: [
+      "Shaun serves as senior pastor of UCC. A native of Connecticut, in the USA, Shaun is married to Katja, and they have five young children. Shaun moved to Tampere, Finland, about 25 years ago, where he entered a degree program in European Studies while planting a church.",
+      "After, he earned degrees in theology from the U.K. (London, Cambridge, Manchester) and has recently completed a Ph.D. in theology. In addition to his primary responsibility as Senior pastor of UCC, Shaun is the Dean of Agricola Theological Seminary, serves as an adjunct faculty member at a couple of other seminaries in Europe, and recently stepped down as the European director of church planting for Operation Mobilisation.",
+    ],
+    facts: [
+      { label: "In Finland", value: "About 25 years" },
+      { label: "Studied", value: "London, Cambridge, Manchester" },
+      { label: "Also", value: "Dean, Agricola Theological Seminary" },
+    ],
+    write: { label: "Write to Shaun", href: "/contact/#write" },
+    tiers: [
+      { label: "Senior Pastor", people: ["Shaun Rossi"] },
+      { label: "Executive Pastor", people: ["Daniel Ottoson"] },
+      { label: "Staff", people: ["Miriam Brown", "Sunkyung Sommarberg", "Oliver Salonen", "Valtteri Kärkkäinen"] },
+      // Teams are EXAMPLES until the church sends the real list.
+      { label: "Serving", people: ["Sean de Villiers"], teams: { value: ["Elders", "Deacons", "Life group leaders", "Sunday school teachers", "Music team", "Welcome team", "Tech and livestream"], placeholder: true } },
     ],
   },
   giving: {

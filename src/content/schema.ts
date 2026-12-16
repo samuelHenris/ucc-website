@@ -185,6 +185,23 @@ export const siteSchema = z.object({
     })),
     visitors: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })),
   }),
+  /** The Senior Pastor page: his photo and bio (words from ucclife.fi/staff), then how UCC is led,
+      from the Senior Pastor down to those serving. People are named here and looked up in about.leadership. */
+  pastor: z.object({
+    name: z.string().min(1),
+    image: mediaIdSchema,
+    kicker: z.string().min(1),
+    line: z.string().min(1),
+    bio: z.array(z.string().min(1)).min(1),
+    facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).max(4),
+    write: z.object({ label: z.string().min(1), href: z.string().min(1) }),
+    tiers: z.array(z.object({
+      label: z.string().min(1),
+      people: z.array(z.string().min(1)),
+      /** Teams listed under a tier; placeholder until the church sends the real list. */
+      teams: placeholder(z.array(z.string().min(1))).optional(),
+    })).min(2),
+  }),
   giving: z.object({
     accountName: z.string().min(1),
     iban: z.string().regex(/^FI\d{2}( \d{4}){3} \d{2}$/),
