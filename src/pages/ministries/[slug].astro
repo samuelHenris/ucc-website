@@ -8,6 +8,7 @@ import type { Ministry } from "../../content/schema";
 import { content } from "../../content/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { href } from "../../lib/url";
+import { bioPath, initials } from "../../lib/person";
 import { icsFor, toIso } from "../../lib/event-strip";
 
 export function getStaticPaths() {
@@ -24,6 +25,9 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const dayLine = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return [DAYS[d.getDay()], `${d.getDate()} ${MONTHS[d.getMonth()]}`]; };
 const icsHref = (e: (typeof events)[number]) => `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor(e, `${e.date}-${e.name.replace(/\W+/g, "-")}@ucclife.fi`))}`;
 const others = ministries.filter((x) => x.slug !== m.slug);
+// The coordinator, looked up in the leadership list so the role and photo match the Senior Pastor page
+const coordinator = m.coordinator ? content.about.leadership.find((l) => l.name === m.coordinator) : undefined;
+if (m.coordinator && !coordinator) throw new Error(`Ministry ${m.slug}: coordinator "${m.coordinator}" is not in about.leadership`);
 ---
 <BaseLayout title={m.name} description={`${m.name} at United Community Church: ${m.short}`}>
   <PageHero title={m.name} subtitle={m.line} image={m.image} focus={m.focus ?? "center"} kicker={`Ministries · ${where}`} />
@@ -36,11 +40,26 @@ const others = ministries.filter((x) => x.slug !== m.slug);
         {m.about.map((p) => <p>{p}</p>)}
         <a class="btn" href={href(m.action.href)}>{m.action.label}</a>
       </div>
-      <dl class="facts">
-        {m.facts.map((f) => (
-          <div><dt>{f.label}</dt><dd>{f.value}{f.note && <small>{f.note}</small>}</dd></div>
-        ))}
-      </dl>
+      <div class="side">
+        <dl class="facts">
+          {m.facts.map((f) => (
+            <div><dt>{f.label}</dt><dd>{f.value}{f.note && <small>{f.note}</small>}</dd></div>
+          ))}
+        </dl>
+        {coordinator && (
+          <a class="coord" href={href(bioPath(coordinator.name))}>
+            {coordinator.image
+              ? <Image class="face" src={media[coordinator.image].src} alt={coordinator.name} widths={[160]} sizes="72px" />
+              : <span class="face ini" aria-hidden="true">{initials(coordinator.name)}</span>}
+            <span class="who">
+              <small>Coordinator</small>
+              <b>{coordinator.name}</b>
+              <span class="role">{coordinator.role}</span>
+            </span>
+            <span class="go">Read bio <i aria-hidden="true">→</i></span>
+          </a>
+        )}
+      </div>
     </div>
   </section>
 
@@ -85,6 +104,24 @@ const others = ministries.filter((x) => x.slug !== m.slug);
 </script>
 
 <style>
+  /* The coordinator, under the facts: opens their bio on the Senior Pastor page */
+  .coord {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 26px; padding: 18px 0;
+    border-block: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); text-decoration: none; color: var(--text); text-align: left;
+  }
+  .coord .face { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; padding: 4px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); background-clip: content-box; transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .coord .ini { display: grid; place-items: center; background-color: var(--navy); color: #fff; font: 500 24px/1 var(--font-serif); }
+  .coord small { display: block; font: 500 11px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .coord b { display: block; margin-top: 6px; font: 500 24px/1.1 var(--font-serif); color: var(--heading); }
+  .coord .role { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
+  .coord .go { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); white-space: nowrap; }
+  .coord .go i { font-style: normal; display: inline-block; transition: transform 0.4s; }
+  .coord:hover .face { transform: scale(1.05); }
+  .coord:hover .go i { transform: translateX(4px); }
+  .coord:focus-visible { outline: 2px solid var(--heading); outline-offset: 4px; }
+  @media (max-width: 520px) { .coord { grid-template-columns: auto minmax(0, 1fr); } .coord .go { grid-column: 2; } }
+  @media (prefers-reduced-motion: reduce) { .coord .face, .coord .go i { transition: none; } }
+
   .tight { padding-top: 0; }
   .two, .evs { text-align: left; }
   .two { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }

@@ -480,3 +480,22 @@ describe("senior pastor page", () => {
     expect(html).toContain("A short bio is coming soon.");
   });
 });
+
+describe("ministry coordinators", () => {
+  it("shows the coordinator on youth, music and outreach, linking to their bio card", async () => {
+    const pages = await readDist();
+    const cases: [string, string, string][] = [
+      ["ministries/youth/index.html", "Oliver Salonen", "oliver-salonen"],
+      ["ministries/music/index.html", "Miriam Brown", "miriam-brown"],
+      ["ministries/outreach/index.html", "Valtteri Kärkkäinen", "valtteri-karkkainen"],
+    ];
+    const pastor = pages.get("senior-pastor/index.html") ?? "";
+    for (const [page, name, id] of cases) {
+      const html = pages.get(page) ?? "";
+      expect(html, page).toContain(`href="/ucc-website/senior-pastor/#bio-${id}"`);
+      expect(html, page).toContain(`<b>${name}</b>`);
+      expect(pastor, id).toContain(`id="bio-${id}"`);
+    }
+    expect(pages.get("ministries/women/index.html")).not.toContain('class="coord"');
+  });
+});

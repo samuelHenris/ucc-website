@@ -5,6 +5,7 @@ import { ministrySchema, type Ministry } from "./schema";
  * Every ministry, each with its own page at /ministries/<slug>/.
  * Facts (times, places, the book being read) come from ucclife.fi, December 2026.
  * Where `placeholder: true`, the longer words are examples for the church to rewrite.
+ * Coordinators follow the staff roles on ucclife.fi/staff (youth, music, missions); the others are not known yet.
  */
 const CONTACT = "/contact/#write";
 const PRAYER_FORM = "https://ucclife.churchcenter.com/people/forms/205370";
@@ -53,6 +54,7 @@ const data: Ministry[] = [
       { label: "Who", value: "Grades 7–12 every week", note: "Grades 3–6 every other week" },
     ],
     action: { label: "Contact the youth coordinator", href: CONTACT },
+    coordinator: "Oliver Salonen",
     placeholder: false,
   },
   {
@@ -143,6 +145,7 @@ const data: Ministry[] = [
       { label: "Who", value: "Singers and musicians" },
     ],
     action: { label: "Offer to serve", href: CONTACT },
+    coordinator: "Miriam Brown",
     placeholder: true,
   },
   {
@@ -210,6 +213,7 @@ const data: Ministry[] = [
       { label: "How", value: "Pray, give and take part" },
     ],
     action: { label: "Get in touch", href: CONTACT },
+    coordinator: "Valtteri Kärkkäinen",
     placeholder: true,
   },
   {

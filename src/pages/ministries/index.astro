@@ -22,6 +22,7 @@ const where = { both: "Both churches", espoo: "UCC Espoo", helsinki: "UCC Helsin
             <h3>{m.name}</h3>
             <p class="when">{m.when} · {where[m.church]}</p>
             <p>{m.short}</p>
+            {m.coordinator && <p class="coord">Coordinator: {m.coordinator}</p>}
           </a>
         </li>
       ))}
@@ -30,6 +31,7 @@ const where = { both: "Both churches", espoo: "UCC Espoo", helsinki: "UCC Helsin
 </BaseLayout>
 
 <style>
+  .coord { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
   .min { list-style: none; margin: 0 auto; padding: 0; max-width: 1240px; display: flex; flex-wrap: wrap; justify-content: center; gap: 56px 32px; text-align: center; }
   .min li { flex: 0 0 calc(25% - 24px); }
   .card { display: block; color: inherit; text-decoration: none; }

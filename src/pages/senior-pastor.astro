@@ -5,6 +5,7 @@ import { media } from "../content/media";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { href } from "../lib/url";
+import { initials, personSlug as slug } from "../lib/person";
 
 const p = content.pastor;
 
@@ -20,8 +21,6 @@ const tiers = p.tiers.map((t) => ({
   }),
 }));
 const people = tiers.flatMap((t) => t.people);
-const slug = (name: string) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, "-");
-const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
 ---
 <BaseLayout title={p.kicker} overlayHeader={false} description={`${p.name}, ${p.kicker.toLowerCase()} of United Community Church in Espoo and Helsinki, and how UCC is led.`}>
   <section class="bio" aria-labelledby="pastor-name">
@@ -107,6 +106,13 @@ const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").sli
   }
   for (const card of document.querySelectorAll<HTMLDialogElement>("dialog.card")) {
     card.addEventListener("click", (e) => { if (e.target === card) card.close(); });
+  }
+  /* Arriving from a ministry page (…/senior-pastor/#bio-oliver-salonen): show the tree and open that bio */
+  const fromLink = location.hash.startsWith("#bio-") ? document.getElementById(location.hash.slice(1)) as HTMLDialogElement | null : null;
+  if (fromLink) {
+    document.querySelector(`[data-bio="${location.hash.slice(5)}"]`)?.scrollIntoView({ block: "center" });
+    fromLink.showModal();
+    fromLink.addEventListener("close", () => history.replaceState(null, "", location.pathname), { once: true });
   }
 </script>
 

@@ -247,6 +247,8 @@ export const ministrySchema = z.object({
   facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1), note: z.string().optional() })).min(2).max(5),
   /** The button under the text. */
   action: z.object({ label: z.string().min(1), href: z.string().min(1) }),
+  /** The staff member who coordinates it: a name from about.leadership; links to their bio. */
+  coordinator: z.string().min(1).optional(),
   /** True while the words are examples the church still has to write. */
   placeholder: z.boolean(),
 });
