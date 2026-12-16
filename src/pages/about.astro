@@ -5,6 +5,7 @@ import { media } from "../content/media";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
+import { bioPath } from "../lib/person";
 
 // About, built from the same pieces as Home: a photo hero, centred titles with a short rule,
 // grey (mist) and navy bands, round photos with a soft ring, frosted circles over a shaded photo.
@@ -120,19 +121,15 @@ const pictured = shown.filter((p) => p.image);
     </div>
     <!-- Portraits in black and white that turn to colour; the + opens a card with where they serve and how to reach them. -->
     <ul class="team" data-team>
-      {pictured.map((p, i) => (
+      {pictured.map((p) => (
         <li>
-          <div class="pic">
-            <Image src={media[p.image!].src} alt={media[p.image!].alt} width={300} height={300} />
-            <div class="more" id={`leader-${i}`}>
-              {p.congregation && (<><p class="k">Serves</p><p class="v">{p.congregation}</p></>)}
-              <p class="k">Contact</p>
-              {p.email ? <a class="v" href={`mailto:${p.email}`}>{p.email}</a> : <a class="v" href={url("/contact/")}>Through the church office</a>}
-            </div>
-            <button type="button" class="plus" aria-expanded="false" aria-controls={`leader-${i}`} aria-label={`More about ${p.name}`}><i aria-hidden="true"></i></button>
-          </div>
-          <h3>{p.name}</h3>
-          <p class="role">{p.role}</p>
+          <!-- The whole portrait links to the Senior Pastor page: Shaun's is the page itself, others open their bio card there -->
+          <a class="lk" href={url(p.name === content.pastor.name ? "/senior-pastor/" : bioPath(p.name))}>
+            <span class="pic"><Image src={media[p.image!].src} alt={media[p.image!].alt} width={300} height={300} /></span>
+            <h3>{p.name}</h3>
+            <p class="role">{p.role}</p>
+            <span class="go">Read bio <i aria-hidden="true">→</i></span>
+          </a>
         </li>
       ))}
     </ul>
@@ -158,20 +155,6 @@ const pictured = shown.filter((p) => p.image);
 </BaseLayout>
 
 <script>
-  // Leaders: the + opens or closes a small card over each portrait; Escape closes them all.
-  document.querySelectorAll<HTMLElement>("[data-team] > li").forEach((li) => {
-    const b = li.querySelector<HTMLButtonElement>(".plus")!;
-    b.addEventListener("click", () => {
-      const open = !li.classList.contains("open");
-      li.classList.toggle("open", open);
-      b.setAttribute("aria-expanded", String(open));
-    });
-  });
-  addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    document.querySelectorAll<HTMLElement>("[data-team] > li.open").forEach((li) => { li.classList.remove("open"); li.querySelector(".plus")!.setAttribute("aria-expanded", "false"); });
-  });
-
   // Story: how far you have scrolled through the tall track picks which year is showing.
   document.querySelectorAll<HTMLElement>("[data-story]").forEach((track) => {
     const years = [...track.querySelectorAll<HTMLElement>(".s-year span")];
@@ -323,21 +306,15 @@ const pictured = shown.filter((p) => p.image);
   /* The leaders sit together in the middle of the row, names centred under them */
   .team { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(20px, 3vw, 40px); max-width: 1240px; margin: 0 auto; padding: 0; list-style: none; text-align: center; }
   .team > li { flex: 0 1 280px; }
-  .pic { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--line); }
+  .lk { display: block; color: inherit; text-decoration: none; }
+  .lk:focus-visible { outline: 2px solid var(--heading); outline-offset: 6px; }
+  .lk .go { display: inline-block; margin-top: 10px; font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); }
+  .lk .go i { font-style: normal; display: inline-block; transition: transform 0.4s; }
+  .lk:hover .go i { transform: translateX(4px); }
+  .lk:hover .pic img { transform: scale(1.03); }
+  .pic { display: block; position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--line); }
   .pic img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: filter 0.8s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-  .team li:hover .pic img, .team li.open .pic img { filter: none; }
-  .more { text-align: left; position: absolute; inset: auto 0 0 0; padding: 24px 22px 70px; background: rgba(24, 34, 47, 0.9); color: var(--white); transform: translateY(100%); visibility: hidden; transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 0.6s; }
-  .team li.open .more { transform: none; visibility: visible; transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
-  .more .k { margin: 0 0 4px; font: 400 11px/1.4 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--soft); }
-  .more .v { display: block; margin: 0 0 16px; font: 500 20px/1.3 var(--font-serif); color: var(--white); overflow-wrap: anywhere; }
-  .more a.v { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.4); text-underline-offset: 4px; }
-  .more a.v:hover { text-decoration-color: var(--white); }
-  .plus { position: absolute; right: 14px; bottom: 14px; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: var(--white); cursor: pointer; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(24, 34, 47, 0.18); transition: background-color 0.3s; }
-  .plus:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
-  .plus i, .plus i::after { display: block; width: 14px; height: 1.5px; background: var(--navy); }
-  .plus i { position: relative; transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1); }
-  .plus i::after { content: ""; position: absolute; inset: 0; transform: rotate(90deg); }
-  .team li.open .plus i { transform: rotate(135deg); }
+  .team li:hover .pic img, .lk:focus-visible .pic img { filter: none; }
   .team h3 { margin: 18px 0 6px; font: 500 24px/1.2 var(--font-serif); color: var(--heading); }
   .role { margin: 0; font: 400 12px/1.6 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
 
@@ -458,5 +435,5 @@ const pictured = shown.filter((p) => p.image);
   @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
   :global(.fade) { opacity: 0; transform: translateY(26px); transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), transform 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms); }
   :global(.fade.in) { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .pic img, .more, .plus i { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .lbl, .tx, .s-year span, .s-text li, .s-line i, .s-ticks span { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .circle, .glass::after, .pic img, .lk .go i { transition: none; } .hero-bg, .hero-in > * { animation: none; } .pn, .lbl, .tx, .s-year span, .s-text li, .s-line i, .s-ticks span { transition: none !important; } }
 </style>

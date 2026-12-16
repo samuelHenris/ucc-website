@@ -146,6 +146,9 @@ describe("about page", () => {
     const leaders = html.slice(html.indexOf('id="leadership"'), html.indexOf('id="visitors"'));
     for (const name of ["Shaun Rossi", "Daniel Ottoson"]) expect(leaders).toContain(name);
     for (const name of ["Miriam Brown", "Sean de Villiers"]) expect(leaders).not.toContain(name);
+    expect(leaders).toContain('href="/ucc-website/senior-pastor/"');
+    expect(leaders).toContain('href="/ucc-website/senior-pastor/#bio-daniel-ottoson"');
+    expect(leaders).not.toContain('class="plus"');
   });
 });
 
