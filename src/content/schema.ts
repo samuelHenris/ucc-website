@@ -197,6 +197,8 @@ export const siteSchema = z.object({
     bio: z.array(z.string().min(1)).min(1),
     facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).max(4),
     write: z.object({ label: z.string().min(1), href: z.string().min(1) }),
+    /** A Bible verse on a navy band between the bio and the leadership; the church chooses it. */
+    verse: placeholder(z.object({ text: z.string().min(1), ref: z.string().min(1) })).optional(),
     tiers: z.array(z.object({
       label: z.string().min(1),
       people: z.array(z.string().min(1)),

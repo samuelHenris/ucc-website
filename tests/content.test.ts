@@ -19,8 +19,8 @@ describe("site content", () => {
     expect(() => siteSchema.parse(content)).not.toThrow();
   });
 
-  it("marks only the tagline, mission and Serving teams as placeholders", () => {
-    expect(placeholderReport(content)).toEqual(["site.tagline", "mission", "pastor.tiers.3.teams"]);
+  it("marks only the tagline, mission, pastor verse and Serving teams as placeholders", () => {
+    expect(placeholderReport(content)).toEqual(["site.tagline", "mission", "pastor.verse", "pastor.tiers.3.teams"]);
   });
 
   it("references only media that exist", () => {

@@ -462,6 +462,8 @@ const data: SiteContent = {
       { label: "Also", value: "Dean, Agricola Theological Seminary" },
     ],
     write: { label: "Write to Shaun", href: "/contact/#write" },
+    // EXAMPLE verse until the church chooses one (ESV wording).
+    verse: { value: { text: "Shepherd the flock of God that is among you.", ref: "1 Peter 5:2" }, placeholder: true },
     tiers: [
       { label: "Senior Pastor", people: ["Shaun Rossi"] },
       { label: "Executive Pastor", people: ["Daniel Ottoson"] },
