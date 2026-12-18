@@ -1,0 +1,173 @@
+---
+/**
+ * The featured event (an announcement with `feature` set): a strip above the menu on every
+ * page, and a pop-up that opens once for each visitor. Both go by themselves after `until`.
+ */
+import { getImage } from "astro:assets";
+import { featuredOn, noticeId } from "../content/announcements";
+import { media } from "../content/media";
+import { icsFor, toIso } from "../lib/event-strip";
+import { href } from "../lib/url";
+
+const a = featuredOn(toIso(new Date()));
+const f = a?.feature;
+const id = a ? noticeId(a) : "";
+const details = href(`/announcements/#${id}`);
+const day = a ? new Date(`${a.date}T12:00:00`) : null;
+const month = day?.toLocaleDateString("en-GB", { month: "long" });
+const weekday = day?.toLocaleDateString("en-GB", { weekday: "long" });
+const town = f?.place.split(",").pop()?.trim();
+const hours = f ? (f.end ? `${f.start}–${f.end}` : f.start) : "";
+const img = f ? (await getImage({ src: media[f.image].src, width: 900, format: "webp" })).src : "";
+const ics = a && f
+  ? `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ name: a.title, date: a.date, start: f.start, end: f.end, place: f.place } as never, `${id}@ucclife.fi`))}`
+  : "";
+---
+{a && f && (
+  <div class="notice-strip" data-notice-strip data-id={id} data-until={a.until} data-date={a.date} hidden>
+    <span class="chip" data-count></span>
+    <span class="title">{a.title}, {f.start} in {town}</span>
+    <a href={details} data-notice-details>Details</a>
+    <button type="button" class="x" data-strip-hide aria-label="Hide this notice">×</button>
+  </div>
+
+  <dialog class="notice" data-notice data-id={id} data-until={a.until} data-date={a.date} aria-labelledby="notice-title">
+    <div class="photo">
+      <img src={img} alt={media[f.image].alt} />
+      <span class="chip" data-count></span>
+      <h2 id="notice-title" class="rise">{a.title}</h2>
+    </div>
+    <div class="body">
+      <div class="date rise"><b>{day!.getDate()}</b><span><strong>{month}</strong>{weekday}</span></div>
+      <ul class="facts rise" role="list">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{hours}</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{f.place}</li>
+      </ul>
+      <p class="rise">{a.text}</p>
+      <div class="btns rise">
+        <a class="btn" href={details} data-notice-details>See details</a>
+        <a class="btn line" href={ics} download={`${id}.ics`}>Add to calendar</a>
+        <button type="button" class="btn ghost" data-notice-close>Not now</button>
+      </div>
+    </div>
+    <button type="button" class="x" data-notice-close aria-label="Close" autofocus>×</button>
+  </dialog>
+)}
+
+<script>
+  const SEEN = "ucc-notice-seen";
+  const HIDDEN = "ucc-notice-strip-hidden";
+  const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  const strip = document.querySelector<HTMLElement>("[data-notice-strip]");
+  const pop = document.querySelector<HTMLDialogElement>("dialog[data-notice]");
+  const today = iso(new Date());
+
+  if (strip && pop && (strip.dataset.until ?? "") >= today) {
+    const id = strip.dataset.id!;
+    const t = new Date(); t.setHours(12, 0, 0, 0);
+    const days = Math.round((+new Date(`${strip.dataset.date}T12:00:00`) - +t) / 864e5);
+    const count = days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+    document.querySelectorAll("[data-count]").forEach((e) => (e.textContent = count));
+
+    if (get(HIDDEN) !== id) strip.hidden = false;
+    strip.querySelector("[data-strip-hide]")?.addEventListener("click", () => { strip.hidden = true; set(HIDDEN, id); });
+
+    const close = () => {
+      set(SEEN, id);
+      pop.classList.remove("on");
+      setTimeout(() => pop.close(), 300);
+    };
+    pop.querySelectorAll("[data-notice-close]").forEach((b) => b.addEventListener("click", close));
+    pop.addEventListener("click", (e) => { if (e.target === pop) close(); }); // a click on the dimmed page
+    pop.addEventListener("cancel", (e) => { e.preventDefault(); close(); }); // Escape
+    document.querySelectorAll("[data-notice-details]").forEach((l) => l.addEventListener("click", () => set(SEEN, id)));
+
+    if (get(SEEN) !== id) {
+      setTimeout(() => {
+        pop.showModal();
+        requestAnimationFrame(() => pop.classList.add("on"));
+      }, 1200);
+    }
+  } else {
+    strip?.remove();
+    pop?.remove();
+  }
+</script>
+
+<style>
+  /* The strip: deep navy in both modes, with a countdown tag. */
+  .notice-strip {
+    position: relative; z-index: 41; display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 10px 60px; background: var(--navy-deep); color: var(--white); font-size: 15px; line-height: 1.35;
+  }
+  .notice-strip[hidden] { display: none; }
+  .notice-strip .chip { background: var(--white); color: var(--navy-deep); font: 700 13px/1 var(--font-sans); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .notice-strip .title { font: 500 20px/1.3 var(--font-serif); }
+  .notice-strip a { color: inherit; font-weight: 700; text-underline-offset: 4px; white-space: nowrap; }
+  .x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; }
+  .notice-strip .x { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
+  .notice-strip .x:hover { background: rgba(255, 255, 255, 0.14); }
+
+  /* The pop-up: picture with the title on the left, the details on the right. */
+  .notice {
+    width: min(920px, calc(100% - 32px)); max-width: none; max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 22px;
+    background: var(--surface); color: var(--text); overflow: hidden;
+    display: none; grid-template-columns: 46% 1fr;
+    opacity: 0; transform: translateY(14px) scale(0.98); transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .notice[open] { display: grid; }
+  .notice.on { opacity: 1; transform: none; }
+  .notice::backdrop { background: rgba(15, 22, 32, 0.55); }
+
+  .photo { position: relative; min-height: 460px; display: flex; flex-direction: column; justify-content: flex-end; padding: 34px 36px; color: var(--white); background: var(--navy-deep); overflow: hidden; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; transform: scale(1.06); transition: transform 6s ease-out; }
+  .notice.on .photo img { transform: none; }
+  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24, 34, 47, 0) 30%, rgba(24, 34, 47, 0.88)); }
+  .photo .chip { position: absolute; z-index: 1; top: 22px; left: 22px; background: var(--white); color: var(--navy-deep); font: 700 13px/1 var(--font-sans); border-radius: 999px; padding: 7px 13px; }
+  .photo h2 { position: relative; z-index: 1; margin: 0; font: 500 clamp(38px, 4.4vw, 54px)/1.05 var(--font-serif); color: var(--white); }
+
+  .body { padding: 44px 42px 38px; align-self: center; }
+  .date { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--soft); }
+  .date b { font: 500 84px/0.8 var(--font-serif); color: var(--heading); }
+  .date span { font-size: 15px; line-height: 1.35; color: var(--muted); }
+  .date strong { display: block; color: var(--heading); font: 600 22px/1.1 var(--font-serif); }
+  .facts { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; font-size: 15px; }
+  .facts li { display: flex; gap: 10px; align-items: center; }
+  .facts svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  .body p { margin: 0 0 22px; font-size: 16px; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; cursor: pointer; text-decoration: none;
+    font: 700 13px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  }
+  .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn.line { background: none; color: var(--heading); }
+  .btn.line:hover { background: var(--band); }
+  .btn.ghost { background: none; border-color: transparent; color: var(--heading); padding: 0 8px; letter-spacing: 0.02em; text-transform: none; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+  .notice > .x { position: absolute; top: 14px; right: 14px; z-index: 2; background: rgba(24, 34, 47, 0.5); color: var(--white); font-size: 22px; }
+
+  .notice.on .rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .notice.on .body .rise:nth-child(2) { animation-delay: 0.08s; }
+  .notice.on .body .rise:nth-child(3) { animation-delay: 0.16s; }
+  .notice.on .body .rise:nth-child(4) { animation-delay: 0.24s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+  @media (max-width: 700px) {
+    .notice-strip { justify-content: flex-start; gap: 10px; padding: 9px 48px 9px 14px; font-size: 14px; }
+    .notice-strip .title { font-size: 17px; }
+    .notice-strip .x { right: 4px; }
+    .notice { grid-template-columns: 1fr; width: 100%; max-height: 92svh; overflow-y: auto; margin: auto 0 0; border-radius: 22px 22px 0 0; transform: translateY(40px); }
+    .photo { min-height: 230px; padding: 22px; }
+    .photo h2 { font-size: 36px; }
+    .body { padding: 20px 22px 26px; }
+    .date b { font-size: 58px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notice, .photo img { transition: none; }
+    .notice.on .rise { animation: none; }
+  }
+</style>

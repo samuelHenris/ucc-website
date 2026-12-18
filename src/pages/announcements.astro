@@ -1,7 +1,7 @@
 ---
 import PageHero from "../components/sections/PageHero.astro";
 import SectionHead from "../components/sections/SectionHead.astro";
-import { announcements, announcementsIntro } from "../content/announcements";
+import { announcements, announcementsIntro, noticeId } from "../content/announcements";
 import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { href } from "../lib/url";
@@ -36,7 +36,7 @@ const [espoo, helsinki] = content.churches;
 
       <ul class="notes" role="list" data-notes>
         {announcements.map((a) => (
-          <li data-church={a.church} data-until={a.until} hidden={a.until ? a.until < today : false}>
+          <li id={noticeId(a)} data-church={a.church} data-until={a.until} hidden={a.until ? a.until < today : false}>
             <p class="when">{a.when}</p>
             <div>
               <h3>{a.title}</h3>
@@ -103,6 +103,9 @@ const [espoo, helsinki] = content.churches;
   .notes { list-style: none; margin: 0; padding: 0; border-top: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); }
   .notes li { display: grid; grid-template-columns: 180px 1fr auto; gap: 36px; padding: 30px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 14%, transparent); align-items: start; }
   .notes li[hidden] { display: none; }
+  /* Opened from the featured-event pop-up or strip: a soft wash on that notice. */
+  .notes li:target { background: var(--band); box-shadow: -24px 0 0 var(--band), 24px 0 0 var(--band); animation: wash 2.4s ease-out 0.4s both; }
+  @keyframes wash { from { background: color-mix(in srgb, var(--heading) 16%, var(--band)); } }
   .when { margin: 0; font: italic 400 19px/1.35 var(--font-serif); color: var(--muted); }
   h3 { margin: 0 0 6px; font: 500 clamp(24px, 2vw, 28px)/1.2 var(--font-serif); color: var(--heading); }
   .notes p { margin: 0; max-width: 640px; }

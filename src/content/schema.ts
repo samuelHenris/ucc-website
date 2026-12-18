@@ -266,6 +266,19 @@ export const announcementSchema = z.object({
   until: isoDate.optional(),
   church: audience,
   links: z.array(link).max(3).default([]),
+  /**
+   * Set this to make it the site's featured event: it pops up once for each visitor and
+   * sits in a strip above the menu on every page until its `until` day has passed.
+   */
+  feature: z
+    .object({
+      image: mediaIdSchema,
+      start: time,
+      end: time.optional(),
+      /** "Annankatu 7 (3rd floor), Helsinki". */
+      place: z.string().min(1),
+    })
+    .optional(),
 });
 export type Announcement = z.infer<typeof announcementSchema>;
 

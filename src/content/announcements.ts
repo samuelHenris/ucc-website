@@ -41,11 +41,13 @@ const data: Announcement[] = [
   {
     title: "Carols by Candlelight",
     text: "Christmas carols and readings by candlelight in Helsinki, 16:00–17:30. Bring a friend.",
-    when: "Sunday 20 December",
-    date: "2026-12-20",
-    until: "2026-12-20",
+    // DEMO: moved from Sunday 20 December to the 25th so the featured notice keeps showing for the pitch.
+    when: "Friday 25 December",
+    date: "2026-12-25",
+    until: "2026-12-25",
     church: "helsinki",
     links: [],
+    feature: { image: "candles", start: "16:00", end: "17:30", place: "Annankatu 7 (3rd floor), Helsinki" },
   },
   {
     title: "Carol Service in Kauniainen",
@@ -106,6 +108,13 @@ export const announcements = z
   .array(announcementSchema)
   .parse(data)
   .sort((a, b) => Number(!a.until) - Number(!b.until) || (a.until ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
+
+/** The id of a notice on /announcements/, e.g. "carols-by-candlelight". */
+export const noticeId = (a: Announcement) =>
+  a.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** The featured event to show on a day: the soonest one still running. */
+export const featuredOn = (today: string) => announcements.find((a) => a.feature && a.until && a.until >= today);
 
 /** Notices still showing on a day (YYYY-MM-DD). */
 export const currentAnnouncements = (today: string) => announcements.filter((a) => !a.until || a.until >= today);

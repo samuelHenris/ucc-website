@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import EventNotice from "../components/EventNotice.astro";
 import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import MenuOverlay from "../components/MenuOverlay.astro";
@@ -43,6 +44,7 @@ const {
   </head>
   <body>
     <a class="skip sr-only" href="#main">Skip to content</a>
+    <EventNotice />
     <Header variant={headerVariant} church={church} overlay={overlayHeader} />
     <main id="main">
       <slot />
