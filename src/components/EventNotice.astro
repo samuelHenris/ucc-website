@@ -12,7 +12,7 @@ import { href } from "../lib/url";
 const a = featuredOn(toIso(new Date()));
 const f = a?.feature;
 const id = a ? noticeId(a) : "";
-const details = href(`/announcements/#${id}`);
+const details = href(`/events/${id}/`);
 const day = a ? new Date(`${a.date}T12:00:00`) : null;
 const month = day?.toLocaleDateString("en-GB", { month: "long" });
 const weekday = day?.toLocaleDateString("en-GB", { weekday: "long" });

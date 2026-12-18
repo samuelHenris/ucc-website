@@ -277,6 +277,16 @@ export const announcementSchema = z.object({
       end: time.optional(),
       /** "Annankatu 7 (3rd floor), Helsinki". */
       place: z.string().min(1),
+      /** One short line under the title on the event page. */
+      line: z.string().min(1),
+      /** The event page's paragraphs about the event. */
+      about: z.array(z.string().min(1)).min(1),
+      /** Short practical points, e.g. "Children are welcome". */
+      notes: z.array(z.string().min(1)).max(6).default([]),
+      /** Who to write to with questions. */
+      email: z.string().email(),
+      /** True while the words are examples for the church to replace. */
+      example: z.boolean().default(false),
     })
     .optional(),
 });

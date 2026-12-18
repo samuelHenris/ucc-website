@@ -1,0 +1,181 @@
+---
+/**
+ * One featured event's own page (what "See details" opens): the picture and title large,
+ * the date, time and place clear on the right, the words about it, and where it is.
+ */
+import { Image } from "astro:assets";
+import espooMap from "../../assets/maps/espoo.png";
+import helsinkiMap from "../../assets/maps/helsinki.png";
+import PageHero from "../../components/sections/PageHero.astro";
+import { currentAnnouncements, eventPages, noticeId } from "../../content/announcements";
+import type { Announcement } from "../../content/schema";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { icsFor, toIso } from "../../lib/event-strip";
+import { href } from "../../lib/url";
+
+export function getStaticPaths() {
+  return eventPages().map((a) => ({ params: { id: noticeId(a) }, props: { a } }));
+}
+
+const { a } = Astro.props as { a: Announcement };
+const f = a.feature!;
+const id = noticeId(a);
+const day = new Date(`${a.date}T12:00:00`);
+const month = day.toLocaleDateString("en-GB", { month: "long" });
+const weekday = day.toLocaleDateString("en-GB", { weekday: "long" });
+const town = f.place.split(",").pop()!.trim();
+const hours = f.end ? `${f.start}–${f.end}` : f.start;
+const who = { both: "Both churches", espoo: "UCC Espoo", helsinki: "UCC Helsinki" }[a.church];
+const ics = `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ name: a.title, date: a.date, start: f.start, end: f.end, place: f.place } as never, `${id}@ucclife.fi`))}`;
+const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.place)}`;
+const still = { espoo: espooMap, helsinki: helsinkiMap, both: null }[a.church];
+const more = currentAnnouncements(toIso(new Date())).filter((x) => x !== a && x.until).slice(0, 3);
+---
+<BaseLayout title={a.title} description={`${a.title}: ${weekday} ${day.getDate()} ${month}, ${hours}, ${f.place}.`}>
+  <PageHero title={a.title} subtitle={f.line} image={f.image} kicker={`${weekday} ${day.getDate()} ${month} · ${town}`} light />
+
+  <section class="section event">
+    <div class="wrap grid">
+      <div class="main">
+        <p class="lead">{a.text}</p>
+        {f.about.map((p) => <p>{p}</p>)}
+
+        {f.notes.length > 0 && (
+          <>
+            <h2>Good to know</h2>
+            <ul class="notes" role="list">
+              {f.notes.map((n) => <li>{n}</li>)}
+            </ul>
+          </>
+        )}
+        {f.example && <p class="example">These words are examples until the church gives the real ones.</p>}
+      </div>
+
+      <aside class="card" aria-label="When and where">
+        <div class="date">
+          <b>{day.getDate()}</b>
+          <span><strong>{month}</strong>{weekday}</span>
+          <span class="chip" data-count data-date={a.date}></span>
+        </div>
+        <ul class="facts" role="list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{hours}</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{f.place}</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM16 14.2c2.8.5 5 2.9 5 5.8M15.5 4.3a3.5 3.5 0 0 1 0 6.4" /></svg>{who}</li>
+        </ul>
+        <div class="btns">
+          <a class="btn solid" href={ics} download={`${id}.ics`}>Add to calendar</a>
+          <a class="btn line" href={maps}>Directions</a>
+        </div>
+        <p class="ask">Questions? Write to <a href={`mailto:${f.email}`}>{f.email}</a></p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--mist where">
+    <div class="wrap where-in">
+      <div>
+        <h2>Where</h2>
+        <p class="place">{f.place.split(",").slice(0, -1).join(",")}</p>
+        <p class="town">{town}</p>
+        <a class="more" href={maps}>Open in Google Maps <span aria-hidden="true">→</span></a>
+      </div>
+      {still && (
+        <a class="map" href={maps} aria-label={`Map: ${f.place}, opens Google Maps`}>
+          <Image src={still} alt={`Street map around ${f.place}`} widths={[600, 1000]} sizes="(max-width: 860px) 100vw, 640px" />
+        </a>
+      )}
+    </div>
+  </section>
+
+  {more.length > 0 && (
+    <section class="section also">
+      <div class="wrap">
+        <h2>Also coming up</h2>
+        <ul class="next" role="list">
+          {more.map((x) => (
+            <li>
+              <span class="when">{x.when}</span>
+              <a href={href(x.feature ? `/events/${noticeId(x)}/` : `/announcements/#${noticeId(x)}`)}>{x.title}</a>
+            </li>
+          ))}
+        </ul>
+        <a class="more" href={href("/announcements/")}>All announcements <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  // "In 6 days", "Tomorrow", "Today": by the visitor's own date.
+  document.querySelectorAll<HTMLElement>(".event [data-count]").forEach((el) => {
+    const t = new Date(); t.setHours(12, 0, 0, 0);
+    const days = Math.round((+new Date(`${el.dataset.date}T12:00:00`) - +t) / 864e5);
+    if (days < 0) { el.textContent = "This has taken place"; el.classList.add("past"); return; }
+    el.textContent = days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+  });
+</script>
+
+<style>
+  .wrap { max-width: 1240px; margin: 0 auto; text-align: left; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: clamp(40px, 7vw, 110px); align-items: start; }
+
+  .main p { margin: 0 0 20px; max-width: 640px; }
+  .main .lead { font: italic 500 clamp(24px, 2.2vw, 30px)/1.4 var(--font-serif); color: var(--heading); margin-bottom: 30px; }
+  .main h2, .where h2, .also h2 { margin: 48px 0 18px; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+  .notes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-width: 640px; }
+  .notes li { padding: 16px 0 16px 30px; border-bottom: 1px solid var(--line); position: relative; }
+  .notes li::before { content: ""; position: absolute; left: 4px; top: 50%; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--muted); transform: translateY(-50%); }
+  .example { margin-top: 26px !important; font-size: 14px; color: var(--muted); font-style: italic; }
+
+  .card {
+    position: sticky; top: calc(var(--header-h) + 24px);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 34px 32px 30px;
+    box-shadow: 0 24px 50px -30px rgba(24, 34, 47, 0.35);
+  }
+  .date { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--soft); }
+  .date b { font: 500 84px/0.8 var(--font-serif); color: var(--heading); }
+  .date span { font-size: 15px; line-height: 1.35; color: var(--muted); }
+  .date strong { display: block; color: var(--heading); font: 600 22px/1.1 var(--font-serif); }
+  .date .chip { margin-left: auto; background: var(--navy); color: var(--white); font: 700 13px/1 var(--font-sans) !important; border-radius: 999px; padding: 7px 13px; white-space: nowrap; }
+  .date .chip:empty { display: none; }
+  .date .chip.past { background: var(--band); color: var(--muted); }
+  .facts { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 10px; font-size: 16px; }
+  .facts li { display: flex; gap: 12px; align-items: center; }
+  .facts svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
+  .btns { display: grid; gap: 10px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; min-height: 50px; border-radius: 999px; text-decoration: none;
+    font: 700 13px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; border: 1.5px solid var(--accent);
+  }
+  .btn.solid { background: var(--accent); color: var(--on-accent); }
+  .btn.solid:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn.line { color: var(--heading); }
+  .btn.line:hover { background: var(--band); }
+  .ask { margin: 20px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+  .ask a { color: var(--heading); }
+
+  .where-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: clamp(32px, 6vw, 90px); align-items: center; }
+  .where h2 { margin-top: 0; }
+  .place { margin: 0; font: 500 clamp(32px, 3.2vw, 46px)/1.1 var(--font-serif); color: var(--heading); }
+  .town { margin: 6px 0 22px; font: italic 500 22px/1.3 var(--font-serif); color: var(--muted); }
+  .more { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; }
+  .more:hover { border-color: var(--heading); }
+  .map { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 44px -26px rgba(24, 34, 47, 0.5); }
+  .map :global(img) { display: block; width: 100%; height: auto; transition: transform 0.6s ease; }
+  .map:hover :global(img) { transform: scale(1.02); }
+
+  .also h2 { margin-top: 0; }
+  .next { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid var(--line); }
+  .next li { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .next .when { font: italic 400 19px/1.35 var(--font-serif); color: var(--muted); }
+  .next a { font: 500 clamp(22px, 2vw, 26px)/1.2 var(--font-serif); color: var(--heading); text-decoration: none; }
+  .next a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+  @media (max-width: 860px) {
+    .grid, .where-in { grid-template-columns: 1fr; }
+    .card { position: static; order: -1; padding: 26px 22px 24px; }
+    .main .lead { margin-top: 8px; }
+    .next li { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .map :global(img) { transition: none; } }
+</style>

@@ -44,6 +44,7 @@ const [espoo, helsinki] = content.churches;
             </div>
             <div class="side">
               <span class="chip">{label[a.church]}</span>
+              {a.feature && <a class="more" href={href(`/events/${noticeId(a)}/`)}>Details <span aria-hidden="true">→</span></a>}
               {a.links.map((l) => <a class="more" href={href(l.href)}>{l.label} <span aria-hidden="true">→</span></a>)}
             </div>
           </li>

@@ -47,7 +47,27 @@ const data: Announcement[] = [
     until: "2026-12-25",
     church: "helsinki",
     links: [],
-    feature: { image: "candles", start: "16:00", end: "17:30", place: "Annankatu 7 (3rd floor), Helsinki" },
+    feature: {
+      image: "candles",
+      start: "16:00",
+      end: "17:30",
+      place: "Annankatu 7 (3rd floor), Helsinki",
+      line: "An evening of carols and Christmas readings.",
+      // Example words for the pitch: the church to replace.
+      about: [
+        "As the days grow short and dark, we gather by candlelight to hear the Christmas story again, from the promise of a Saviour to the birth of Jesus in Bethlehem.",
+        "The evening follows the old pattern of readings and carols: a passage from the Bible, then a carol for everyone to sing. The words are printed, so you can join in even if the songs are new to you.",
+        "Bring a friend, a neighbour or a colleague. It is a gentle way to spend an hour of Christmas with the church.",
+      ],
+      notes: [
+        "Everyone is welcome, and it is free",
+        "Children are welcome; families sit together",
+        "The words of every carol are printed for you",
+        "Coffee, tea and gingerbread afterwards",
+      ],
+      email: "miriam@ucclife.fi",
+      example: true,
+    },
   },
   {
     title: "Carol Service in Kauniainen",
@@ -112,6 +132,9 @@ export const announcements = z
 /** The id of a notice on /announcements/, e.g. "carols-by-candlelight". */
 export const noticeId = (a: Announcement) =>
   a.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Announcements that have their own event page at /events/<noticeId>/. */
+export const eventPages = () => announcements.filter((a) => a.feature);
 
 /** The featured event to show on a day: the soonest one still running. */
 export const featuredOn = (today: string) => announcements.find((a) => a.feature && a.until && a.until >= today);
