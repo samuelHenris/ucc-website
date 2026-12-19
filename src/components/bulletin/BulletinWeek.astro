@@ -22,6 +22,13 @@ const longDate = (iso: string) => { const d = new Date(`${iso}T12:00:00`); retur
 const churchName = { both: "Both congregations", espoo: "UCC Espoo", helsinki: "UCC Helsinki" } as const;
 const notices = (b: Bulletin) => currentAnnouncements(date).filter((a) => b.church === "both" || a.church === "both" || a.church === b.church);
 const tabs = [["worship", "Worship"], ["sermon", "Sermon"], ["notices", "Notices"], ["prayer", "Prayer"]] as const;
+// Icons for the floating tab pill on phones (the tab you are on also shows its name).
+const icons: Record<(typeof tabs)[number][0], string> = {
+  worship: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  sermon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 5.5V20c-2.5-1.5-5.5-1.5-8 0zM20 5.5C17.5 4 14.5 4 12 5.5V20c2.5-1.5 5.5-1.5 8 0z"/></svg>',
+  notices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
+  prayer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8 2.6C20 16.4 12 21 12 21z"/></svg>',
+};
 const past = bulletinWeeks.filter((w) => w.date !== date).slice(0, 8);
 const dayMonth = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 // "Espoo Christian School, Matinkylä" → building large, area small.
@@ -62,7 +69,7 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
 
       <nav class="tabs" role="tablist" aria-label="Bulletin" data-tabs hidden>
         {tabs.map(([id, label], i) => (
-          <button type="button" role="tab" aria-selected={String(i === 0)} data-tab={id}>{label}</button>
+          <button type="button" role="tab" aria-selected={String(i === 0)} data-tab={id} aria-label={label}><Fragment set:html={icons[id]} /><span class="lab">{label}</span></button>
         ))}
       </nav>
 
@@ -186,6 +193,16 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
         root.querySelector<HTMLElement>(`.svc[data-church="${c}"] [data-pick="${c}"]`)?.focus();
       });
     }
+    // On phones the tabs are a pill floating at the bottom: it slides away while scrolling
+    // down to read, and comes back on scrolling up.
+    const phone = window.matchMedia("(max-width: 719px)");
+    let lastY = window.scrollY;
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) < 8) return;
+      root.classList.toggle("tabs-away", y > lastY && y > 160);
+      lastY = y;
+    }, { passive: true });
     // Tabs: one panel at a time.
     for (const s of svcs) {
       const bar = s.querySelector<HTMLElement>("[data-tabs]")!;
@@ -202,7 +219,11 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-tab]");
         if (!b) return;
         open(b.dataset.tab!);
-        if (bar.getBoundingClientRect().top < 0 || window.scrollY > bar.offsetTop) bar.scrollIntoView({ block: "start" });
+        if (phone.matches) {
+          // The pill floats at the bottom: bring the start of the new tab into view.
+          const body = s.querySelector<HTMLElement>(".body")!;
+          if (body.getBoundingClientRect().top < 0) body.scrollIntoView({ block: "start" });
+        } else if (bar.getBoundingClientRect().top < 0 || window.scrollY > bar.offsetTop) bar.scrollIntoView({ block: "start" });
       });
     }
     // Song reader: tapping a song opens its words full screen, in large type, and keeps the screen on.
@@ -331,6 +352,32 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
   .tabs[hidden] { display: none; }
   .tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 16px 0 13px; cursor: pointer; font: 400 11.5px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
   .tabs button[aria-selected="true"] { color: var(--heading); border-color: var(--heading); }
+  .tabs :global(svg) { display: none; }
+
+  /* Phones: a navy pill floating at the bottom, where thumbs reach. The tab you are on opens to show its name. */
+  @media (max-width: 719px) {
+    .tabs {
+      position: fixed; top: auto; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 30;
+      justify-content: space-between; gap: 4px; padding: 6px; border: 0; border-radius: 999px;
+      background: var(--navy-deep); box-shadow: 0 16px 30px -10px rgba(15, 22, 32, 0.6);
+      transition: transform 0.35s ease;
+    }
+    .bulletin.tabs-away .tabs { transform: translateY(calc(100% + 40px)); }
+    .tabs button {
+      flex: 0 0 52px; min-height: 52px; padding: 0; border: 0; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font: 700 13px/1 var(--font-sans); letter-spacing: 0.02em; text-transform: none; color: #aebccc;
+      transition: flex-grow 0.35s ease, background-color 0.25s;
+    }
+    .tabs button[aria-selected="true"] { flex: 1 0 auto; background: var(--white); color: var(--navy-deep); }
+    .tabs :global(svg) { display: block; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .tabs .lab { display: none; }
+    .tabs button[aria-selected="true"] .lab { display: inline; }
+    .tabbed .body { padding-bottom: 96px; }
+  }
+  @media (max-width: 719px) and (prefers-color-scheme: dark) { :global(html:not([data-theme="light"])) .tabs { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 16px 30px -10px rgba(0, 0, 0, 0.7); } }
+  @media (max-width: 719px) { :global(html[data-theme="dark"]) .tabs { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 16px 30px -10px rgba(0, 0, 0, 0.7); } }
+  @media (prefers-reduced-motion: reduce) { .tabs, .tabs button { transition: none; } }
   .body { padding-top: 28px; padding-bottom: 40px; }
   .panel { padding: 8px 0 32px; }
   .panel[hidden] { display: none; }
