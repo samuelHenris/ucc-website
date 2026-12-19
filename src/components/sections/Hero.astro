@@ -13,7 +13,8 @@ interface Props {
   /** A longer statement (the mission) shown large under the line. */
   statement?: string;
   subtitle: string;
-  buttons: { label: string; href: string; variant: ButtonVariant }[];
+  /** On phones the first button is shown wide (with its phoneLabel, if any) and the rest become quiet links under it. */
+  buttons: { label: string; href: string; variant: ButtonVariant; phoneLabel?: string }[];
   image: MediaId;
   /** Optional looping background video (a path under public/), shown over the photo. */
   video?: string;
@@ -71,8 +72,17 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
     {statement && <p class="t-tagline statement">{statement}</p>}
     <p class="t-small subtitle">{subtitle}</p>
     <div class="buttons">
-      {buttons.map((b) => <Button href={b.href} variant={b.variant}>{b.label}</Button>)}
+      {buttons.map((b) => (
+        <Button href={b.href} variant={b.variant}>
+          {b.phoneLabel ? <><span class="lab-wide">{b.label}</span><span class="lab-phone">{b.phoneLabel}</span></> : b.label}
+        </Button>
+      ))}
     </div>
+    {buttons.length > 1 && (
+      <nav class="phone-links" aria-label="More">
+        {buttons.slice(1).map((b) => <a href={b.href}>{b.label}</a>)}
+      </nav>
+    )}
   </div>
   {video && (
     <button type="button" class="pause" data-hero-pause aria-pressed="false" aria-label="Pause background video">
@@ -243,10 +253,22 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
   }
   @keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
   @media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
+  .lab-phone, .phone-links { display: none; }
   @media (max-width: 700px) {
     .hero { padding: 64px 24px 96px; }
     .hero-inner, .title-block { gap: 16px; }
-    .buttons { gap: 10px; display: grid; grid-template-columns: repeat(2, auto); justify-content: center; }
+    /* One wide main button; the others as quiet links under it. */
+    .buttons { display: block; width: 100%; margin-top: 12px; }
+    .buttons :global(.btn) { display: none; }
+    .buttons :global(.btn:first-child) { display: flex; width: 100%; padding: 19px 24px; font-size: 12px; }
+    .lab-wide { display: none; }
+    .lab-phone { display: inline; }
+    .phone-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin-top: -2px; }
+    .phone-links a {
+      color: var(--white); text-decoration: none; font: 400 15px/1 var(--font-sans); letter-spacing: 0.01em;
+      padding: 12px 0 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    .phone-links a:hover, .phone-links a:focus-visible { border-bottom-color: var(--white); }
     .title-block .rule { margin: 0; }
     .hero--tall, .hero--medium { min-height: 560px; }
     .hero--low { padding-bottom: 96px; }

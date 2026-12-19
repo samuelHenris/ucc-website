@@ -43,7 +43,12 @@ describe("home page", () => {
     expect(hero).not.toContain("forming disciples in community");
     expect(hero).not.toContain("One family, two congregations");
     expect((hero.match(/class="btn /g) ?? []).length).toBe(4);
-    for (const label of ["Visit", "Watch live", "Give", "Senior Pastor"]) expect(hero, label).toContain(`>${label}</a>`);
+    expect(hero).toContain(">Visit</span>");
+    for (const label of ["Watch live", "Give", "Senior Pastor"]) expect(hero, label).toContain(`>${label}</a>`);
+    // On phones: one wide "Plan your visit" button, the other three as quiet links under it.
+    expect(hero).toContain(">Plan your visit</span>");
+    const links = hero.slice(hero.indexOf('class="phone-links"'));
+    expect((links.match(/<a /g) ?? []).length).toBeGreaterThanOrEqual(3);
     expect(hero).toContain('href="/ucc-website/senior-pastor/"');
     // The slideshow's controls sit at the bottom instead of the scroll cue.
     expect(hero).toMatch(/data-slides-pause/);
