@@ -13,8 +13,9 @@ interface Props {
   /** A longer statement (the mission) shown large under the line. */
   statement?: string;
   subtitle: string;
-  /** On phones the first button is shown wide (with its phoneLabel, if any) and the rest become quiet links under it. */
-  buttons: { label: string; href: string; variant: ButtonVariant; phoneLabel?: string }[];
+  /** On phones the first button is shown wide (with its phoneLabel, if any) and the rest become quiet links under it,
+      except those marked phoneHide (still reachable from the menu). */
+  buttons: { label: string; href: string; variant: ButtonVariant; phoneLabel?: string; phoneHide?: boolean }[];
   image: MediaId;
   /** Optional looping background video (a path under public/), shown over the photo. */
   video?: string;
@@ -78,9 +79,9 @@ const poster = video ? (await getImage({ src: photo.src, width: 1600 })).src : u
         </Button>
       ))}
     </div>
-    {buttons.length > 1 && (
+    {buttons.slice(1).some((b) => !b.phoneHide) && (
       <nav class="phone-links" aria-label="More">
-        {buttons.slice(1).map((b) => <a href={b.href}>{b.label}</a>)}
+        {buttons.slice(1).filter((b) => !b.phoneHide).map((b) => <a href={b.href}>{b.label}</a>)}
       </nav>
     )}
   </div>
