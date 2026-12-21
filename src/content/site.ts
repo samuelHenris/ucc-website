@@ -13,7 +13,7 @@ const data: SiteContent = {
     social: { instagram: "https://www.instagram.com/uccfinland/", facebook: "https://www.facebook.com/uccfinland/" },
     bulletinUrl: "/bulletin/",
     // The livestream is still reached through the ucclife.fi bulletin page.
-    liveUrl: "https://www.youtube.com/live/l0Xkv7LxOdA",
+    liveUrl: "https://ucclife.fi/bulletin/",
     nav: [
       { label: "About", href: "/about/" },
       { label: "Bulletin", href: "/bulletin/" },
@@ -107,7 +107,7 @@ const data: SiteContent = {
         href: "/bulletin/",
         children: [
           { label: "This week’s bulletin", href: "/bulletin/" },
-          { label: "Live sermon", href: "https://www.youtube.com/live/l0Xkv7LxOdA" },
+          { label: "Live sermon", href: "https://ucclife.fi/bulletin/" },
           { label: "UCC Espoo, 10:30", href: "/espoo/" },
           { label: "UCC Helsinki, 16:00", href: "/helsinki/" },
           { label: "This Sunday in Espoo", href: "/espoo/#this-sunday" },
