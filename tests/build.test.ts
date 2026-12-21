@@ -467,6 +467,22 @@ describe("bulletin song reader", () => {
   });
 });
 
+describe("bulletin welcome card", () => {
+  it("this Sunday's bulletin welcomes visitors under Watch live, with the visitor card and a fold-away chip", async () => {
+    const pages = await readDist();
+    const html = pages.get("bulletin/index.html") ?? "";
+    const top = html.slice(html.indexOf(">Watch live</a>"), html.indexOf("data-tabs"));
+    expect(top).toContain("First time at UCC?");
+    expect(top).toContain('href="https://ucclife.churchcenter.com/people/forms/205354"');
+    expect(top).toContain("data-welcome-hide");
+    expect(top).toContain("New here? Say hello");
+    // No made-up welcome team: faces show only once real names are given.
+    expect(top).not.toContain("welcome team");
+    // Past bulletins are an archive: no welcome card there.
+    expect(pages.get("bulletin/2026-12-06/index.html") ?? "").not.toContain("First time at UCC?");
+  });
+});
+
 describe("senior pastor page", () => {
   it("shows Shaun's photo and bio, then the leadership tree from Senior Pastor down to Serving", async () => {
     const html = (await readDist()).get("senior-pastor/index.html") ?? "";

@@ -6,7 +6,7 @@
  * shows Espoo or Helsinki and is remembered for next time.
  */
 import { currentAnnouncements } from "../../content/announcements";
-import { bulletinWeeks, passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM } from "../../content/bulletin";
+import { bulletinWeeks, passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM, WELCOME_TEAM } from "../../content/bulletin";
 import type { Bulletin } from "../../content/schema";
 import { content } from "../../content/site";
 import { href } from "../../lib/url";
@@ -39,8 +39,24 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
   const c = churchOf(b);
   return [b.church, { src: (await getImage({ src: media[c.page.liveImage].src, width: 900, format: "webp" })).src, focus: c.page.liveFocus ?? "center" }];
 })));
+// The welcome card's faces: the welcome team of that day's church (both lists for a combined service), up to three.
+const teamOf = (b: Bulletin) => (b.church === "both" ? [...WELCOME_TEAM.espoo, ...WELCOME_TEAM.helsinki] : WELCOME_TEAM[b.church]);
+const faces = Object.fromEntries(await Promise.all(services.map(async (b) => [b.church, await Promise.all(teamOf(b).slice(0, 3).map(async (p) => ({
+  name: p.name,
+  initial: p.name.trim().charAt(0).toUpperCase(),
+  src: p.photo ? (await getImage({ src: p.photo, width: 96, height: 96, fit: "cover", format: "webp" })).src : undefined,
+})))])));
+const namesOf = (b: Bulletin) => {
+  const n = faces[b.church]!.map((f) => f.name.split(" ")[0]);
+  if (teamOf(b).length > 3) return `${n.join(", ")} and others`;
+  return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+};
+const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.2M18 12.5v6M15 15.5h6"/></svg>';
 ---
 <div class="bulletin" data-bulletin data-date={date}>
+  {latest && (
+    <script is:inline>try{if(localStorage.getItem("ucc-welcome")==="folded")document.documentElement.classList.add("welcome-folded")}catch(e){}</script>
+  )}
   {services.map((b) => (
     <article class="svc" data-church={b.church} aria-label={`${churchName[b.church]}, ${longDate(b.date)}`}>
       <header class="top">
@@ -64,6 +80,35 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
             </p>
           </div>
           {latest && <a class="live" href={content.site.liveUrl}><span class="dot" aria-hidden="true"></span>Watch live</a>}
+          {latest && (
+            <div class="welc" data-welcome>
+              <div class="fold fold-card"><div>
+                <section class="wcard" aria-labelledby={`welcome-${b.church}`}>
+                  <button type="button" class="wx" data-welcome-hide aria-label="Hide the welcome card" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                  <div class="wtop">
+                    <span class="wic" set:html={helloIcon}></span>
+                    <div>
+                      <h2 class="wh" id={`welcome-${b.church}`}>First time at UCC?</h2>
+                      <p class="wp">Fill in a visitor card and we’ll look out for you after the service.</p>
+                    </div>
+                  </div>
+                  {faces[b.church]!.length > 0 && (
+                    <div class="who">
+                      <span class="faces" aria-hidden="true">
+                        {faces[b.church]!.map((f) => f.src ? <img src={f.src} alt="" width="40" height="40" loading="lazy" /> : <span>{f.initial}</span>)}
+                      </span>
+                      <small>{namesOf(b)}<br />from the welcome team</small>
+                    </div>
+                  )}
+                  <a class="wcta" href={VISITOR_FORM} target="_blank" rel="noopener">Fill in a visitor card<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+                  <p class="wfoot" data-welcome-js hidden><button type="button" data-welcome-hide>I’m a regular, hide this</button></p>
+                </section>
+              </div></div>
+              <div class="fold fold-chip"><div>
+                <button type="button" class="wchip" data-welcome-show aria-expanded="false"><span class="wic" set:html={helloIcon}></span>New here? Say hello</button>
+              </div></div>
+            </div>
+          )}
         </div>
       </header>
 
@@ -313,6 +358,26 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
       }, { passive: true });
     }
 
+    // Welcome card: a member taps × or "I'm a regular" and it folds into a small chip, remembered on this phone.
+    // Tapping the chip opens the card again (to show a friend, say).
+    root.querySelectorAll<HTMLElement>("[data-welcome-hide], [data-welcome-js]").forEach((el) => (el.hidden = false));
+    const fold = (folded: boolean) => {
+      document.documentElement.classList.toggle("welcome-folded", folded);
+      try { if (folded) localStorage.setItem("ucc-welcome", "folded"); else localStorage.removeItem("ucc-welcome"); } catch {}
+    };
+    root.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const svc = t.closest(".svc");
+      if (!svc) return;
+      if (t.closest("[data-welcome-hide]")) {
+        fold(true);
+        svc.querySelector<HTMLElement>("[data-welcome-show]")?.focus({ preventScroll: true });
+      } else if (t.closest("[data-welcome-show]")) {
+        fold(false);
+        svc.querySelector<HTMLElement>(".wcta")?.focus({ preventScroll: true });
+      }
+    });
+
     // Sermon notes stay on this device.
     root.querySelectorAll<HTMLTextAreaElement>("[data-notes]").forEach((t) => {
       const key = t.dataset.notes!;
@@ -347,6 +412,39 @@ const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
   .pl b { display: block; font: 500 clamp(18px, 2vw, 21px)/1.25 var(--font-serif); color: #fff; }
   .pl a { color: #fff; text-underline-offset: 3px; }
   .live { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; padding: 14px; border-radius: 999px; background: #fff; color: var(--navy); text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; }
+  /* Welcome card under Watch live: folds into a chip once a member hides it */
+  .welc { margin-top: 18px; }
+  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s ease, opacity 0.3s ease, visibility 0s; }
+  .fold > div { overflow: hidden; }
+  .fold-chip, :global(html.welcome-folded) .fold-card { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.45s ease, opacity 0.3s ease, visibility 0s 0.45s; }
+  :global(html.welcome-folded) .fold-chip { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 0.45s ease, opacity 0.3s ease 0.1s, visibility 0s; }
+  .wcard { position: relative; padding: 20px 18px 16px; border-radius: 24px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); }
+  .wx { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: #c9d3df; cursor: pointer; }
+  .wx[hidden], .wfoot[hidden] { display: none; }
+  .wx:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+  .wx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .wtop { display: flex; gap: 14px; align-items: flex-start; padding-right: 28px; }
+  .wic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; }
+  .wic :global(svg) { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .wcard .wh { margin: 2px 0 4px; font: 500 25px/1.1 var(--font-serif); letter-spacing: 0; text-transform: none; color: #fff; }
+  .wp { margin: 0; font-size: 14.5px; line-height: 1.45; color: #c9d3df; }
+  .who { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .faces { display: flex; }
+  .faces img, .faces span { width: 40px; height: 40px; margin-left: -8px; border-radius: 50%; border: 2px solid #263343; object-fit: cover; background: #dde3ea; color: var(--navy-deep); display: grid; place-items: center; font: 600 16px/1 var(--font-serif); }
+  .faces > :first-child { margin-left: 0; }
+  .who small { font-size: 13.5px; line-height: 1.35; color: #e3e8ee; }
+  .wcta { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 16px; padding: 15px 14px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px; color: #fff; text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
+  .wcta:hover { background: rgba(255, 255, 255, 0.08); border-color: #fff; }
+  .wcta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .wfoot { margin: 6px 0 0; text-align: center; }
+  .wfoot button { border: 0; background: none; padding: 8px 4px; color: #c9d3df; font: 400 13px/1 var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .wfoot button:hover { color: #fff; }
+  .fold-chip > div { text-align: center; }
+  .wchip { display: inline-flex; align-items: center; gap: 8px; height: 42px; margin: 2px 0; padding: 0 16px 0 7px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; font: 400 14px/1 var(--font-sans); cursor: pointer; }
+  .wchip:hover { background: rgba(255, 255, 255, 0.14); }
+  .wchip .wic { width: 28px; height: 28px; }
+  .wchip .wic :global(svg) { width: 16px; height: 16px; }
+  @media (prefers-reduced-motion: reduce) { .fold, .fold-chip, :global(html.welcome-folded) .fold-card, :global(html.welcome-folded) .fold-chip { transition: none; } }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #d9534f; }
   .tabs { position: sticky; top: var(--header-h); z-index: 5; background: var(--page); border-bottom: 1px solid var(--line); display: flex; justify-content: center; gap: clamp(18px, 5vw, 48px); padding: 0 16px; }
   .tabs[hidden] { display: none; }

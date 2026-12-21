@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ImageMetadata } from "astro";
 import { bulletinSchema, type Bulletin } from "./schema";
 
 /**
@@ -177,3 +178,14 @@ export const passageUrl = (ref: string) => `https://www.esv.org/${encodeURICompo
 export const PRAYER_FORM = "https://ucclife.churchcenter.com/people/forms/205370";
 export const VISITOR_FORM = "https://ucclife.churchcenter.com/people/forms/205354";
 export const PREVIOUS_SERMONS = "https://ucclife.fi/previous-sermons/";
+
+/**
+ * The welcome team shown on the bulletin's welcome card ("we'll look out for you after the service").
+ * Leave a church's list empty and the card shows no faces. Add real people only, with their OK:
+ * name, and a photo imported from src/assets (a round crop is made automatically). Up to three are shown.
+ */
+export interface Welcomer { name: string; photo?: ImageMetadata }
+export const WELCOME_TEAM: Record<"espoo" | "helsinki", Welcomer[]> = {
+  espoo: [],
+  helsinki: [],
+};
