@@ -6,3 +6,5 @@ dist/
 # Local files that are not part of the site
 /2167_orbital.zip
 /assets/
+dist-cloudflare/
+.wrangler/
