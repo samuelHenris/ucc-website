@@ -444,7 +444,7 @@ describe("announcements, bulletin and ministry pages", () => {
   it("the Join us live buttons go to the livestream and to the bulletin on this site", async () => {
     const html = (await readDist()).get("espoo/index.html") ?? "";
     expect(html).toContain('href="/ucc-website/bulletin/"');
-    expect(html).toContain('href="https://www.youtube.com/@unitedcommunitychurchfinla2977/live"');
+    expect(html).toContain('href="https://www.youtube.com/live/l0Xkv7LxOdA"');
   });
 });
 
