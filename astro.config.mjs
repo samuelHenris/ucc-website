@@ -6,7 +6,7 @@ import { defineConfig } from "astro/config";
 const cloudflare = process.env.DEPLOY_TARGET === "cloudflare";
 
 export default defineConfig({
-  site: cloudflare ? "https://ucc-website.pages.dev" : "https://samuelhenris.github.io",
+  site: cloudflare ? "https://ucc-website.agricola-website.workers.dev" : "https://samuelhenris.github.io",
   base: cloudflare ? "/" : "/ucc-website",
   outDir: cloudflare ? "dist-cloudflare" : "dist",
   trailingSlash: "always",

@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
-    "deploy:cloudflare": "npm run build:cloudflare && wrangler pages deploy dist-cloudflare --project-name=ucc-website --branch=main"
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.1",

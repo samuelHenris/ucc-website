@@ -1,0 +1,12 @@
+// Cloudflare: serves the finished site (npm run build:cloudflare) as static files.
+// The back end (admin page, database, forms) will be added here later.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ucc-website",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist-cloudflare",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
