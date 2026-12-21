@@ -34,7 +34,7 @@ const alt = "United Community Church logo";
   <div class="end">
     <ChurchSwitch current={church} />
     <ThemeToggle />
-    <button type="button" class="menu-button t-link" data-menu-open aria-controls="site-menu" aria-expanded="false">Menu</button>
+    <button type="button" class="menu-button t-link" data-menu-open aria-controls="site-menu" aria-expanded="false"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-word">Menu</span></button>
   </div>
 </header>
 {overlay && (
@@ -128,4 +128,45 @@ const alt = "United Community Church logo";
     .end { gap: 8px; }
     .menu-button { display: block; }
   }
+
+  /* Phones: the bar is a floating pill. Frosted glass over the opening photo, white once you scroll.
+     Night mode lives in the menu here. */
+  .menu-lines { display: none; }
+  @media (max-width: 760px) {
+    .header {
+      min-height: 68px; padding: 8px 18px 2px 20px; gap: 8px;
+      background: transparent; border-bottom: 0;
+    }
+    .header::after {
+      content: ""; position: absolute; inset: 8px 10px 2px; z-index: -1; pointer-events: none;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(49, 70, 96, 0.12);
+      box-shadow: 0 10px 28px -12px rgba(24, 34, 47, 0.35);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    :global(html[data-theme="dark"]) .header::after { background: rgba(24, 34, 47, 0.9); border-color: rgba(194, 203, 214, 0.18); }
+    .header[data-overlay="on"] { border-bottom-color: transparent; }
+    .header[data-overlay="on"]::before { display: none; }
+    .header[data-overlay="on"]::after {
+      background: rgba(20, 30, 44, 0.28); border-color: rgba(255, 255, 255, 0.28); box-shadow: none;
+    }
+    .mark { width: 36px !important; height: 36px !important; }
+    .end :global(.theme) { display: none; }
+    .end :global(.switch) { border: 0; background: var(--band); font-size: 13px; }
+    .end :global(.switch a) { min-height: 34px; padding: 0 11px; font-size: 13px; }
+    .header[data-overlay="on"] .end :global(.switch) { background: rgba(255, 255, 255, 0.14); }
+    .header[data-overlay="on"] .end :global(.switch a[aria-current="true"]) { background: var(--white); color: var(--navy); }
+    .menu-button {
+      width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%;
+      display: grid; place-items: center; background: var(--accent); color: var(--on-accent);
+    }
+    .menu-button:hover { color: var(--on-accent); }
+    .header[data-overlay="on"] .menu-button { background: var(--white); color: var(--navy); }
+    .menu-lines { display: grid; gap: 5px; width: 20px; }
+    .menu-lines i { display: block; height: 1.6px; background: currentColor; border-radius: 2px; }
+    .menu-lines i:last-child { width: 13px; justify-self: end; }
+    .menu-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: reduce) { .header::after { transition: none; } }
 </style>

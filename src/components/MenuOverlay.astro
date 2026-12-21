@@ -1,6 +1,7 @@
 ---
 import { content } from "../content/site";
 import { url } from "../lib/url";
+import ThemeToggle from "./ThemeToggle.astro";
 
 // One column per heading; a heading marked `stack` sits under the one before it.
 const columns: (typeof content.site.menu)[] = [];
@@ -20,6 +21,9 @@ const link = (href: string) => (isExternal(href) ? href : url(href));
 
   <div class="inner">
     <p class="motto">Proclaiming Christ. Forming disciples.</p>
+
+    {/* Phones only: night mode leaves the header pill and lives here. */}
+    <div class="night"><span>Night mode</span><ThemeToggle /></div>
 
     <nav aria-label="Site" class="cols">
       {columns.map((group) => (
@@ -107,6 +111,16 @@ const link = (href: string) => (isExternal(href) ? href : url(href));
     .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .col:nth-child(3), .col:nth-child(5) { padding-left: 0; border-left: 0; }
     .col:nth-child(4) { padding-left: clamp(14px, 2vw, 28px); border-left: 1px solid var(--rule); }
+  }
+  .night { display: none; }
+  @media (max-width: 760px) {
+    .night {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      margin: -8px 0 32px; padding-bottom: 20px; border-bottom: 1px solid var(--rule);
+      font: 400 15px/1.2 var(--font-sans); color: var(--soft);
+    }
+    .night :global(.theme) { color: var(--white); border-color: rgba(255, 255, 255, 0.4); }
+    .night :global(.theme:hover) { background: rgba(255, 255, 255, 0.12); }
   }
   @media (prefers-reduced-motion: reduce) { .menu { animation: none; } .head, .page li a { transition: none; } }
 </style>
