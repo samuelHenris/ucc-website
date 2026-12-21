@@ -28,7 +28,15 @@ const {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- The phone's top strip (clock, battery): navy to match the event strip and the photo; set per page below. -->
+    <meta name="theme-color" content="#18222f" data-theme-color />
+    <!-- Opened from the home screen it runs full screen: the photo goes up behind the clock and battery. -->
+    <link rel="manifest" href={url("/manifest.webmanifest")} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="UCC" />
     <meta name="robots" content="noindex, nofollow">
     <title>{title} | United Community Church</title>
     <meta name="description" content={description} />
@@ -51,5 +59,9 @@ const {
     </main>
     <Footer />
     <MenuOverlay />
+    <script>
+      import { initTopColour } from "../scripts/top-colour";
+      initTopColour(document);
+    </script>
   </body>
 </html>

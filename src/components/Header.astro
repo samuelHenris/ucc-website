@@ -169,4 +169,20 @@ const alt = "United Community Church logo";
     .menu-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (max-width: 760px) and (prefers-reduced-motion: reduce) { .header::after { transition: none; } }
+
+  /* Home-screen (full screen) view on phones: the page runs up behind the clock and battery.
+     The pill sits below them; over the photo they float on the picture, and once you scroll a navy band keeps them readable. */
+  @media (max-width: 760px) and (display-mode: standalone) {
+    .header { min-height: calc(68px + env(safe-area-inset-top)); padding-top: calc(8px + env(safe-area-inset-top)); }
+    .header::after { top: calc(8px + env(safe-area-inset-top)); }
+    .header::before {
+      content: ""; display: block !important; position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top);
+      z-index: -1; pointer-events: none; background: var(--navy-deep); transition: opacity 0.35s ease;
+    }
+    /* Over the photo: only a soft shade, so the white clock and battery stay readable on a bright sky. */
+    .header[data-overlay="on"]::before {
+      height: calc(env(safe-area-inset-top) + 36px);
+      background: linear-gradient(180deg, rgba(15, 22, 32, 0.5), rgba(15, 22, 32, 0));
+    }
+  }
 </style>
