@@ -81,6 +81,10 @@ const alt = "United Community Church logo";
   /* See-through over the opening video; same layout, white again after scrolling. */
   .header[data-overlay] { transition: background-color 0.35s ease, border-color 0.35s ease; }
   :global(.header[data-overlay] ~ main) { margin-top: calc(-1 * var(--header-h)); }
+  /* Home-screen view: the opening photo also runs up under the event strip and the clock (--strip-space is set by top-colour.ts). */
+  @media (display-mode: standalone) {
+    :global(.header[data-overlay] ~ main) { margin-top: calc(-1 * (var(--header-h) + var(--strip-space, 0px))); }
+  }
   :global(.header[data-overlay] ~ main .hero--full) { min-height: 100svh; }
   .header[data-overlay="on"] { background: transparent; border-bottom-color: rgba(255, 255, 255, 0.32); }
   .header[data-overlay="on"]::before {
@@ -184,5 +188,11 @@ const alt = "United Community Church logo";
       height: calc(env(safe-area-inset-top) + 36px);
       background: linear-gradient(180deg, rgba(15, 22, 32, 0.5), rgba(15, 22, 32, 0));
     }
+    /* While an event strip is showing, the header sits right under it, and when it sticks it stops just under the clock;
+       its band reaches up behind the clock instead. */
+    :global(.notice-strip:not([hidden])) ~ .header { top: env(safe-area-inset-top); min-height: 68px; padding-top: 8px; }
+    :global(.notice-strip:not([hidden])) ~ .header::after { top: 8px; }
+    :global(.notice-strip:not([hidden])) ~ .header::before { top: calc(-1 * env(safe-area-inset-top)); height: env(safe-area-inset-top); }
+    :global(.notice-strip:not([hidden])) ~ .header[data-overlay="on"]::before { height: env(safe-area-inset-top); background: rgba(15, 22, 32, 0.35); }
   }
 </style>
