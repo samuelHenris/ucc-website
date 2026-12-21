@@ -155,7 +155,16 @@ const alt = "United Community Church logo";
     .header[data-overlay="on"]::after {
       background: rgba(20, 30, 44, 0.28); border-color: rgba(255, 255, 255, 0.28); box-shadow: none;
     }
-    .mark { width: 36px !important; height: 36px !important; }
+    /* The full logo with the lettering, not just the mark: blue on the white pill, white on the photo and at night */
+    .header .brand .mark.logo-day, .header .brand .mark.logo-night { display: none !important; }
+    /* Scales down with the screen (never squashed): 34px tall on most phones, smaller on narrow ones */
+    .logo { width: auto; max-width: none; flex: none; height: min(34px, calc((100vw - 240px) / 4.07)); }
+    .logo.logo-day { display: block !important; }
+    .logo.logo-night { display: none !important; }
+    :global(html[data-theme="dark"]) .logo.logo-day { display: none !important; }
+    :global(html[data-theme="dark"]) .logo.logo-night { display: block !important; }
+    .header[data-overlay="on"] .logo.logo-day { display: none !important; }
+    .header[data-overlay="on"] .logo.logo-night { display: block !important; }
     .end :global(.theme) { display: none; }
     .end :global(.switch) { border: 0; background: var(--band); font-size: 13px; }
     .end :global(.switch a) { min-height: 34px; padding: 0 11px; font-size: 13px; }
@@ -171,6 +180,22 @@ const alt = "United Community Church logo";
     .menu-lines i { display: block; height: 1.6px; background: currentColor; border-radius: 2px; }
     .menu-lines i:last-child { width: 13px; justify-self: end; }
     .menu-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 760px) and (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .logo.logo-day { display: none !important; }
+    :global(html:not([data-theme="light"])) .logo.logo-night { display: block !important; }
+    :global(html:not([data-theme="light"])) .header::after { background: rgba(24, 34, 47, 0.9); border-color: rgba(194, 203, 214, 0.18); }
+  }
+  /* Very narrow phones: only the round mark fits beside the church switch and menu */
+  @media (max-width: 340px) {
+    .header .brand .logo.logo-day, .header .brand .logo.logo-night { display: none !important; }
+    .header .brand .mark.logo-day { display: block !important; }
+    :global(html[data-theme="dark"]) .header .brand .mark.logo-day, .header[data-overlay="on"] .brand .mark.logo-day { display: none !important; }
+    :global(html[data-theme="dark"]) .header .brand .mark.logo-night, .header[data-overlay="on"] .brand .mark.logo-night { display: block !important; }
+  }
+  @media (max-width: 340px) and (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .header .brand .mark.logo-day { display: none !important; }
+    :global(html:not([data-theme="light"])) .header .brand .mark.logo-night { display: block !important; }
   }
   @media (max-width: 760px) and (prefers-reduced-motion: reduce) { .header::after { transition: none; } }
 
