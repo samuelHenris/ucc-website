@@ -13,10 +13,9 @@ export function initTopColour(root: Document): void {
   const strip = root.querySelector<HTMLElement>("[data-notice-strip]");
   const hasHero = !!root.querySelector(HERO_SELECTOR);
   const update = () => {
-    // Room the event strip takes above the header (with its gap under the clock), so the photo can run up behind both.
-    // (Its gap under the clock is already counted in --header-h.)
-    const space = strip && !strip.hidden ? strip.offsetHeight : 0;
-    root.documentElement.style.setProperty("--strip-space", `${space}px`);
+    // How far the opening photo is pulled up under the header (its height depends on whether the event strip shows).
+    const header = root.querySelector<HTMLElement>("header.header");
+    if (header) root.documentElement.style.setProperty("--header-pull", `${header.offsetHeight}px`);
     const page = getComputedStyle(root.body).backgroundColor || "#ffffff";
     meta.content = topColour(!!strip && !strip.hidden, hasHero, page);
   };
