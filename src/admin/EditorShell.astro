@@ -1,5 +1,5 @@
 ---
-/** The frame of an editing page: title, status, Preview and Publish. "studio": the real page, with a small box for what was clicked. "month": the page draws its own calendar. */
+/** The frame of an editing page: title, status, Preview and Publish. "studio": the form beside the real page. "month": the page draws its own calendar. */
 import AdminLayout from "./AdminLayout.astro";
 interface Props { title: string; preview: string; data: unknown; layout: "studio" | "month" }
 const { title, preview, data, layout } = Astro.props;
@@ -10,7 +10,6 @@ const { title, preview, data, layout } = Astro.props;
       <h1>{title}</h1>
       <p class="state" data-state role="status"></p>
       <div class="acts">
-        <button type="button" class="link" data-discard hidden>Undo all changes</button>
         <a class="btn btn--quiet" href={preview} target="_blank" rel="noopener">Preview</a>
         <button type="button" class="btn" data-publish>Publish</button>
       </div>

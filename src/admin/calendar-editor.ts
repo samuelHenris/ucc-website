@@ -6,7 +6,7 @@ import { button, h, pageData, problemBox, startEditor, textField } from "./ui";
 type Ev = CalendarDraft["events"][number];
 const data = pageData<{ draft: CalendarDraft; version: number; live: boolean; changed: boolean; today: string; pictures: string[]; ministries: { slug: string; name: string }[] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
-let open: Ev | null = null, more = false;
+let open: Ev | null = null;
 /** The month shown: year and month (0 = January). */
 let [year, month] = [Number(data.today.slice(0, 4)), Number(data.today.slice(5, 7)) - 1];
 
@@ -34,7 +34,7 @@ function close() {
   if (e && !e.name.trim() && !e.place.trim() && !e.start) { draft.events.splice(draft.events.indexOf(e), 1); touch(); }
 }
 function select(e: Ev | null) {
-  if (e !== open) { close(); problems = []; more = false; }
+  if (e !== open) { close(); problems = []; }
   open = e;
   if (e) showMonth(e.date);
   render();
@@ -108,11 +108,13 @@ function drawSide() {
 function agenda() {
   const sorted = draft.events.filter((e) => dated(e.date) && e.date >= data.today).sort(byTime);
   const home = new Set(pickUpcoming(sorted.map((e) => e.date), data.today)), noDate = draft.events.filter((e) => !dated(e.date));
-  const now = sorted.filter((_, i) => home.has(i));
+  const now = sorted.filter((_, i) => home.has(i)), later = sorted.filter((_, i) => !home.has(i));
   return [
     button("+ Add an event", () => add(""), "btn"),
-    noDate.length ? h("section", { class: "card" }, h("h2", {}, "Not finished"), ...noDate.map(line)) : "",
-    h("section", { class: "card" }, h("h2", {}, "On Home now"), ...(now.length ? now.map(line) : [h("p", {}, "Nothing planned in the next four weeks.")])),
+    h("section", { class: "card" }, h("h2", {}, "On Home now"), h("small", {}, "Up to six events from the next four weeks. An event leaves by itself when its day has passed."),
+      ...(now.length ? now.map(line) : [h("p", {}, "Nothing planned in the next four weeks.")])),
+    later.length || noDate.length ? h("section", { class: "card" }, h("h2", {}, "Later"), ...noDate.map(line), ...later.map(line)) : "",
+    ed.isLive() ? h("section", { class: "danger" }, button("Go back to what is on the site", () => void ed.act("discard", "Throw away the changes you have not published?"))) : "",
   ];
 }
 function editor(e: Ev) {
@@ -125,19 +127,18 @@ function editor(e: Ev) {
   return h("section", { class: `card day-card is-${e.church}` }, head,
     f("name", "What is it?", { max: 120, placeholder: "Picnic in the park" }),
     f("date", "Date", { type: "date" }),
-    f("start", "Time", { type: "time" }),
+    h("div", { class: "half" }, f("start", "Starts", { type: "time" }), f("end", "Ends", { type: "time" })),
     f("place", "Where?", { max: 160, placeholder: "UCC Offices" }),
     h("fieldset", { class: "field" }, h("legend", {}, "Who is it for?"), h("div", { class: "who-for" }, ...(["both", "espoo", "helsinki"] as const).map((k) =>
       h("label", { class: `is-${k}` }, h("input", { type: "radio", name: "church", value: k, checked: e.church === k, onchange: () => { e.church = k; touch(); drawMonth(); side.querySelector(".day-card")!.className = `card day-card is-${k}`; } }), h("span", {}, k === "both" ? "Both" : WHERE[k]))))),
-    h("details", { class: "ev-more", open: more || problems.some((p) => p.field === `${i}.end`), ontoggle: (x: Event) => { more = (x.target as HTMLDetailsElement).open; } }, h("summary", {}, "More options"),
-      f("end", "Ends", { type: "time" }),
-      h("div", { class: "field" }, h("label", { for: "ev-min" }, "Show on a ministry’s page too"),
-        h("select", { id: "ev-min", onchange: (x: Event) => { e.ministry = (x.target as HTMLSelectElement).value; touch(); } }, h("option", { value: "" }, "No"), ...data.ministries.map((m) => h("option", { value: m.slug, selected: m.slug === e.ministry }, m.name)))),
+    h("div", { class: "field" }, h("label", { for: "ev-min" }, "Ministry"),
+      h("select", { id: "ev-min", onchange: (x: Event) => { e.ministry = (x.target as HTMLSelectElement).value; touch(); } }, h("option", { value: "" }, "None"), ...data.ministries.map((m) => h("option", { value: m.slug, selected: m.slug === e.ministry }, m.name))),
+      h("small", {}, "Also shows it on that ministry’s page.")),
+    h("div", { class: "quick" }, button("Done", () => select(null), "btn"),
       button("Copy to next week", () => {
         const d = new Date(`${dated(e.date) ? e.date : data.today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 7);
         change(`Copied “${name()}” to the week after.`, () => { open = { ...structuredClone(e), date: d.toISOString().slice(0, 10) }; draft.events.push(open); showMonth(open.date); });
-      })),
-    h("div", { class: "quick" }, button("Done", () => select(null), "btn"),
+      }),
       button("Remove", () => change(`Removed “${name()}”.`, () => { open = null; draft.events.splice(draft.events.indexOf(e), 1); }))));
 }
 
