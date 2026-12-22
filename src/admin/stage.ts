@@ -6,6 +6,8 @@ export type Spot = [selector: string, label: string, go: (el: HTMLElement, e: Mo
 
 const STYLE = `
   * { cursor: default !important; }
+  [data-editing] { outline: 3px solid rgba(47,125,225,.75) !important; outline-offset: 8px; border-radius: 4px; }
+  section[data-editing], #hero[data-editing] { outline-offset: -4px; border-radius: 0; }
   [data-spot-box] { position: absolute; z-index: 9999; pointer-events: none; border: 3px solid #2f7de1; border-radius: 10px; box-shadow: 0 0 0 2px rgba(255,255,255,.85); transition: all .16s ease-out; }
   [data-spot-box] b { position: absolute; left: 10px; top: 10px; padding: 9px 16px; border-radius: 999px; background: #1f66c4; color: #fff; font: 700 17px/1.1 "Quattrocento Sans", sans-serif; white-space: nowrap; }`;
 
@@ -17,15 +19,17 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
   const pick = (p: boolean) => { phone = p; [...bar.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === p))); size(); };
   const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it"),
     h("div", { class: "segs" }, button("Computer", () => pick(false), "seg", { "aria-pressed": "true" }), button("Phone", () => pick(true), "seg", { "aria-pressed": "false" })));
+  const dots = h("i", { class: "dots", "aria-hidden": "true" });
+  bar.prepend(dots);
   el.append(bar, view);
 
   /** The page keeps its true width and is shown smaller, so it looks as it does on a computer. */
   function size() {
     const w = view.clientWidth, t = view.clientHeight;
     if (!w) return;
-    const scale = phone ? Math.min(1, t / 760) : w / 1360, width = phone ? 390 : 1360;
+    const scale = phone ? Math.min(1, (t - 48) / 760) : w / 1360, width = phone ? 390 : 1360, tall = phone ? t - 48 : t;
     view.classList.toggle("is-phone", phone);
-    for (const f of view.querySelectorAll("iframe")) Object.assign(f.style, { width: `${width}px`, height: `${t / scale}px`, transform: `scale(${scale})`, left: `${Math.max(0, (w - width * scale) / 2)}px` });
+    for (const f of view.querySelectorAll("iframe")) Object.assign(f.style, { width: `${width}px`, top: phone ? "24px" : "0", height: `${tall / scale}px`, transform: `scale(${scale})`, left: `${Math.max(0, (w - width * scale) / 2)}px` });
   }
 
   function wire(f: HTMLIFrameElement) {

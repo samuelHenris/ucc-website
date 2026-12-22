@@ -1,7 +1,7 @@
 /** The calendar as a wall calendar: click a day to add an event, click an event to change it, drag it to another day. */
 import { pickUpcoming } from "../lib/event-strip";
 import type { CalendarDraft, FieldProblem } from "./content";
-import { button, h, pageData, problemBox, startEditor, textField } from "./ui";
+import { button, h, pageData, problemBox, startEditor, textField, tool } from "./ui";
 
 type Ev = CalendarDraft["events"][number];
 const data = pageData<{ draft: CalendarDraft; version: number; live: boolean; changed: boolean; today: string; pictures: string[]; ministries: { slug: string; name: string }[] }>();
@@ -56,6 +56,7 @@ function turn(by: number) {
   const d = new Date(Date.UTC(year, month + by, 1));
   [year, month] = [d.getUTCFullYear(), d.getUTCMonth()];
   drawMonth();
+  sheet.querySelector(".grid")!.classList.add(by < 0 ? "from-left" : "from-right");
 }
 
 /* ---------- the month ---------- */
@@ -71,7 +72,7 @@ function drawMonth() {
     h("header", { style: `background-image:linear-gradient(180deg,rgba(15,22,32,.08) 30%,rgba(15,22,32,.74)),url("${data.pictures[month]}")` },
       h("div", {}, h("h2", { "aria-live": "polite" }, say(first, { month: "long" }), h("span", {}, String(year)))),
       h("nav", { "aria-label": "Month" }, button("←", () => turn(-1), "", { "aria-label": "Month before", "data-nav": "back" }), button("Today", () => { showMonth(data.today); drawMonth(); }, "", { "data-nav": "today" }), button("→", () => turn(1), "", { "aria-label": "Month after", "data-nav": "on" }))),
-    h("div", { class: "grid" },
+    h("div", { class: "grid", style: `--weeks:${cells.length / 7}` },
       ...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => h("span", { class: "wd", "aria-hidden": "true" }, d)),
       ...cells.map((date) => {
         const here = draft.events.filter((e) => e.date === date).sort(byTime);
@@ -134,12 +135,12 @@ function editor(e: Ev) {
     h("div", { class: "field" }, h("label", { for: "ev-min" }, "Ministry"),
       h("select", { id: "ev-min", onchange: (x: Event) => { e.ministry = (x.target as HTMLSelectElement).value; touch(); } }, h("option", { value: "" }, "None"), ...data.ministries.map((m) => h("option", { value: m.slug, selected: m.slug === e.ministry }, m.name))),
       h("small", {}, "Also shows it on that ministry’s page.")),
-    h("div", { class: "quick" }, button("Done", () => select(null), "btn"),
-      button("Copy to next week", () => {
+    h("div", { class: "ev-acts" }, button("Done", () => select(null), "btn"),
+      tool("copy", "Copy to next week", () => {
         const d = new Date(`${dated(e.date) ? e.date : data.today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 7);
         change(`Copied “${name()}” to the week after.`, () => { open = { ...structuredClone(e), date: d.toISOString().slice(0, 10) }; draft.events.push(open); showMonth(open.date); });
       }),
-      button("Remove", () => change(`Removed “${name()}”.`, () => { open = null; draft.events.splice(draft.events.indexOf(e), 1); }))));
+      tool("bin", "Remove", () => change(`Removed “${name()}”.`, () => { open = null; draft.events.splice(draft.events.indexOf(e), 1); }))));
 }
 
 function render() {
