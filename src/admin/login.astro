@@ -4,17 +4,16 @@ import AdminLayout from "./AdminLayout.astro";
 import { nextPainting, PAINTINGS } from "./gallery";
 import { COOKIE, db } from "./request";
 
-let error = "", email = "";
+let error = "";
 if (Astro.request.method === "POST") {
   const f = await Astro.request.formData();
-  email = String(f.get("email") ?? "");
-  const r = await login(db(), email, String(f.get("password") ?? ""), Astro.request.headers.get("cf-connecting-ip") ?? "local");
+  const r = await login(db(), String(f.get("password") ?? ""), Astro.request.headers.get("cf-connecting-ip") ?? "local");
   if (r.ok) {
     Astro.cookies.set(COOKIE, r.token, { path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: r.maxAge });
     return Astro.redirect("/admin/");
   }
   Astro.response.status = r.reason === "wait" ? 429 : 401;
-  error = r.reason === "wait" ? "Too many tries. Please wait 15 minutes and try again." : "That email and password don’t match. Please try again.";
+  error = r.reason === "wait" ? "Too many tries. Please wait 15 minutes and try again." : "That password isn’t right. Please try again.";
 }
 
 // A different painting each visit; after a mistyped password the same one stays up.
@@ -37,11 +36,11 @@ Astro.cookies.set(WALL, art.id, { path: "/admin/", httpOnly: true, secure: true,
           <p>Sunday is waiting to be written.</p>
         </div>
         {error && <p class="error" role="alert">{error}</p>}
-        <label for="email">Email</label>
-        <input id="email" type="email" name="email" value={email} autocomplete="username" required autofocus={!email} />
+        {/* Not shown: gives password managers a name to save the password under. */}
+        <input type="text" name="username" value="UCC admin" autocomplete="username" readonly hidden />
         <label for="password">Password</label>
         <div class="pw">
-          <input id="password" type="password" name="password" autocomplete="current-password" required autofocus={!!email} />
+          <input id="password" type="password" name="password" autocomplete="current-password" required autofocus />
           <button type="button" data-show aria-pressed="false" aria-controls="password" hidden>Show<span class="sr-only"> password</span></button>
         </div>
         <button class="btn" type="submit">Sign in</button>

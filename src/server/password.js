@@ -1,4 +1,4 @@
-// Password hashing, shared by the sign-in page and scripts/admin-user.mjs (plain JS so Node runs it as is).
+// Password hashing, shared by the sign-in page and scripts/admin-password.mjs (plain JS so Node runs it as is).
 const ITERATIONS = 100_000; // the most Workers allow
 
 /** @param {Uint8Array} b */

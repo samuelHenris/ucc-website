@@ -6,20 +6,19 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   if (ctx.isPrerendered || !/^\/admin(\/|$)/.test(path)) return next();
 
   const { COOKIE, db } = await import("./request");
-  const { sessionEmail } = await import("../server/auth");
+  const { isSignedIn } = await import("../server/auth");
 
   // Changes are only taken from our own pages, never from a form on another site.
   if (!["GET", "HEAD"].includes(ctx.request.method) && ctx.request.headers.get("origin") !== ctx.url.origin) {
     return new Response("Not allowed", { status: 403 });
   }
-  const email = await sessionEmail(db(), ctx.cookies.get(COOKIE)?.value);
-  if (email) ctx.locals.adminEmail = email;
+  const signedIn = await isSignedIn(db(), ctx.cookies.get(COOKIE)?.value);
 
   const isLogin = /^\/admin\/login\/?$/.test(path);
   let res: Response;
-  if (!email && !isLogin) {
+  if (!signedIn && !isLogin) {
     res = path.startsWith("/admin/api/") ? Response.json({ error: "signed-out" }, { status: 401 }) : ctx.redirect("/admin/login/");
-  } else if (email && isLogin) res = ctx.redirect("/admin/");
+  } else if (signedIn && isLogin) res = ctx.redirect("/admin/");
   else res = await next();
 
   res = new Response(res.body, res);

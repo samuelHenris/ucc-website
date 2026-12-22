@@ -11,9 +11,9 @@
     "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
     "deploy:cloudflare": "npm run build:cloudflare && wrangler d1 migrations apply ucc-website --remote && wrangler deploy",
     "photos:sized": "node scripts/sized-photos.mjs",
-    "admin:user": "node scripts/admin-user.mjs",
     "db:local": "wrangler d1 migrations apply ucc-website --local",
-    "dev:cloudflare": "npm run build:cloudflare && npm run db:local && wrangler dev"
+    "dev:cloudflare": "npm run build:cloudflare && npm run db:local && wrangler dev",
+    "admin:password": "node scripts/admin-password.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",

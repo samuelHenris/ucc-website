@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { blankService, type SundayDraft } from "../src/admin/draft";
-import { hashPassword, login, logout, sessionEmail } from "../src/server/auth";
+import { hashPassword, isSignedIn, login, logout } from "../src/server/auth";
 import type { Db } from "../src/server/db";
 import { discardChanges, getSunday, publishSunday, publishedServices, publishedWeeks, saveDraft, takeDown } from "../src/server/sundays";
 import { testDb } from "./helpers/d1";
@@ -11,36 +11,44 @@ let db: Db;
 beforeEach(() => { db = testDb(); });
 
 describe("password login", () => {
+  const GOOD = "correct horse battery";
   beforeEach(async () => {
-    const { hash, salt } = await hashPassword("correct horse battery");
-    await db.prepare("INSERT INTO admins (email, password_hash, password_salt, created_at) VALUES (?, ?, ?, ?)").bind("office@example.com", hash, salt, NOW.toISOString()).run();
+    const { hash, salt } = await hashPassword(GOOD);
+    await db.prepare("INSERT INTO admin (id, password_hash, password_salt, updated_at) VALUES (1, ?, ?, ?)").bind(hash, salt, NOW.toISOString()).run();
   });
 
-  it("lets the right password in, whatever the case of the email", async () => {
-    const r = await login(db, " Office@Example.com ", "correct horse battery", "1.1.1.1", NOW);
+  it("lets the right password in, and nothing else", async () => {
+    const r = await login(db, GOOD, "1.1.1.1", NOW);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(await sessionEmail(db, r.token, NOW)).toBe("office@example.com");
+    if (r.ok) expect(await isSignedIn(db, r.token, NOW)).toBe(true);
+    for (const bad of ["nope", "", GOOD.toUpperCase()]) expect(await login(db, bad, "1.1.1.1", NOW), bad).toEqual({ ok: false, reason: "wrong" });
   });
-  it("says the same for a wrong password and an unknown email", async () => {
-    const a = await login(db, "office@example.com", "nope", "1.1.1.1", NOW);
-    const b = await login(db, "who@example.com", "nope", "1.1.1.1", NOW);
-    expect(a).toEqual({ ok: false, reason: "wrong" });
-    expect(b).toEqual(a);
+  it("lets nobody in before a password has been set", async () => {
+    await db.prepare("DELETE FROM admin").run();
+    expect(await login(db, "", "1.1.1.1", NOW)).toEqual({ ok: false, reason: "wrong" });
   });
-  it("stops guessing after five tries, then allows again after a quarter of an hour", async () => {
-    for (let i = 0; i < 5; i++) await login(db, "office@example.com", "nope", "1.1.1.1", NOW);
-    expect(await login(db, "office@example.com", "correct horse battery", "1.1.1.1", NOW)).toEqual({ ok: false, reason: "wait" });
-    expect((await login(db, "office@example.com", "correct horse battery", "1.1.1.1", later(16))).ok).toBe(true);
+  it("there is only ever one password", async () => {
+    await expect(db.prepare("INSERT INTO admin (id, password_hash, password_salt, updated_at) VALUES (2, 'x', 'x', 'x')").run()).rejects.toThrow();
+  });
+  it("stops guessing after five tries, without locking out the church at another address", async () => {
+    for (let i = 0; i < 5; i++) await login(db, "nope", "1.1.1.1", NOW);
+    expect(await login(db, GOOD, "1.1.1.1", NOW)).toEqual({ ok: false, reason: "wait" });
+    expect((await login(db, GOOD, "2.2.2.2", NOW)).ok).toBe(true);
+    expect((await login(db, GOOD, "1.1.1.1", later(16))).ok).toBe(true);
+  });
+  it("slows down guessing spread over many addresses", async () => {
+    for (let i = 0; i < 100; i++) await db.prepare("INSERT INTO login_attempts (ip, at) VALUES (?, ?)").bind(`9.9.9.${i}`, later(-1).toISOString()).run();
+    expect(await login(db, "nope", "3.3.3.3", NOW)).toEqual({ ok: false, reason: "wait" });
   });
   it("never stores the session token itself, and forgets it on logout and expiry", async () => {
-    const r = await login(db, "office@example.com", "correct horse battery", "1.1.1.1", NOW);
+    const r = await login(db, GOOD, "1.1.1.1", NOW);
     if (!r.ok) throw new Error("login failed");
     const rows = await db.prepare("SELECT * FROM admin_sessions").all();
     expect(JSON.stringify(rows.results)).not.toContain(r.token);
-    expect(await sessionEmail(db, r.token, later(60 * 24 * 15))).toBeNull();
+    expect(await isSignedIn(db, r.token, later(60 * 24 * 15))).toBe(false);
     await logout(db, r.token);
-    expect(await sessionEmail(db, r.token, NOW)).toBeNull();
-    expect(await sessionEmail(db, undefined, NOW)).toBeNull();
+    expect(await isSignedIn(db, r.token, NOW)).toBe(false);
+    expect(await isSignedIn(db, undefined, NOW)).toBe(false);
   });
 });
 

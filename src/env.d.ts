@@ -1,7 +1,4 @@
 /// <reference types="astro/client" />
-declare namespace App {
-  interface Locals { adminEmail?: string }
-}
 declare module "cloudflare:workers" {
   export const env: Record<string, unknown>;
 }
