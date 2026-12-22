@@ -6,6 +6,8 @@ export type Spot = [selector: string, label: string, go: (el: HTMLElement, e: Mo
 
 const STYLE = `
   * { cursor: default !important; }
+  [data-editing] { outline: 3px solid #2f7de1 !important; outline-offset: 6px; border-radius: 6px; }
+  #hero[data-editing], #ministries[data-editing], #events[data-editing] { outline-offset: -5px; }
   [data-spot-box] { position: absolute; z-index: 9999; pointer-events: none; border: 3px solid #2f7de1; border-radius: 10px; box-shadow: 0 0 0 2px rgba(255,255,255,.85); transition: all .16s ease-out; }
   [data-spot-box] b { position: absolute; left: 10px; top: 10px; padding: 9px 16px; border-radius: 999px; background: #1f66c4; color: #fff; font: 700 17px/1.1 "Quattrocento Sans", sans-serif; white-space: nowrap; }`;
 
@@ -15,7 +17,7 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
   let phone = false, now: HTMLIFrameElement | null = null, next: HTMLIFrameElement | null = null;
   const view = h("div", { class: "stage-view" });
   const pick = (p: boolean) => { phone = p; [...bar.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === p))); size(); };
-  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it"),
+  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click anything on the page to change it"),
     h("div", { class: "segs" }, button("Computer", () => pick(false), "seg", { "aria-pressed": "true" }), button("Phone", () => pick(true), "seg", { "aria-pressed": "false" })));
   el.append(bar, view);
 
@@ -42,7 +44,7 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
     };
     doc.addEventListener("mousemove", (e) => {
       const f = find(e.target);
-      box.hidden = !f;
+      box.hidden = !f || !!f.hit.closest("[data-editing]") || !!f.hit.querySelector("[data-editing]");
       if (!f) return;
       const r = f.hit.getBoundingClientRect();
       Object.assign(box.style, { left: `${r.left + win.scrollX}px`, top: `${r.top + win.scrollY}px`, width: `${r.width}px`, height: `${r.height}px` });
@@ -51,7 +53,7 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
     doc.documentElement.addEventListener("mouseleave", () => { box.hidden = true; });
     // The slideshow's own buttons still work; every other click edits.
     const own = (e: Event) => !!(e.target as Element | null)?.closest?.(".controls");
-    doc.addEventListener("click", (e) => { if (own(e)) return; e.preventDefault(); e.stopPropagation(); const f = find(e.target); f?.s[2](f.hit, e); }, true);
+    doc.addEventListener("click", (e) => { if (own(e)) return; e.preventDefault(); e.stopPropagation(); const f = find(e.target); f?.s[2](f.hit, e); box.hidden = true; }, true);
     doc.addEventListener("submit", (e) => e.preventDefault(), true);
     doc.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !own(e)) e.preventDefault(); }, true);
   }

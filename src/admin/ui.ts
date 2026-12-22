@@ -56,6 +56,7 @@ export function startEditor<T>(o: EditorOptions<T>) {
   const $ = <E extends HTMLElement>(s: string) => root.querySelector<E>(s)!;
   const form = $("[data-form]"), stateEl = $("[data-state]"), toastEl = $("[data-toast]");
   const publishBtn = $<HTMLButtonElement>("[data-publish]"), frame = root.querySelector<HTMLIFrameElement>("[data-frame]");
+  const discardBtn = root.querySelector<HTMLButtonElement>("[data-discard]");
   const wide = window.matchMedia("(min-width: 1100px)");
   let { version, live, changed } = o;
   let timer = 0, dirty = false, blocked = false, toastTimer = 0;
@@ -66,6 +67,7 @@ export function startEditor<T>(o: EditorOptions<T>) {
     stateEl.classList.toggle("bad", bad);
     publishBtn.textContent = live ? "Publish changes" : "Publish";
     publishBtn.disabled = blocked || (!dirty && (live ? !changed : !version && !!o.fresh));
+    if (discardBtn) discardBtn.hidden = blocked || !live || !(changed || dirty);
   }
   async function send(action: string): Promise<{ status: number; body: Reply }> {
     const res = await fetch(o.url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, version, draft: o.get() }) });
@@ -186,5 +188,6 @@ export function startEditor<T>(o: EditorOptions<T>) {
       } catch { showState("That did not work. Check the internet connection and try again.", true); }
     });
   }
+  discardBtn?.addEventListener("click", () => void act("discard", "Throw away the changes you have not published?"));
   return { form, frame, touch, change, toast, act, refresh, showState, isLive: () => live, isNew: () => !version && !dirty };
 }
