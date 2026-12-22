@@ -395,3 +395,12 @@
   .ev-acts { position: sticky; bottom: 0; margin: 0 -24px; padding: 14px 24px 18px; background: var(--surface); border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { .admin *, .admin *::before { animation: none !important; transition: none !important; } }
+
+/* The page beside the panel: the size of a small laptop screen, not the whole window. */
+@media (min-width: 1100px) {
+  .edit--studio { max-width: 1400px; }
+  .edit--studio .cols { grid-template-columns: minmax(410px, 1fr) minmax(0, 1.5fr); gap: 32px; }
+  .stage { align-self: start; grid-template-rows: auto auto; }
+  .stage-view { width: 100%; aspect-ratio: 1360 / 850; max-height: calc(100dvh - 225px); }
+  .stage-view.is-phone { aspect-ratio: auto; height: min(610px, calc(100dvh - 225px)); }
+}
