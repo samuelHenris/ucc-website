@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import { ministries } from "../content/ministries";
 import { todayInFinland } from "../lib/bulletin-weeks";
 import { baseSite } from "../lib/site";
@@ -8,13 +9,16 @@ import EditorShell from "./EditorShell.astro";
 import { db } from "./request";
 
 const doc = await getDoc(db(), "calendar");
+// A picture for each month, like a wall calendar.
+const MONTHS = ["whiteDoors", "letterWriter", "stainedGlass", "landscape", "toolonlahtiStill", "courtyard", "baptismDay", "gleaners", "lifegroup", "toolonlahti", "candles", "advent"] as const;
 const data = {
+  pictures: await Promise.all(MONTHS.map(async (id) => (await getImage({ src: baseSite.media[id].src, width: 1200 })).src)),
   draft: doc?.draft ?? calendarOf(baseSite.content),
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
   today: todayInFinland(),
   ministries: ministries.map((m) => ({ slug: m.slug, name: m.name })),
 };
 ---
-<EditorShell title="Calendar" preview="/admin/preview/home/#events" data={data}>
+<EditorShell title="Calendar" layout="month" preview="/admin/preview/home/#events" data={data}>
   <script>import "./calendar-editor";</script>
 </EditorShell>

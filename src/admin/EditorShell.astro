@@ -1,11 +1,11 @@
 ---
-/** The frame of an editing page: title, status, Preview and Publish, the form and the phone beside it. */
+/** The frame of an editing page: title, status, Preview and Publish. "studio": the form beside the real page. "month": the page draws its own calendar. */
 import AdminLayout from "./AdminLayout.astro";
-interface Props { title: string; preview: string; data: unknown }
-const { title, preview, data } = Astro.props;
+interface Props { title: string; preview: string; data: unknown; layout: "studio" | "month" }
+const { title, preview, data, layout } = Astro.props;
 ---
 <AdminLayout title={title}>
-  <div class="edit" data-editor>
+  <div class={`edit edit--${layout}`} data-editor>
     <div class="edit-top">
       <h1>{title}</h1>
       <p class="state" data-state role="status"></p>
@@ -16,10 +16,7 @@ const { title, preview, data } = Astro.props;
     </div>
     <div class="cols">
       <div class="form" data-form><noscript>The editor needs JavaScript.</noscript></div>
-      <aside class="phone" aria-label="Preview">
-        <p>What visitors will see on a phone</p>
-        <iframe title="Preview of the page" src={preview} data-frame></iframe>
-      </aside>
+      {layout === "studio" && <div class="stage" data-stage={preview}></div>}
     </div>
     <div class="toast" data-toast role="status" hidden></div>
   </div>

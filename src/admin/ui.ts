@@ -43,6 +43,8 @@ export interface EditorOptions<T> {
   problems: (list: unknown[]) => void;
   /** The message after publishing, with a link to the page. */
   published: (r: Reply) => { text: string; href: string };
+  /** Show the saved work in the page's own preview, instead of the phone beside the form. */
+  refresh?: () => void;
   /** Reload the phone preview; the default keeps the place on the page. */
   beforeReload?: (w: Window) => ((w: Window) => void) | void;
   /** What the status line says before anything is saved. */
@@ -118,7 +120,9 @@ export function startEditor<T>(o: EditorOptions<T>) {
   window.addEventListener("beforeunload", (e) => { if (dirty && !blocked) e.preventDefault(); });
 
   function refresh() {
-    if (!wide.matches || !frame) return;
+    if (!wide.matches) return;
+    if (o.refresh) return o.refresh();
+    if (!frame) return;
     const w = frame.contentWindow!, y = w.scrollY, after = o.beforeReload?.(w);
     frame.addEventListener("load", () => {
       after?.(frame.contentWindow!);

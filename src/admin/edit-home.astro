@@ -18,6 +18,6 @@ const data = {
   photos: [...added.map((p) => ({ id: p.id, alt: p.alt, thumb: `/media/${p.id}/${uploadWidths(p.width)[0]}/` })), ...own],
 };
 ---
-<EditorShell title="Home page" preview="/admin/preview/home/" data={data}>
+<EditorShell title="Home page" layout="studio" preview="/admin/preview/home/" data={data}>
   <script>import "./home-editor";</script>
 </EditorShell>
