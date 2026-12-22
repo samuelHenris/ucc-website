@@ -1,7 +1,7 @@
 ---
-import { footerBackdrop } from "../content/sized";
 import { login } from "../server/auth";
 import AdminLayout from "./AdminLayout.astro";
+import { nextPainting, PAINTINGS } from "./gallery";
 import { COOKIE, db } from "./request";
 
 let error = "", email = "";
@@ -16,19 +16,25 @@ if (Astro.request.method === "POST") {
   Astro.response.status = r.reason === "wait" ? 429 : 401;
   error = r.reason === "wait" ? "Too many tries. Please wait 15 minutes and try again." : "That email and password don’t match. Please try again.";
 }
+
+// A different painting each visit; after a mistyped password the same one stays up.
+const WALL = "ucc_wall";
+const last = Astro.cookies.get(WALL)?.value;
+const art = (error && PAINTINGS.find((p) => p.id === last)) || nextPainting(last);
+Astro.cookies.set(WALL, art.id, { path: "/admin/", httpOnly: true, secure: true, sameSite: "lax", maxAge: 365 * 24 * 3600 });
 ---
 <AdminLayout title="Sign in" bare>
-  <div class="gate">
-    <!-- Gustave Doré, "The Creation of Light" (1866), public domain; the same engraving as the site's footer -->
-    <div class="gate-art" style={`--art:url(${footerBackdrop.src})`}>
-      <a href="/" aria-label="Back to the website"><img src="/logo/logo-white.png" alt="United Community Church" width="187" height="46" /></a>
-      <p class="motto"><span lang="la">Post tenebras lux</span><small>After darkness, light</small></p>
-    </div>
-    <div class="gate-form">
+  <div class="wall">
+    <figure>
+      <img class="painting" src={art.src.src} width={art.src.width} height={art.src.height} alt="" style={`--ratio:${art.src.width / art.src.height}`} fetchpriority="high" />
+      <figcaption>{art.title}<small>{art.by}</small></figcaption>
+    </figure>
+    <div class="wall-form">
+      <a class="logo" href="/" aria-label="United Community Church, back to the website"><img src="/logo/logo-white.png" alt="" width="187" height="46" /></a>
       <form class="login" method="post" action="/admin/login/">
         <div>
-          <h1>Welcome back</h1>
-          <p>Sign in to look after the website.</p>
+          <h1>Good to see you</h1>
+          <p>Sunday is waiting to be written.</p>
         </div>
         {error && <p class="error" role="alert">{error}</p>}
         <label for="email">Email</label>
@@ -40,7 +46,7 @@ if (Astro.request.method === "POST") {
         </div>
         <button class="btn" type="submit">Sign in</button>
       </form>
-      <a class="gate-back" href="/">← Back to the website</a>
+      <a class="wall-back" href="/">← Back to the website</a>
     </div>
   </div>
   <script>
