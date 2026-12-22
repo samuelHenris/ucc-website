@@ -1,8 +1,8 @@
 ---
 import "../styles/global.css";
 import "./admin.css";
-interface Props { title: string; bare?: boolean }
-const { title, bare = false } = Astro.props;
+interface Props { title: string; bare?: boolean; /** The welcome page: the bar lies on the photo, and the pages are pictures there instead of links. */ welcome?: boolean }
+const { title, bare = false, welcome = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -16,13 +16,13 @@ const { title, bare = false } = Astro.props;
   </head>
   <body class="admin">
     {!bare && (
-      <header class="bar">
+      <header class:list={["bar", welcome && "bar--clear"]}>
         <a class="home" href="/admin/"><img src="/logo/mark-white.png" alt="" width="28" height="28" /><span>UCC admin</span></a>
-        <nav class="pages" aria-label="Admin pages">
-          {[["/admin/", "Sundays"], ["/admin/home/", "Home page"], ["/admin/calendar/", "Calendar"]].map(([to, label]) => (
-            <a href={to} aria-current={Astro.url.pathname === to || (to === "/admin/" && Astro.url.pathname.startsWith("/admin/service/")) ? "page" : undefined}>{label}</a>
+        {!welcome && <nav class="pages" aria-label="Admin pages">
+          {[["/admin/sundays/", "Sundays"], ["/admin/home/", "Home page"], ["/admin/calendar/", "Calendar"]].map(([to, label]) => (
+            <a href={to} aria-current={Astro.url.pathname === to || (to === "/admin/sundays/" && Astro.url.pathname.startsWith("/admin/service/")) ? "page" : undefined}>{label}</a>
           ))}
-        </nav>
+        </nav>}
         <nav aria-label="Site">
           <a href="/" target="_blank" rel="noopener">See the site</a>
           <form method="post" action="/admin/logout/"><button type="submit">Sign out</button></form>

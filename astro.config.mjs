@@ -18,7 +18,8 @@ const admin = {
   hooks: {
     "astro:config:setup": ({ injectRoute, addMiddleware }) => {
       const page = (pattern, name) => injectRoute({ pattern, entrypoint: file(`./src/admin/${name}`), prerender: false });
-      page("/admin", "home.astro");
+      page("/admin", "welcome.astro");
+      page("/admin/sundays", "sundays.astro");
       page("/admin/login", "login.astro");
       page("/admin/logout", "logout.ts");
       page("/admin/service/[date]", "service.astro");

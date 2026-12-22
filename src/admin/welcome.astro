@@ -1,0 +1,75 @@
+---
+/** The first page after signing in: a view of Helsinki, a verse, the next service, and the pages as pictures. */
+import { getImage } from "astro:assets";
+import { todayInFinland } from "../lib/bulletin-weeks";
+import { baseSite } from "../lib/site";
+import { getDoc } from "../server/docs";
+import { listSundays } from "../server/sundays";
+import AdminLayout from "./AdminLayout.astro";
+import { calendarOf } from "./content";
+import { toBulletins } from "./draft";
+import { db, longDate } from "./request";
+import { countdown, greeting, isChristmasTime, nextDay, ofTheDay, readiness, verseOf } from "./welcome";
+
+const today = todayInFinland();
+const [sundays, calendar] = await Promise.all([listSundays(db()), getDoc(db(), "calendar")]);
+const next = nextDay(sundays.map((s) => s.date), today);
+const sunday = sundays.find((s) => s.date === next);
+const ready = readiness(sunday);
+const [verse, ref] = verseOf(today);
+const { media } = baseSite;
+
+/** The view changes from day to day; `tall` shows more of the sky, where the words are. */
+const VIEWS = [
+  { photo: media.landscape, tall: 112 },
+  { photo: media.toolonlahtiStill, tall: 130 },
+  ...(isChristmasTime(today) ? [{ photo: media.advent, tall: 100 }] : []),
+];
+const view = ofTheDay(VIEWS, today);
+const big = await getImage({ src: view.photo.src, width: 1920 }), small = await getImage({ src: view.photo.src, width: 1200 });
+
+const events = (calendar?.draft ?? calendarOf(baseSite.content)).events;
+const month = today.slice(0, 7), days = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
+const lead = (new Date(`${month}-01T12:00:00Z`).getUTCDay() + 6) % 7;
+const monthDays = Array.from({ length: days }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, "0")}`; return { n: i + 1, now: d === today, church: events.find((e) => e.date === d)?.church }; });
+const hasBulletin = !!sunday && toBulletins(next, sunday.draft).length > 0;
+const book = await getImage({ src: media.bibles.src, width: 640 });
+---
+<AdminLayout title="Welcome" welcome>
+  <div class="view" style={`--tall:${view.tall}%`} aria-hidden="true"><img src={big.src} srcset={`${small.src} 1200w, ${big.src} 1920w`} sizes="130vw" alt="" fetchpriority="high" /></div>
+  <div class="hello">
+    <section class="hello-words">
+      <p>{longDate(today)}</p>
+      <h1>{greeting()}</h1>
+      <blockquote>“{verse}”<cite>{ref}</cite></blockquote>
+    </section>
+    <section class="hello-next" aria-labelledby="next">
+      <p>{countdown(next, today)}</p>
+      <h2 id="next">{longDate(next)}</h2>
+      <p class="hello-note">{ready.note}</p>
+      <ul>
+        {ready.steps.map((s) => <li class:list={[s.done && "ok"]}><i aria-hidden="true"></i>{s.label}<span class="sr-only">{s.done ? ", done" : ", still to do"}</span></li>)}
+      </ul>
+      <a class="btn" href={`/admin/service/${next}/`}>{ready.button}</a>
+    </section>
+    <nav class="hello-pages" aria-label="Pages">
+      <a href="/admin/home/"><span class="shot" aria-hidden="true"><iframe src="/admin/preview/home/" title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>Home page</a>
+      <a href="/admin/calendar/">
+        <span class="shot shot--month" aria-hidden="true"><b>{longDate(today, false).replace(/^\d+ /, "")}</b><span style={`--lead:${lead + 1}`}>{monthDays.map((d) => <i class:list={[d.now && "now", d.church && `is-${d.church}`]}>{d.n}</i>)}</span></span>Calendar
+      </a>
+      <a href="/admin/sundays/"><span class="shot" aria-hidden="true">{hasBulletin ? <iframe src={`/admin/preview/${next}/`} title="" loading="lazy" tabindex="-1" data-w="900"></iframe> : <img src={book.src} alt="" />}</span>Sundays</a>
+    </nav>
+  </div>
+  <script>
+    // The pictures are the real pages, made small.
+    const fit = new ResizeObserver((list) => list.forEach(({ target }) => {
+      const f = target.querySelector("iframe")!, w = Number(f.dataset.w), k = target.clientWidth / w;
+      Object.assign(f.style, { width: `${w}px`, height: `${target.clientHeight / k}px`, transform: `scale(${k})` });
+    }));
+    document.querySelectorAll<HTMLIFrameElement>(".shot iframe").forEach((f) => {
+      fit.observe(f.parentElement!);
+      const show = () => f.classList.add("is-on");
+      if (f.contentDocument?.readyState === "complete" && f.contentDocument.URL !== "about:blank") show(); else f.addEventListener("load", show);
+    });
+  </script>
+</AdminLayout>

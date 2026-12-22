@@ -7,7 +7,7 @@ import { blankDraft, copyToNewDate, fromBulletins, songLibrary } from "./draft";
 import { db, isDate, longDate } from "./request";
 
 const { date } = Astro.params;
-if (!isDate(date)) return Astro.redirect("/admin/");
+if (!isDate(date)) return Astro.redirect("/admin/sundays/");
 const [sunday, all] = await Promise.all([getSunday(db(), date), listSundays(db())]);
 
 // A new day starts from the one before it (or from the examples, the first time).
@@ -31,7 +31,7 @@ const data = {
 <AdminLayout title={longDate(date)}>
   <div class="edit" data-editor>
     <div class="edit-top">
-      <a class="back" href="/admin/">← All Sundays</a>
+      <a class="back" href="/admin/sundays/">← All Sundays</a>
       <h1>{longDate(date)}</h1>
       <p class="state" data-state role="status"></p>
       <div class="acts">

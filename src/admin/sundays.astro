@@ -38,7 +38,7 @@ const [lead, ...rest] = coming;
         <li><a href={`/admin/service/${d}/`}><b>{longDate(d)}</b><span class={`status status--${status(by.get(d))[0]}`}>{status(by.get(d))[1]}</span></a></li>
       ))}
     </ul>
-    <form class="other" method="get" action="/admin/">
+    <form class="other" method="get" action="/admin/sundays/">
       <label>Another day, such as Christmas Day<input type="date" name="date" min={addDays(today, -400)} required /></label>
       <button class="btn btn--quiet" type="submit">Open</button>
     </form>

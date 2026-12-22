@@ -6,7 +6,7 @@ import { toBulletins } from "./draft";
 import { db, isDate } from "./request";
 
 const { date } = Astro.params;
-if (!isDate(date)) return Astro.redirect("/admin/");
+if (!isDate(date)) return Astro.redirect("/admin/sundays/");
 const s = await getSunday(db(), date);
 const services = s ? toBulletins(date, s.draft) : [];
 ---
