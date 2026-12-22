@@ -1,13 +1,21 @@
 ---
+import { loadServices, loadWeeks } from "virtual:bulletins";
 import BulletinWeek from "../../components/bulletin/BulletinWeek.astro";
-import { bulletinWeeks } from "../../content/bulletin";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { currentDate, pastWeeks, todayInFinland } from "../../lib/bulletin-weeks";
+import { url } from "../../lib/url";
 
-export function getStaticPaths() {
-  return bulletinWeeks.map((w, i) => ({ params: { date: w.date }, props: { week: w, latest: i === 0 } }));
+// Only used by the demo, where every page is built ahead of time.
+export async function getStaticPaths() {
+  return (await loadWeeks()).map((w) => ({ params: { date: w.date } }));
 }
-const { week, latest } = Astro.props as { week: (typeof bulletinWeeks)[number]; latest: boolean };
+const date = Astro.params.date!;
+const weeks = await loadWeeks();
+// An old or mistyped address goes to this Sunday's bulletin.
+if (!weeks.some((w) => w.date === date)) return Astro.redirect(url("/bulletin/"));
+const current = currentDate(weeks.map((w) => w.date), todayInFinland())!;
+const services = await loadServices(date);
 ---
-<BaseLayout overlayHeader={false} title={`Bulletin, ${week.date}`} description="A Sunday bulletin from United Community Church.">
-  <BulletinWeek date={week.date} services={week.services} latest={latest} />
+<BaseLayout overlayHeader={false} title={`Bulletin, ${date}`} description="A Sunday bulletin from United Community Church.">
+  <BulletinWeek date={date} services={services} past={pastWeeks(weeks, date, current)} latest={date === current} />
 </BaseLayout>

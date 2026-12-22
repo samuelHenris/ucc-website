@@ -1,0 +1,57 @@
+---
+import { addDays, currentDate, nextSunday, todayInFinland } from "../lib/bulletin-weeks";
+import { listSundays, type Sunday } from "../server/sundays";
+import AdminLayout from "./AdminLayout.astro";
+import { toBulletins, CHURCH_NAME } from "./draft";
+import { db, isDate, longDate } from "./request";
+
+// "Another day": the date box opens that day's editor.
+const other = Astro.url.searchParams.get("date") ?? undefined;
+if (isDate(other)) return Astro.redirect(`/admin/service/${other}/`);
+
+const today = todayInFinland();
+const all = await listSundays(db());
+const by = new Map(all.map((s) => [s.date, s]));
+const showing = currentDate(all.filter((s) => s.live).map((s) => s.date), today);
+const first = nextSunday(today);
+const coming = [...new Set([first, addDays(first, 7), addDays(first, 14), ...all.map((s) => s.date).filter((d) => d >= today)])].sort();
+const earlier = all.filter((s) => s.date < today).slice(0, 20);
+const status = (s?: Sunday) =>
+  !s ? ["none", "Not started"] : !s.live ? ["draft", "Draft, not on the site"] : s.changed ? ["changed", "On the site, with changes to publish"] : ["live", "On the site"];
+const about = (s?: Sunday) => s ? toBulletins(s.date, s.draft).map((b) => `${CHURCH_NAME[b.church]}: ${b.sermon.title || "no sermon title yet"}`) : [];
+const [lead, ...rest] = coming;
+---
+<AdminLayout title="Sundays">
+  <div class="page">
+    {!showing && <p class="note">The site shows example bulletins until you publish the first Sunday.</p>}
+    <section class="lead">
+      <p class="when">{lead === today ? "Today" : "Next up"}</p>
+      <h1>{longDate(lead!)}</h1>
+      <p class={`status status--${status(by.get(lead!))[0]}`}>{status(by.get(lead!))[1]}</p>
+      {about(by.get(lead!)).map((t) => <p class="about">{t}</p>)}
+      <a class="btn" href={`/admin/service/${lead}/`}>{by.has(lead!) ? "Edit" : "Start"} {longDate(lead!, false)}</a>
+    </section>
+
+    <h2>Coming up</h2>
+    <ul class="days">
+      {rest.map((d) => (
+        <li><a href={`/admin/service/${d}/`}><b>{longDate(d)}</b><span class={`status status--${status(by.get(d))[0]}`}>{status(by.get(d))[1]}</span></a></li>
+      ))}
+    </ul>
+    <form class="other" method="get" action="/admin/">
+      <label>Another day, such as Christmas Day<input type="date" name="date" min={addDays(today, -400)} required /></label>
+      <button class="btn btn--quiet" type="submit">Open</button>
+    </form>
+
+    {earlier.length > 0 && (
+      <>
+        <h2>Earlier</h2>
+        <ul class="days">
+          {earlier.map((s) => (
+            <li><a href={`/admin/service/${s.date}/`}><b>{longDate(s.date)}</b><span class={`status status--${status(s)[0]}`}>{status(s)[1]}</span></a></li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</AdminLayout>

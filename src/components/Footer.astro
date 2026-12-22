@@ -1,7 +1,6 @@
 ---
-import { getImage } from "astro:assets";
-import creationOfLight from "../assets/photos/creation-of-light.jpg";
 import { media } from "../content/media";
+import { footerBackdrop } from "../content/sized";
 import { content } from "../content/site";
 import { url } from "../lib/url";
 
@@ -10,9 +9,8 @@ const credits = Object.values(media).flatMap((m) => (m.credit ? [m.credit] : [])
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
 const year = content.site.copyright;
 // Gustave Doré, "The Creation of Light" (1866), public domain: a faint backdrop for the Reformation motto.
-const backdrop = await getImage({ src: creationOfLight, width: 1280, format: "webp" });
 ---
-<footer class="footer" style={`--backdrop:url(${backdrop.src})`}>
+<footer class="footer" style={`--backdrop:url(${footerBackdrop.src})`}>
   <div class="inner">
     <div class="motto">
       <p lang="la">Post tenebras lux</p>

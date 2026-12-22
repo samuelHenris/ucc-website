@@ -14,6 +14,8 @@ interface Props {
   church?: "espoo" | "helsinki";
   /** The page opens with a video: the header sits see-through on top of it. */
   overlayHeader?: boolean;
+  /** Off in the admin's preview: no event strip or pop-up. */
+  notice?: boolean;
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   headerVariant = "page",
   church,
   overlayHeader = true,
+  notice = true,
   description = "United Community Church: an English-speaking family of congregations in Espoo and Helsinki.",
 } = Astro.props;
 ---
@@ -52,7 +55,7 @@ const {
   </head>
   <body>
     <a class="skip sr-only" href="#main">Skip to content</a>
-    <EventNotice />
+    {notice && <EventNotice />}
     <Header variant={headerVariant} church={church} overlay={overlayHeader} />
     <main id="main">
       <slot />

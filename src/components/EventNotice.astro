@@ -3,9 +3,9 @@
  * The featured event (an announcement with `feature` set): a strip above the menu on every
  * page, and a pop-up that opens once for each visitor. Both go by themselves after `until`.
  */
-import { getImage } from "astro:assets";
 import { featuredOn, noticeId } from "../content/announcements";
 import { media } from "../content/media";
+import { sizedSrc } from "../content/sized";
 import { icsFor, toIso } from "../lib/event-strip";
 import { href } from "../lib/url";
 
@@ -18,7 +18,7 @@ const month = day?.toLocaleDateString("en-GB", { month: "long" });
 const weekday = day?.toLocaleDateString("en-GB", { weekday: "long" });
 const town = f?.place.split(",").pop()?.trim();
 const hours = f ? (f.end ? `${f.start}–${f.end}` : f.start) : "";
-const img = f ? (await getImage({ src: media[f.image].src, width: 900, format: "webp" })).src : "";
+const img = f ? sizedSrc(f.image) : "";
 const ics = a && f
   ? `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ name: a.title, date: a.date, start: f.start, end: f.end, place: f.place } as never, `${id}@ucclife.fi`))}`
   : "";

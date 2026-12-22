@@ -1,0 +1,19 @@
+---
+import BulletinWeek from "../components/bulletin/BulletinWeek.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getSunday } from "../server/sundays";
+import { toBulletins } from "./draft";
+import { db, isDate } from "./request";
+
+const { date } = Astro.params;
+if (!isDate(date)) return Astro.redirect("/admin/");
+const s = await getSunday(db(), date);
+const services = s ? toBulletins(date, s.draft) : [];
+---
+{services.length ? (
+  <BaseLayout title="Preview" overlayHeader={false} notice={false}>
+    <BulletinWeek date={date} services={services} past={[]} latest />
+  </BaseLayout>
+) : (
+  <html lang="en"><body style="font:17px/1.6 sans-serif;padding:40px 28px;color:#597291">The preview shows here once you start filling in this day.</body></html>
+)}

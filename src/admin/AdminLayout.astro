@@ -1,0 +1,29 @@
+---
+import "../styles/global.css";
+import "./admin.css";
+interface Props { title: string; bare?: boolean }
+const { title, bare = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | UCC admin</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-light.png" />
+    <script is:inline>try{var t=localStorage.getItem("ucc-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  </head>
+  <body class="admin">
+    {!bare && (
+      <header class="bar">
+        <a class="home" href="/admin/"><img src="/logo/mark-white.png" alt="" width="28" height="28" /><span>UCC admin</span></a>
+        <nav aria-label="Admin">
+          <a href="/bulletin/" target="_blank" rel="noopener">See the bulletin</a>
+          <form method="post" action="/admin/logout/"><button type="submit">Sign out</button></form>
+        </nav>
+      </header>
+    )}
+    <main><slot /></main>
+  </body>
+</html>

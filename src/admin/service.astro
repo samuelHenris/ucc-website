@@ -1,0 +1,53 @@
+---
+import { bulletins } from "../content/bulletin";
+import { currentDate, todayInFinland } from "../lib/bulletin-weeks";
+import { getSunday, listSundays } from "../server/sundays";
+import AdminLayout from "./AdminLayout.astro";
+import { blankDraft, copyToNewDate, fromBulletins, songLibrary } from "./draft";
+import { db, isDate, longDate } from "./request";
+
+const { date } = Astro.params;
+if (!isDate(date)) return Astro.redirect("/admin/");
+const [sunday, all] = await Promise.all([getSunday(db(), date), listSundays(db())]);
+
+// A new day starts from the one before it (or from the examples, the first time).
+const before = all.find((s) => s.date < date);
+const exampleDates = [...new Set(bulletins.map((b) => b.date))];
+const exampleDate = currentDate(exampleDates, "9999")!;
+const examples = exampleDates.map((d) => fromBulletins(bulletins.filter((b) => b.date === d)));
+const source = before?.draft ?? fromBulletins(bulletins.filter((b) => b.date === exampleDate));
+const data = {
+  date,
+  today: todayInFinland(),
+  draft: sunday?.draft ?? copyToNewDate(source),
+  blank: blankDraft(),
+  version: sunday?.version ?? 0,
+  live: sunday?.live ?? false,
+  changed: sunday?.changed ?? false,
+  startedFrom: sunday ? null : before ? longDate(before.date) : "the example bulletin",
+  songs: songLibrary([...all.map((s) => s.draft), ...examples]),
+};
+---
+<AdminLayout title={longDate(date)}>
+  <div class="edit" data-editor>
+    <div class="edit-top">
+      <a class="back" href="/admin/">← All Sundays</a>
+      <h1>{longDate(date)}</h1>
+      <p class="state" data-state role="status"></p>
+      <div class="acts">
+        <a class="btn btn--quiet preview-link" href={`/admin/preview/${date}/`} target="_blank" rel="noopener">Preview</a>
+        <button type="button" class="btn" data-publish>Publish</button>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="form" data-form><noscript>The editor needs JavaScript.</noscript></div>
+      <aside class="phone" aria-label="Preview">
+        <p>What visitors will see</p>
+        <iframe title="Preview of the bulletin" src={`/admin/preview/${date}/`} data-frame></iframe>
+      </aside>
+    </div>
+    <div class="toast" data-toast role="status" hidden></div>
+  </div>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  <script>import "./editor";</script>
+</AdminLayout>

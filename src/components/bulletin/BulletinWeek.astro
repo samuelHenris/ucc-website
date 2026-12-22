@@ -6,15 +6,16 @@
  * shows Espoo or Helsinki and is remembered for next time.
  */
 import { currentAnnouncements } from "../../content/announcements";
-import { bulletinWeeks, passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM, WELCOME_TEAM } from "../../content/bulletin";
+import { passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM, WELCOME_TEAM } from "../../content/bulletin";
 import type { Bulletin } from "../../content/schema";
 import { content } from "../../content/site";
 import { href } from "../../lib/url";
 import { getImage } from "astro:assets";
-import { media } from "../../content/media";
+import { sizedSrc } from "../../content/sized";
+import type { Week } from "../../lib/bulletin-weeks";
 
-interface Props { date: string; services: Bulletin[]; latest: boolean }
-const { date, services, latest } = Astro.props;
+interface Props { date: string; services: Bulletin[]; past: Week[]; latest: boolean }
+const { date, services, past, latest } = Astro.props;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -29,16 +30,15 @@ const icons: Record<(typeof tabs)[number][0], string> = {
   notices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
   prayer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 8 2.6C20 16.4 12 21 12 21z"/></svg>',
 };
-const past = bulletinWeeks.filter((w) => w.date !== date).slice(0, 8);
 const dayMonth = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 // "Espoo Christian School, Matinkylä" → building large, area small.
 const splitPlace = (p: string) => { const i = p.lastIndexOf(","); return i < 0 ? [p, ""] : [p.slice(0, i), p.slice(i + 1).trim()]; };
 // The church page's Doré engraving, faded into the navy: Ezra for Espoo (and combined services there), Jonah for Helsinki.
 const churchOf = (b: Bulletin) => content.churches.find((c) => c.slug === (b.church === "helsinki" ? "helsinki" : "espoo"))!;
-const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
+const art = Object.fromEntries(services.map((b) => {
   const c = churchOf(b);
-  return [b.church, { src: (await getImage({ src: media[c.page.liveImage].src, width: 900, format: "webp" })).src, focus: c.page.liveFocus ?? "center" }];
-})));
+  return [b.church, { src: sizedSrc(c.page.liveImage), focus: c.page.liveFocus ?? "center" }];
+}));
 // The welcome card's faces: the welcome team of that day's church (both lists for a combined service), up to three.
 const teamOf = (b: Bulletin) => (b.church === "both" ? [...WELCOME_TEAM.espoo, ...WELCOME_TEAM.helsinki] : WELCOME_TEAM[b.church]);
 const faces = Object.fromEntries(await Promise.all(services.map(async (b) => [b.church, await Promise.all(teamOf(b).slice(0, 3).map(async (p) => ({
@@ -79,7 +79,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
               {splitPlace(b.place)[1]}{splitPlace(b.place)[1] && " · "}<a href={href("/contact/#find-us")}>Directions</a>
             </p>
           </div>
-          {latest && <a class="live" href={content.site.liveUrl}><span class="dot" aria-hidden="true"></span>Watch live</a>}
+          {latest && <a class="live" href={b.liveUrl ?? content.site.liveUrl}><span class="dot" aria-hidden="true"></span>Watch live</a>}
           {latest && (
             <div class="welc" data-welcome>
               <div class="fold fold-card"><div>
@@ -142,9 +142,9 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
 
         <section class="panel" data-panel="sermon" role="tabpanel">
           <h2>Sermon</h2>
-          <p class="series">{b.series}</p>
+          {b.series && <p class="series">{b.series}</p>}
           <h3 class="stitle">{b.sermon.title}</h3>
-          <p class="smeta">{b.sermon.passage} · {b.sermon.preacher} · <a href={passageUrl(b.sermon.passage)} target="_blank" rel="noopener">Read the passage</a></p>
+          <p class="smeta">{[b.sermon.passage, b.sermon.preacher].filter(Boolean).join(" · ")}{b.sermon.passage && <> · <a href={passageUrl(b.sermon.passage)} target="_blank" rel="noopener">Read the passage</a></>}</p>
           <label class="notes-l" for={`notes-${b.date}-${b.church}`}>My notes</label>
           <textarea id={`notes-${b.date}-${b.church}`} class="notes" rows="6" placeholder="Write as you listen. Your notes stay on this device." data-notes={`ucc-notes-${b.date}-${b.church}`}></textarea>
           {b.questions.length > 0 && (
@@ -172,8 +172,12 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
 
         <section class="panel" data-panel="prayer" role="tabpanel">
           <h2>Prayer</h2>
-          <p class="pi">This week, please pray:</p>
-          <ul class="pr">{b.prayer.map((p) => <li>{p}</li>)}</ul>
+          {b.prayer.length > 0 && (
+            <>
+              <p class="pi">This week, please pray:</p>
+              <ul class="pr">{b.prayer.map((p) => <li>{p}</li>)}</ul>
+            </>
+          )}
           <div class="forms">
             <a class="pill" href={PRAYER_FORM} target="_blank" rel="noopener">Send a prayer request</a>
             <a class="pill ghost" href={VISITOR_FORM} target="_blank" rel="noopener">New here? Fill in a visitor card</a>
@@ -187,7 +191,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
     <h2>Past bulletins</h2>
     <ul class="past">
       {past.map((w) => (
-        <li><a href={href(`/bulletin/${w.date}/`)}>{longDate(w.date)}</a><span>{w.services.map((s) => churchName[s.church]).join(" · ")}</span></li>
+        <li><a href={href(`/bulletin/${w.date}/`)}>{longDate(w.date)}</a><span>{w.churches.map((c) => churchName[c]).join(" · ")}</span></li>
       ))}
       {!latest && <li><a href={href("/bulletin/")}>This Sunday’s bulletin</a><span>The newest</span></li>}
     </ul>

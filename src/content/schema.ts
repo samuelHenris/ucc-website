@@ -315,9 +315,11 @@ export const bulletinSchema = z.object({
   place: z.string().min(1),
   /** One short line under the name. */
   welcome: z.string().min(1),
-  series: z.string().min(1),
-  sermon: z.object({ title: z.string().min(1), passage: z.string().min(1), preacher: z.string().min(1) }),
-  order: z.array(worshipItem).min(3),
+  series: z.string().min(1).optional(),
+  sermon: z.object({ title: z.string().min(1), passage: z.string().min(1).optional(), preacher: z.string().min(1).optional() }),
+  /** That Sunday's own stream. Left out, "Watch live" goes to the usual livestream page. */
+  liveUrl: z.url({ protocol: /^https$/ }).optional(),
+  order: z.array(worshipItem).min(1),
   /** Life Group study questions for the week. */
   questions: z.array(z.string().min(1)).default([]),
   prayer: z.array(z.string().min(1)).default([]),

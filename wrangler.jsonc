@@ -1,12 +1,14 @@
-// Cloudflare: serves the finished site (npm run build:cloudflare) as static files.
-// The back end (admin page, database, forms) will be added here later.
+// Cloudflare, on the church's account: the built site plus a small Worker for the bulletin and the admin.
+// `astro build` fills in the rest (entry file, folder of files) in dist-cloudflare/server/wrangler.json.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ucc-website",
   "compatibility_date": "2026-12-17",
   "assets": {
-    "directory": "./dist-cloudflare",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    // Pages the Worker builds live.
+    "run_worker_first": ["/admin", "/admin/*", "/bulletin", "/bulletin/*"]
+  },
+  // No id yet: the database has not been created on the church's account.
+  "d1_databases": [{ "binding": "DB", "database_name": "ucc-website", "migrations_dir": "migrations" }]
 }

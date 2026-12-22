@@ -1,10 +1,13 @@
 ---
+import { loadServices, loadWeeks } from "virtual:bulletins";
 import BulletinWeek from "../../components/bulletin/BulletinWeek.astro";
-import { bulletinWeeks } from "../../content/bulletin";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { currentDate, pastWeeks, todayInFinland } from "../../lib/bulletin-weeks";
 
-const week = bulletinWeeks[0]!;
+const weeks = await loadWeeks();
+const date = currentDate(weeks.map((w) => w.date), todayInFinland())!;
+const services = await loadServices(date);
 ---
 <BaseLayout overlayHeader={false} title="Bulletin" description="This Sunday's bulletin from United Community Church: order of worship, songs, sermon, notices and prayer.">
-  <BulletinWeek date={week.date} services={week.services} latest />
+  <BulletinWeek date={date} services={services} past={pastWeeks(weeks, date, date)} latest />
 </BaseLayout>
