@@ -1,4 +1,5 @@
 ---
+import { footerBackdrop } from "../content/sized";
 import { login } from "../server/auth";
 import AdminLayout from "./AdminLayout.astro";
 import { COOKIE, db } from "./request";
@@ -17,13 +18,46 @@ if (Astro.request.method === "POST") {
 }
 ---
 <AdminLayout title="Sign in" bare>
-  <form class="login" method="post" action="/admin/login/">
-    <img src="/logo/logo-blue.png" class="on-light" alt="United Community Church" width="187" height="46" />
-    <img src="/logo/logo-white.png" class="on-dark" alt="" width="187" height="46" />
-    <h1>Sign in</h1>
-    {error && <p class="error" role="alert">{error}</p>}
-    <label>Email<input type="email" name="email" value={email} autocomplete="username" required autofocus={!email} /></label>
-    <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus={!!email} /></label>
-    <button class="btn" type="submit">Sign in</button>
-  </form>
+  <div class="gate">
+    <!-- Gustave Doré, "The Creation of Light" (1866), public domain; the same engraving as the site's footer -->
+    <div class="gate-art" style={`--art:url(${footerBackdrop.src})`}>
+      <a href="/" aria-label="Back to the website"><img src="/logo/logo-white.png" alt="United Community Church" width="187" height="46" /></a>
+      <p class="motto"><span lang="la">Post tenebras lux</span><small>After darkness, light</small></p>
+    </div>
+    <div class="gate-form">
+      <form class="login" method="post" action="/admin/login/">
+        <div>
+          <h1>Welcome back</h1>
+          <p>Sign in to look after the website.</p>
+        </div>
+        {error && <p class="error" role="alert">{error}</p>}
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value={email} autocomplete="username" required autofocus={!email} />
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" type="password" name="password" autocomplete="current-password" required autofocus={!!email} />
+          <button type="button" data-show aria-pressed="false" aria-controls="password" hidden>Show<span class="sr-only"> password</span></button>
+        </div>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+      <a class="gate-back" href="/">← Back to the website</a>
+    </div>
+  </div>
+  <script>
+    const field = document.querySelector<HTMLInputElement>("#password")!;
+    const show = document.querySelector<HTMLButtonElement>("[data-show]")!;
+    const set = (on: boolean) => {
+      field.type = on ? "text" : "password";
+      show.setAttribute("aria-pressed", String(on));
+      show.firstChild!.textContent = on ? "Hide" : "Show";
+    };
+    show.hidden = false;
+    show.addEventListener("click", () => { set(field.type === "password"); field.focus(); });
+    // Hidden again before sending, so the browser never remembers it as ordinary text.
+    field.form!.addEventListener("submit", () => {
+      set(false);
+      const go = field.form!.querySelector<HTMLButtonElement>(".btn")!;
+      go.textContent = "Signing in…";
+    });
+  </script>
 </AdminLayout>

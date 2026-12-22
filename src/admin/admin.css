@@ -27,13 +27,36 @@
 .admin .err, .admin .error, .state.bad { color: #b3372f; }
 .note { padding: 12px 16px; border-radius: 12px; background: var(--surface); }
 
-/* Sign in */
-.login { max-width: 400px; margin: 0 auto; padding: clamp(48px, 14vh, 140px) 24px 40px; display: grid; gap: 18px; }
-.login label { display: grid; gap: 6px; font-weight: 700; color: var(--heading); }
-.login .on-dark { display: none; }
-:root[data-theme="dark"] .login .on-dark { display: block; }
-:root[data-theme="dark"] .login .on-light { display: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .login .on-dark { display: block; } :root:not([data-theme="light"]) .login .on-light { display: none; } }
+/* Sign in: the engraving on one side, the form on the other (above it on phones) */
+.gate { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--page); }
+.gate-art {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+  min-height: 34dvh; padding: 24px; background: var(--navy-deep); color: var(--white);
+}
+.gate-art::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--art) center 26% / cover no-repeat; filter: grayscale(1); opacity: 0.62; }
+.gate-art::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(24, 34, 47, 0.72), rgba(24, 34, 47, 0.1) 38%, rgba(24, 34, 47, 0.88)); }
+.gate-art a { align-self: start; }
+.motto { font: italic 500 clamp(30px, 3.6vw, 52px)/1.1 var(--font-serif); }
+.motto small { display: block; margin-top: 8px; font: 400 16px/1.4 var(--font-sans); color: #d5dde7; }
+.gate-form { display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 36px 24px 24px; }
+.login { width: 100%; max-width: 380px; align-self: center; display: grid; gap: 8px; }
+.login > div:first-child { margin-bottom: 18px; }
+.login h1 + p { margin-top: 6px; }
+.login label { font-weight: 700; color: var(--heading); }
+.login input { min-height: 52px !important; }
+.login label[for="password"] { margin-top: 12px; }
+.login .btn { margin-top: 22px; min-height: 52px; }
+.login .error { margin-bottom: 10px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, currentColor 9%, transparent); }
+.pw { position: relative; }
+.pw input { padding-right: 76px !important; }
+.pw button { position: absolute; right: 4px; top: 4px; height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 15px; }
+.pw button:hover { color: var(--heading); }
+.gate-back { margin-top: 28px; padding: 10px; font-size: 15px; color: var(--muted); text-decoration: none; }
+.gate-back:hover { text-decoration: underline; }
+@media (min-width: 860px) {
+  .gate { grid-template: 1fr / minmax(0, 1.1fr) minmax(420px, 1fr); }
+  .gate-art { padding: 40px 48px 48px; }
+}
 
 /* The list of Sundays */
 .page { max-width: 720px; margin: 0 auto; padding: 32px 20px 80px; display: grid; gap: 16px; }
