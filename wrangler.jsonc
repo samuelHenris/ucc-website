@@ -7,8 +7,10 @@
   "assets": {
     "html_handling": "auto-trailing-slash",
     // Pages the Worker builds live.
-    "run_worker_first": ["/admin", "/admin/*", "/bulletin", "/bulletin/*"]
+    "run_worker_first": ["/admin", "/admin/*", "/bulletin", "/bulletin/*", "/media/*"]
   },
   // No id yet: the database has not been created on the church's account.
-  "d1_databases": [{ "binding": "DB", "database_name": "ucc-website", "migrations_dir": "migrations" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "ucc-website", "migrations_dir": "migrations" }],
+  // Photos the church adds in the admin.
+  "kv_namespaces": [{ "binding": "PHOTOS" }]
 }

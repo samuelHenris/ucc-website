@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
-import { media } from "../../content/media";
-import { content } from "../../content/site";
 import { url } from "../../lib/url";
+import { loadSite } from "../../lib/site";
 
+const { content, media } = await loadSite(Astro);
 // West to east: Espoo on the left, Helsinki on the right.
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
 const section = content.churchesSection;

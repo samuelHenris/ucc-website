@@ -1,0 +1,11 @@
+---
+import HomePage from "../components/HomePage.astro";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { db } from "./request";
+
+// Home with the drafts of both Home and the calendar on it.
+const [docs, home, calendar] = await Promise.all([publishedDocs(db()), getDoc(db(), "home"), getDoc(db(), "calendar")]);
+Astro.locals.site = await siteWith(db(), { ...docs, ...(home && { home: home.draft }), ...(calendar && { calendar: calendar.draft }) });
+---
+<HomePage notice={false} />

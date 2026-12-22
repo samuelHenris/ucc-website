@@ -1,0 +1,28 @@
+---
+/** The frame of an editing page: title, status, Preview and Publish, the form and the phone beside it. */
+import AdminLayout from "./AdminLayout.astro";
+interface Props { title: string; preview: string; data: unknown }
+const { title, preview, data } = Astro.props;
+---
+<AdminLayout title={title}>
+  <div class="edit" data-editor>
+    <div class="edit-top">
+      <h1>{title}</h1>
+      <p class="state" data-state role="status"></p>
+      <div class="acts">
+        <a class="btn btn--quiet" href={preview} target="_blank" rel="noopener">Preview</a>
+        <button type="button" class="btn" data-publish>Publish</button>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="form" data-form><noscript>The editor needs JavaScript.</noscript></div>
+      <aside class="phone" aria-label="Preview">
+        <p>What visitors will see on a phone</p>
+        <iframe title="Preview of the page" src={preview} data-frame></iframe>
+      </aside>
+    </div>
+    <div class="toast" data-toast role="status" hidden></div>
+  </div>
+  <script type="application/json" id="data" is:inline set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  <slot />
+</AdminLayout>

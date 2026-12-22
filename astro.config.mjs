@@ -1,5 +1,6 @@
 import cloudflareAdapter from "@astrojs/cloudflare";
 import { defineConfig } from "astro/config";
+import { appendFile, cp } from "node:fs/promises";
 
 // Two homes for the same site:
 // - GitHub Pages demo (default): https://samuelhenris.github.io/ucc-website/, finished files only.
@@ -7,6 +8,9 @@ import { defineConfig } from "astro/config";
 //   database, the bulletin built live from it, and the admin.
 const cloudflare = process.env.DEPLOY_TARGET === "cloudflare";
 const file = (path) => new URL(path, import.meta.url).pathname;
+
+// Pages that show something the admin can change: built live on Cloudflare.
+const LIVE = ["index.astro", "about.astro", "[church].astro", "ministries/[slug].astro", "bulletin/"];
 
 // The admin exists only on Cloudflare: the demo has no server to protect it.
 const admin = {
@@ -20,10 +24,21 @@ const admin = {
       page("/admin/service/[date]", "service.astro");
       page("/admin/preview/[date]", "preview.astro");
       page("/admin/api/service/[date]", "api-service.ts");
+      page("/admin/home", "edit-home.astro");
+      page("/admin/calendar", "edit-calendar.astro");
+      page("/admin/preview/home", "preview-home.astro");
+      page("/admin/api/content/[key]", "api-content.ts");
+      page("/admin/api/photos", "api-photos.ts");
+      page("/media/[id]/[size]", "media.ts");
       addMiddleware({ order: "pre", entrypoint: file("./src/admin/middleware.ts") });
     },
     "astro:route:setup": ({ route }) => {
-      if (route.component.startsWith("src/pages/bulletin/")) route.prerender = false;
+      if (LIVE.some((p) => route.component.startsWith(`src/pages/${p}`))) route.prerender = false;
+    },
+    // The photos in all their sizes (scripts/pictures.mjs), which never change under the same name.
+    "astro:build:done": async ({ dir }) => {
+      await cp(file("./.pictures"), new URL("pictures/", dir), { recursive: true });
+      await appendFile(new URL("_headers", dir), "\n/pictures/*\n  Cache-Control: public, max-age=31536000, immutable\n");
     },
   },
 };
@@ -34,10 +49,17 @@ export default defineConfig({
   outDir: cloudflare ? "dist-cloudflare" : "dist",
   trailingSlash: "always",
   integrations: cloudflare ? [admin] : [],
-  // 'compile': photos are resized while building. Sign-in uses its own sessions in the database.
-  adapter: cloudflare ? cloudflareAdapter({ imageService: "compile", prerenderEnvironment: "node" }) : undefined,
+  // Photo addresses come from src/lib/picture-service.js. Sign-in uses its own sessions in the database.
+  image: cloudflare ? { service: { entrypoint: file("./src/lib/picture-service.js") } } : undefined,
+  adapter: cloudflare ? cloudflareAdapter({ imageService: "custom", prerenderEnvironment: "node" }) : undefined,
   session: cloudflare ? false : undefined,
   vite: {
-    resolve: { alias: { "virtual:bulletins": file(cloudflare ? "./src/server/bulletins-live.ts" : "./src/server/bulletins-static.ts") } },
+    define: { __BUILD__: JSON.stringify(String(Date.now())) },
+    resolve: {
+      alias: {
+        "virtual:bulletins": file(cloudflare ? "./src/server/bulletins-live.ts" : "./src/server/bulletins-static.ts"),
+        "virtual:site": file(cloudflare ? "./src/server/site-live.ts" : "./src/server/site-static.ts"),
+      },
+    },
   },
 });

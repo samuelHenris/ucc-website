@@ -1,7 +1,8 @@
 ---
-import { content } from "../../content/site";
 import { url } from "../../lib/url";
+import { loadSite } from "../../lib/site";
 
+const { content } = await loadSite(Astro);
 const { statement, reference, points } = content.mission.value;
 
 /* The mission's three words (Christ, community, creation) get a soft wash behind them.

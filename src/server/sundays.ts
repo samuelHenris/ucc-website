@@ -3,6 +3,7 @@ import { checkDraft, draftSchema, fromBulletins, toBulletins, type Problem, type
 import { bulletinSchema, type Bulletin } from "../content/schema";
 import type { Week } from "../lib/bulletin-weeks";
 import type { Db } from "./db";
+import { siteChanged } from "./docs";
 
 interface Row { date: string; draft: string; published: string | null; version: number; updated_at: string; published_at: string | null }
 export interface Sunday { date: string; draft: SundayDraft; version: number; live: boolean; /** The draft differs from what visitors see. */ changed: boolean; updatedAt: string }
@@ -46,11 +47,14 @@ export async function publishSunday(db: Db, date: string, version: number, now =
   const list = toBulletins(date, s.draft);
   list.forEach((b) => bulletinSchema.parse(b));
   const r = await db.prepare("UPDATE sundays SET published = ?, published_at = ? WHERE date = ? AND version = ?").bind(JSON.stringify(list), now.toISOString(), date, version).run();
-  return r.meta.changes ? { ok: true } : { ok: false, reason: "conflict" };
+  if (!r.meta.changes) return { ok: false, reason: "conflict" };
+  await siteChanged(db);
+  return { ok: true };
 }
 
 export async function takeDown(db: Db, date: string, now = new Date()) {
   await db.prepare("UPDATE sundays SET published = NULL, published_at = NULL, updated_at = ? WHERE date = ?").bind(now.toISOString(), date).run();
+  await siteChanged(db);
 }
 
 /** Put the draft back to what visitors see. */

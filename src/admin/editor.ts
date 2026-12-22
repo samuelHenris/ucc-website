@@ -3,160 +3,39 @@ import {
   blankService, CHURCH_NAME, isUntouched, parseOrder, sameForOther, songKey,
   type Church, type OrderItem, type Problem, type ServiceDraft, type SundayDraft,
 } from "./draft";
+import { button, card, h, pageData, problemBox, startEditor, textField } from "./ui";
 
 interface Data {
   date: string; today: string; draft: SundayDraft; blank: SundayDraft; version: number; live: boolean; changed: boolean;
   startedFrom: string | null; songs: Record<string, { title: string; words: string }>;
 }
-const data = JSON.parse(document.getElementById("data")!.textContent!) as Data;
-const root = document.querySelector<HTMLElement>("[data-editor]")!;
-const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-const form = $("[data-form]"), stateEl = $("[data-state]"), toastEl = $("[data-toast]");
-const publishBtn = $<HTMLButtonElement>("[data-publish]"), frame = $<HTMLIFrameElement>("[data-frame]");
-const wide = window.matchMedia("(min-width: 1100px)");
-
-let draft = data.draft, version = data.version, live = data.live, changed = data.changed;
+const data = pageData<Data>();
+let draft = data.draft;
 let church: Church = draft.mode === "combined" ? "both" : "espoo";
 let problems: Problem[] = [];
 
-type Props = Record<string, unknown>;
-/** Small element builder: text always goes in as text, never as HTML. */
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...kids: (Node | string | null | false)[]): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k.startsWith("on")) e.addEventListener(k.slice(2), v as EventListener);
-    else if (k === "value" || k === "checked" || k === "open" || k === "disabled") (e as unknown as Props)[k] = v;
-    else if (v !== undefined && v !== false) e.setAttribute(k, v === true ? "" : String(v));
-  }
-  e.append(...kids.filter((k): k is Node | string => k !== null && k !== false));
-  return e;
-}
-const button = (label: string, onclick: () => void, cls = "link", props: Props = {}) => h("button", { type: "button", class: cls, onclick, ...props }, label);
-
-/* ---------- saving ---------- */
-let timer = 0, dirty = false, blocked = false;
-let working: Promise<unknown> = Promise.resolve();
-
-function showState(text?: string, bad = false) {
-  stateEl.textContent = text ?? (!version ? "Not saved yet" : !live ? "Draft saved. Not on the site." : changed ? "Changes saved. Not on the site yet." : "On the site");
-  stateEl.classList.toggle("bad", bad);
-  publishBtn.textContent = live ? "Publish changes" : "Publish";
-  publishBtn.disabled = blocked || (live && !changed && !dirty);
-}
-
-async function send(action: string): Promise<{ status: number; body: { version?: number; problems?: Problem[]; showing?: string } }> {
-  const res = await fetch(`/admin/api/service/${data.date}/`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, version, draft }),
-  });
-  return { status: res.status, body: await res.json().catch(() => ({})) };
-}
-/** One request at a time, so each save starts from the version before it. */
-const queue = <T,>(job: () => Promise<T>): Promise<T> => { const p = working.then(job, job); working = p.catch(() => {}); return p; };
-
-function stopped(status: number): boolean {
-  if (status === 401) {
-    showState("You have been signed out. ", true);
-    stateEl.append(h("a", { href: "/admin/login/", target: "_blank" }, "Sign in again"), ", then come back to this page and keep typing.");
-    dirty = true;
-    return true;
-  }
-  if (status === 409) {
-    blocked = true;
-    showState("This day was changed in another window. ", true);
-    stateEl.append(h("a", { href: "" }, "Load the newest version"));
-    return true;
-  }
-  if (status === 400) { showState("Something is too long to save. Shorten the last text you added.", true); dirty = true; return true; }
-  return false;
-}
-
-function touch() {
-  if (blocked) return;
-  dirty = true;
-  problems = [];
-  showState("Saving…");
-  clearTimeout(timer);
-  timer = window.setTimeout(() => void save(), 700);
-}
-const save = () => queue(async () => {
-  if (!dirty || blocked) return;
-  clearTimeout(timer);
-  dirty = false;
-  try {
-    const { status, body } = await send("save");
-    if (stopped(status)) return;
-    if (status !== 200) throw new Error(String(status));
-    version = body.version!; changed = true;
-    if (!dirty) showState();
-    refresh();
-  } catch {
-    dirty = true;
-    showState("Not saved. Check the internet connection; trying again…", true);
-    clearTimeout(timer);
-    timer = window.setTimeout(() => void save(), 5000);
-  }
+const ed = startEditor<SundayDraft>({
+  url: `/admin/api/service/${data.date}/`,
+  get: () => draft, set: (d) => { draft = d; },
+  version: data.version, live: data.live, changed: data.changed,
+  render: () => render(),
+  problems: (list) => { problems = list as Problem[]; if (problems[0]?.church) church = problems[0].church; },
+  published: (r) => ({
+    text: r.showing === data.date ? "Published. Visitors see it now." : data.date > data.today ? "Published. It takes over when the day before it has passed." : "Published in the past bulletins.",
+    href: `/bulletin/${data.date}/`,
+  }),
+  // The preview stays on the same church and tab.
+  beforeReload: (w) => {
+    const tab = w.document.querySelector<HTMLElement>('.svc:not([hidden]) [data-tab][aria-selected="true"]')?.dataset.tab;
+    pickInPreview();
+    return (n) => { if (tab && tab !== "worship") n.document.querySelector<HTMLElement>(`.svc:not([hidden]) [data-tab="${tab}"]`)?.click(); };
+  },
 });
-window.addEventListener("beforeunload", (e) => { if (dirty && !blocked) e.preventDefault(); });
-
-/** Reload the phone preview on the same church, tab and scroll position. */
-function refresh() {
-  if (!wide.matches) return;
-  const w = frame.contentWindow!;
-  const y = w.scrollY, tab = w.document.querySelector<HTMLElement>('.svc:not([hidden]) [data-tab][aria-selected="true"]')?.dataset.tab;
-  pickInPreview();
-  frame.addEventListener("load", () => {
-    const d = frame.contentWindow!.document;
-    if (tab && tab !== "worship") d.querySelector<HTMLElement>(`.svc:not([hidden]) [data-tab="${tab}"]`)?.click();
-    frame.contentWindow!.scrollTo({ top: y, behavior: "instant" });
-  }, { once: true });
-  w.location.reload();
-}
+const { form, touch, toast, act, refresh, showState } = ed;
+const change = (text: string, fn: () => void) => { const was = church; ed.change(text, fn, () => { church = was; }); };
 function pickInPreview() {
   if (church === "both") return;
   try { localStorage.setItem("ucc-church", church); } catch {}
-}
-
-publishBtn.addEventListener("click", () => void queue(async () => {
-  clearTimeout(timer);
-  dirty = false;
-  publishBtn.disabled = true;
-  showState("Publishing…");
-  try {
-    const { status, body } = await send("publish");
-    if (stopped(status)) return;
-    if (body.version) version = body.version;
-    if (status === 422) {
-      problems = body.problems!; changed = true;
-      const first = problems[0]!;
-      if (first.church) church = first.church;
-      render(); showState();
-      (form.querySelector<HTMLElement>("[aria-invalid]") ?? form.querySelector<HTMLElement>(".problems"))?.focus();
-      return;
-    }
-    if (status !== 200) throw new Error(String(status));
-    live = true; changed = false; problems = [];
-    render(); showState(); refresh();
-    toast(body.showing === data.date ? "Published. Visitors see it now." : data.date > data.today ? "Published. It takes over when the day before it has passed." : "Published in the past bulletins.", { label: "Open it", href: `/bulletin/${data.date}/` });
-  } catch {
-    dirty = true;
-    showState("Not published. Check the internet connection and try again.", true);
-    publishBtn.disabled = false;
-  }
-}));
-
-/* ---------- messages with undo ---------- */
-let toastTimer = 0;
-function toast(text: string, act?: { label: string; href?: string; run?: () => void }) {
-  toastEl.replaceChildren(h("span", {}, text), act ? (act.href ? h("a", { href: act.href, target: "_blank" }, act.label) : button(act.label, () => { toastEl.hidden = true; act.run!(); })) : "");
-  toastEl.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => (toastEl.hidden = true), 9000);
-}
-/** Make a bigger change, with a way back. */
-function change(text: string, fn: () => void) {
-  const before = structuredClone(draft), was = church;
-  fn(); touch(); render();
-  toast(text, { label: "Undo", run: () => { draft = before; church = was; touch(); render(); } });
 }
 
 /* ---------- the form ---------- */
@@ -164,18 +43,8 @@ const svc = (): ServiceDraft => (draft.services[church] ??= blankService(church)
 const hasProblem = (f: string) => problems.find((p) => p.church === church && p.field === f);
 
 type TextField = "time" | "place" | "title" | "welcome" | "series" | "sermonTitle" | "sermonPassage" | "preacher" | "liveUrl" | "questions" | "prayer";
-function field(name: TextField, label: string, o: { hint?: string; rows?: number; type?: string; placeholder?: string; cls?: string } = {}) {
-  const p = hasProblem(name);
-  const props: Props = {
-    id: `f-${name}`, value: svc()[name], placeholder: o.placeholder, "aria-invalid": p ? "true" : undefined,
-    oninput: (e: Event) => { svc()[name] = (e.target as HTMLInputElement).value; (e.target as HTMLElement).removeAttribute("aria-invalid"); touch(); },
-  };
-  return h("div", { class: `field ${o.cls ?? ""}` },
-    h("label", { for: `f-${name}` }, label),
-    o.rows ? h("textarea", { ...props, rows: o.rows, maxlength: 8000 }) : h("input", { ...props, type: o.type ?? "text", maxlength: name === "liveUrl" ? 600 : 300 }),
-    p ? h("small", { class: "err" }, p.message) : o.hint ? h("small", {}, o.hint) : null);
-}
-const card = (title: string, ...kids: (Node | null)[]) => h("section", { class: "card" }, h("h2", {}, title), ...kids);
+const field = (name: TextField, label: string, o: { hint?: string; rows?: number; type?: string; placeholder?: string } = {}) =>
+  textField({ id: name, label, value: svc()[name], set: (v) => { svc()[name] = v; touch(); }, error: hasProblem(name)?.message, max: o.rows ? 8000 : name === "liveUrl" ? 600 : 300, ...o });
 
 const KINDS: [OrderItem["kind"], string][] = [["part", "Part"], ["song", "Song"], ["reading", "Reading"], ["sermon", "Sermon"]];
 const songWords = () => Object.fromEntries(Object.entries(data.songs).map(([k, v]) => [k, v.words]));
@@ -256,11 +125,11 @@ function render() {
   const other: Church = church === "espoo" ? "helsinki" : "espoo";
   const seg = (on: boolean, label: string, fn: () => void) => button(label, fn, "seg", { "aria-pressed": String(on) });
   form.replaceChildren(
-    data.startedFrom && !version && !dirty
+    data.startedFrom && ed.isNew()
       ? h("p", { class: "note" }, `Started from ${data.startedFrom}: same order, with the sermon, stream, questions and prayer left empty. `,
           button("Start empty instead", () => change("Started empty.", () => { draft = structuredClone(data.blank); church = "espoo"; })))
       : "",
-    problems.length ? h("div", { class: "problems", tabindex: "-1", role: "alert" }, h("b", {}, "Before this can go on the site:"), h("ul", {}, ...problems.map((p) => h("li", {}, p.message)))) : "",
+    problemBox(problems.map((p) => p.message)) || "",
     h("div", { class: "segs", role: "group", "aria-label": "Services this day" },
       seg(draft.mode === "separate", "Espoo and Helsinki", () => setMode("separate")),
       seg(draft.mode === "combined", "One combined service", () => setMode("combined"))),
@@ -286,24 +155,11 @@ function render() {
         h("details", { class: "more", open: opened || !!s.title }, h("summary", {}, "Name and welcome line"),
           field("title", "Name of the service", { placeholder: "Sunday Service" }), field("welcome", "Welcome line"))),
     ]),
-    live ? h("section", { class: "danger" },
+    ed.isLive() ? h("section", { class: "danger" },
       button("Go back to what is on the site", () => void act("discard", "Throw away the changes you have not published?")),
       button("Take this day off the site", () => void act("takedown", "Take this bulletin off the site? Your work stays here as a draft."))) : "",
     h("datalist", { id: "songs" }, ...Object.values(data.songs).map((x) => h("option", { value: x.title }))),
   );
-}
-async function act(action: "discard" | "takedown", ask: string) {
-  if (!confirm(ask)) return;
-  if (action === "takedown") await save();
-  await queue(async () => {
-    clearTimeout(timer);
-    try {
-      const { status } = await send(action);
-      if (stopped(status)) return;
-      if (status !== 200) throw new Error();
-      dirty = false; location.reload();
-    } catch { showState("That did not work. Check the internet connection and try again.", true); }
-  });
 }
 
 pickInPreview();

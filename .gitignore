@@ -8,3 +8,7 @@ dist/
 /assets/
 dist-cloudflare/
 .wrangler/
+
+# Made by scripts/pictures.mjs before a Cloudflare build
+.pictures/
+src/data/pictures.json

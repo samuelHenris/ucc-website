@@ -1,11 +1,17 @@
-/** Everything under /admin/ needs a signed-in admin, except the sign-in page itself. */
+/** Public pages built live come from the page cache. Everything under /admin/ needs a signed-in admin, except the sign-in page itself. */
 import { defineMiddleware } from "astro:middleware";
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname;
-  if (ctx.isPrerendered || !/^\/admin(\/|$)/.test(path)) return next();
-
+  if (ctx.isPrerendered || path.startsWith("/media/")) return next();
   const { COOKIE, db } = await import("./request");
+
+  if (!/^\/admin(\/|$)/.test(path)) {
+    if (ctx.request.method !== "GET") return next();
+    const { cachedPage } = await import("../server/page-cache");
+    return cachedPage(db(), path, __BUILD__, next);
+  }
+
   const { isSignedIn } = await import("../server/auth");
 
   // Changes are only taken from our own pages, never from a form on another site.

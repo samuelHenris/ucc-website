@@ -1,10 +1,11 @@
 ---
 import { getImage, Image } from "astro:assets";
-import { media } from "../../content/media";
 import type { MediaId } from "../../content/schema";
 import { url } from "../../lib/url";
 import Button, { type ButtonVariant } from "../Button.astro";
+import { loadSite } from "../../lib/site";
 
+const { media } = await loadSite(Astro);
 interface Props {
   id?: string;
   eyebrow?: string;

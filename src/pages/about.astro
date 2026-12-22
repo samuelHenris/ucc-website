@@ -1,12 +1,12 @@
 ---
 import { Image } from "astro:assets";
 import Button from "../components/Button.astro";
-import { media } from "../content/media";
-import { content } from "../content/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
 import { bioPath } from "../lib/person";
+import { loadSite } from "../lib/site";
 
+const { content, media } = await loadSite(Astro);
 // About, built from the same pieces as Home: a photo hero, centred titles with a short rule,
 // grey (mist) and navy bands, round photos with a soft ring, frosted circles over a shaded photo.
 const { headline, history, distinctives, beliefs, leadership, visitors } = content.about;

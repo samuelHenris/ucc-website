@@ -1,0 +1,20 @@
+---
+import { ministries } from "../content/ministries";
+import { todayInFinland } from "../lib/bulletin-weeks";
+import { baseSite } from "../lib/site";
+import { getDoc } from "../server/docs";
+import { calendarOf } from "./content";
+import EditorShell from "./EditorShell.astro";
+import { db } from "./request";
+
+const doc = await getDoc(db(), "calendar");
+const data = {
+  draft: doc?.draft ?? calendarOf(baseSite.content),
+  version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
+  today: todayInFinland(),
+  ministries: ministries.map((m) => ({ slug: m.slug, name: m.name })),
+};
+---
+<EditorShell title="Calendar" preview="/admin/preview/home/#events" data={data}>
+  <script>import "./calendar-editor";</script>
+</EditorShell>

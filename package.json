@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
+    "build:cloudflare": "node scripts/pictures.mjs && DEPLOY_TARGET=cloudflare astro build",
     "deploy:cloudflare": "npm run build:cloudflare && wrangler d1 migrations apply ucc-website --remote && wrangler deploy",
     "photos:sized": "node scripts/sized-photos.mjs",
     "db:local": "wrangler d1 migrations apply ucc-website --local",

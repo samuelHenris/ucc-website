@@ -1,10 +1,10 @@
 ---
 import { url } from "../../lib/url";
 import { getImage } from "astro:assets";
-import { media } from "../../content/media";
-import { content } from "../../content/site";
 import SectionHead from "./SectionHead.astro";
+import { loadSite } from "../../lib/site";
 
+const { content, media } = await loadSite(Astro);
 const band = content.ministries;
 const bg = await getImage({ src: media[band.image].src, width: 1920, format: "webp" });
 // Small square-ish photos for inside the circles (shown on hover or tap).

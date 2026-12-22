@@ -2,6 +2,8 @@ import { env } from "cloudflare:workers";
 import type { Db } from "../server/db";
 
 export const db = () => (env as unknown as { DB: Db }).DB;
+/** Photos the church has added (Cloudflare KV: free, and no card needed). */
+export const photoStore = () => (env as unknown as { PHOTOS: { get(key: string, type: "stream"): Promise<ReadableStream | null>; put(key: string, value: ArrayBuffer): Promise<void> } }).PHOTOS;
 export const COOKIE = "__Host-ucc_admin";
 
 /** A real calendar date, "2026-12-27". */

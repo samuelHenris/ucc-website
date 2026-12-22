@@ -5,15 +5,17 @@ import FirstVisit from "../components/sections/FirstVisit.astro";
 import Ministries from "../components/sections/Ministries.astro";
 import PageHero from "../components/sections/PageHero.astro";
 import ThisSunday from "../components/sections/ThisSunday.astro";
-import type { Church } from "../content/schema";
-import { content } from "../content/site";
+import { content as base } from "../content/site";
+import { loadSite } from "../lib/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 export function getStaticPaths() {
-  return content.churches.map((church) => ({ params: { church: church.slug }, props: { church } }));
+  return base.churches.map((church) => ({ params: { church: church.slug } }));
 }
 
-const { church } = Astro.props as { church: Church };
+const { content } = await loadSite(Astro);
+const church = content.churches.find((c) => c.slug === Astro.params.church);
+if (!church) return new Response(null, { status: 404 });
 const events = content.events.filter((e) => e.church === church.slug || e.church === "both");
 const jump = [
   { label: "About", href: "#about" },

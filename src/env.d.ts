@@ -1,4 +1,12 @@
 /// <reference types="astro/client" />
+declare namespace App {
+  interface Locals { site?: import("./lib/site").Site }
+}
+/** Set for each Cloudflare build (astro.config.mjs). */
+declare const __BUILD__: string;
+declare module "virtual:site" {
+  export const loadLiveSite: () => Promise<import("./lib/site").Site>;
+}
 declare module "cloudflare:workers" {
   export const env: Record<string, unknown>;
 }

@@ -1,0 +1,39 @@
+---
+import ChurchCards from "./sections/ChurchCards.astro";
+import MinistriesBand from "./sections/MinistriesBand.astro";
+import Calendar from "./sections/Calendar.astro";
+import Hero from "./sections/Hero.astro";
+import Mission from "./sections/Mission.astro";
+import WhoWeAre from "./sections/WhoWeAre.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { loadSite } from "../lib/site";
+import { url } from "../lib/url";
+
+/** The Home page. `notice` is off in the admin's preview: no event strip or pop-up. */
+interface Props { notice?: boolean }
+const { notice = true } = Astro.props;
+const { content } = await loadSite(Astro);
+---
+<BaseLayout title="Home" headerVariant="home" overlayHeader notice={notice}>
+  <Hero
+    title={content.site.name}
+    subtitle={content.site.subtitle}
+    image={content.homeHeroImage}
+    video={content.homeHeroVideo}
+    slides={content.homeHeroSlides}
+    align="low"
+    height="full"
+    buttons={[
+      // Placeholder buttons for the demo; labels and links to be confirmed with the church.
+      { label: "Visit", phoneLabel: "Plan your visit", href: url("/about/#visitors"), variant: "solid-light" },
+      { label: "Watch live", href: content.site.liveUrl, variant: "outline-light" },
+      { label: "Give", href: url("/giving/"), variant: "outline-light", phoneHide: true },
+      { label: "Senior Pastor", href: url("/senior-pastor/"), variant: "outline-light", phoneHide: true },
+    ]}
+  />
+  <Mission />
+  <WhoWeAre />
+  <ChurchCards />
+  <MinistriesBand />
+  <Calendar events={content.events} />
+</BaseLayout>

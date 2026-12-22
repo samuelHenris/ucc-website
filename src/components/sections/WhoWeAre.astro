@@ -1,7 +1,8 @@
 ---
-import { content } from "../../content/site";
 import { url } from "../../lib/url";
+import { loadSite } from "../../lib/site";
 
+const { content } = await loadSite(Astro);
 const { label, lead, centre, items } = content.whoWeAre;
 /* On phones the line breaks after its first comma: "Many nations, / one Lord, one church." */
 const cut = lead.indexOf(", ");
