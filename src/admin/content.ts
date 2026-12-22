@@ -4,10 +4,10 @@ import type { Event, MediaId, SiteContent } from "../content/schema";
 
 export interface FieldProblem { field: string; message: string }
 
-const line = (max = 300) => z.string().max(max);
+export const line = (max = 300) => z.string().max(max);
 /** A photo of the project ("courtyard") or one the church added ("up-…"). */
-const photo = z.string().regex(/^[A-Za-z0-9-]{0,60}$/);
-const focus = z.string().regex(/^(?:center|\d{1,3}%) \d{1,3}%$/).or(z.literal(""));
+export const photo = z.string().regex(/^[A-Za-z0-9-]{0,60}$/);
+export const focus = z.string().regex(/^(?:center|\d{1,3}%) \d{1,3}%$/).or(z.literal(""));
 const church = z.object({ photo, tagline: line(), details: z.tuple([line(), line()]) });
 
 export const homeSchema = z.object({

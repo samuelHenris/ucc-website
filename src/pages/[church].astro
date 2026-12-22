@@ -1,59 +1,14 @@
 ---
-import ChurchAbout from "../components/sections/ChurchAbout.astro";
-import EventCards from "../components/sections/EventCards.astro";
-import FirstVisit from "../components/sections/FirstVisit.astro";
-import Ministries from "../components/sections/Ministries.astro";
-import PageHero from "../components/sections/PageHero.astro";
-import ThisSunday from "../components/sections/ThisSunday.astro";
+import ChurchPage from "../components/ChurchPage.astro";
 import { content as base } from "../content/site";
 import { loadSite } from "../lib/site";
-import BaseLayout from "../layouts/BaseLayout.astro";
 
 export function getStaticPaths() {
   return base.churches.map((church) => ({ params: { church: church.slug } }));
 }
 
+const { church } = Astro.params;
 const { content } = await loadSite(Astro);
-const church = content.churches.find((c) => c.slug === Astro.params.church);
-if (!church) return new Response(null, { status: 404 });
-const events = content.events.filter((e) => e.church === church.slug || e.church === "both");
-const jump = [
-  { label: "About", href: "#about" },
-  { label: "Your first visit", href: "#visit" },
-  { label: "Join us live", href: "#this-sunday" },
-  { label: "Ministries", href: "#ministries" },
-  { label: "Events", href: "#events" },
-];
+if (!content.churches.some((c) => c.slug === church)) return new Response(null, { status: 404 });
 ---
-<BaseLayout overlayHeader church={church.slug} title={church.name} description={`${church.name}: ${church.tagline}. ${church.service.day}s at ${church.service.time}.`}>
-  <!-- Hero like About, Giving and Contact, over a photo of the neighbourhood -->
-  <PageHero title={church.name} subtitle={`${church.tagline}.`} image={church.heroImage} kicker={`${church.service.day}s at ${church.service.time} · ${church.map.area}`} />
-  <!-- Quiet links to each part of the page -->
-  <nav class="jump" aria-label="On this page">
-    <ul role="list">{jump.map((j) => <li><a href={j.href}>{j.label}</a></li>)}</ul>
-  </nav>
-  <ChurchAbout church={church} />
-  <FirstVisit church={church} />
-  <ThisSunday church={church} />
-  <Ministries church={church} />
-  <EventCards events={events} church={church.slug} band={false} />
-  {church.page.heroCredit && (
-    <p class="credit">
-      Photo at the top: <a href={church.page.heroCredit.source}>{church.page.heroCredit.title}</a> by {church.page.heroCredit.author},
-      <a href={church.page.heroCredit.licenseUrl} rel="license">{church.page.heroCredit.license}</a>, via Wikimedia Commons.
-    </p>
-  )}
-</BaseLayout>
-
-<style>
-  .jump { border-bottom: 1px solid var(--line); padding: 22px var(--pad-x); }
-  .jump ul { list-style: none; max-width: 1240px; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 32px; }
-  .jump a {
-    display: inline-block; padding-bottom: 6px; border-bottom: 1px solid transparent; color: var(--muted); text-decoration: none;
-    font: 400 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; transition: border-color 0.2s, color 0.2s;
-  }
-  .jump a:hover { color: var(--heading); border-color: currentColor; }
-  .credit { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad-x) 28px; font-size: 12.5px; color: var(--muted); }
-  .credit a { color: inherit; }
-  @media (prefers-reduced-motion: reduce) { .jump a { transition: none; } }
-</style>
+<ChurchPage content={content} slug={church!} />

@@ -1,11 +1,12 @@
 ---
 import { Image } from "astro:assets";
-import { media } from "../../content/media";
+import { loadSite } from "../../lib/site";
 import type { Church } from "../../content/schema";
 import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
 const { church } = Astro.props;
+const { media } = await loadSite(Astro);
 const photo = media[church.page.visitImage];
 ---
 <section id="visit" class="section visit-sec">
@@ -14,7 +15,7 @@ const photo = media[church.page.visitImage];
     <div class="round"><Image src={photo.src} alt={photo.alt} widths={[320, 640]} sizes="300px" loading="lazy" /></div>
     <ol class="steps">
       {church.page.visit.map((v) => (
-        <li><div><b>{v.title}</b><span>{v.note}</span></div></li>
+        <li><div><b>{v.title}</b>{v.note && <span>{v.note}</span>}</div></li>
       ))}
     </ol>
   </div>

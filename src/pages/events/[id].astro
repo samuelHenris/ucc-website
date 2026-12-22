@@ -17,7 +17,8 @@ export function getStaticPaths() {
   return eventPages().map((a) => ({ params: { id: noticeId(a) }, props: { a } }));
 }
 
-const { a } = Astro.props as { a: Announcement };
+const a = (Astro.props as { a?: Announcement }).a ?? eventPages().find((x) => noticeId(x) === Astro.params.id);
+if (!a) return new Response(null, { status: 404 });
 const f = a.feature!;
 const id = noticeId(a);
 const day = new Date(`${a.date}T12:00:00`);

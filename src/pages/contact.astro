@@ -4,16 +4,18 @@ import espooMap from "../assets/maps/espoo.png";
 import helsinkiMap from "../assets/maps/helsinki.png";
 import PageHero from "../components/sections/PageHero.astro";
 import SectionHead from "../components/sections/SectionHead.astro";
-import { content } from "../content/site";
+import { baseSite, loadSite } from "../lib/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+const { content } = await loadSite(Astro);
 const mapsLink = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));
 const roman = ["i", "ii", "iii"];
 const { social } = content.site;
 const officeMail = content.contact.emails[0]!.address;
-/** Still map pictures (made once from OpenStreetMap), shown until someone chooses to load Google Maps. */
-const stills: Record<string, ImageMetadata> = { espoo: espooMap, helsinki: helsinkiMap };
+/** Still map pictures (made once from OpenStreetMap), shown until someone chooses to load Google Maps. A church that has moved has no picture of its new street. */
+const sameAddress = (c: { slug: string; service: { address: string } }) => baseSite.content.churches.find((b) => b.slug === c.slug)!.service.address === c.service.address;
+const stills: Record<string, ImageMetadata | undefined> = Object.fromEntries(content.churches.map((c) => [c.slug, sameAddress(c) ? { espoo: espooMap, helsinki: helsinkiMap }[c.slug] : undefined]));
 /** Google's map for the venue. It loads only when the visitor clicks, so nothing is sent to Google before that. */
 const google = (c: { name: string; service: { venue?: string; address: string } }) =>
   `https://www.google.com/maps?q=${encodeURIComponent([c.service.venue, c.service.address].filter(Boolean).join(", "))}&z=16&output=embed`;
@@ -86,12 +88,12 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
           <span class="num" aria-hidden="true">{roman[i]}</span>
           <h3>{c.name}</h3>
           <p class="when">{c.service.day}s at {c.service.time}</p>
-          {stills[c.slug] && (
-            <div class="mapbox" data-map data-src={google(c)} data-title={`Google map of ${c.name}: ${c.service.address}`}>
-              <Image class="still" src={stills[c.slug]!} alt={`Street map around ${c.name}, ${c.service.address}`} widths={[640, 1280]} sizes="(max-width: 860px) 100vw, 45vw" />
+          {(
+            <div class:list={["mapbox", !stills[c.slug] && "mapbox--plain"]} data-map data-src={google(c)} data-title={`Google map of ${c.name}: ${c.service.address}`}>
+              {stills[c.slug] && <Image class="still" src={stills[c.slug]!} alt={`Street map around ${c.name}, ${c.service.address}`} widths={[640, 1280]} sizes="(max-width: 860px) 100vw, 45vw" />}
               <span class="pin" aria-hidden="true"><i></i><b>{c.name}</b></span>
               <button type="button" class="explore"><span>Show on Google Maps</span><small>Loads a map from Google</small></button>
-              <small class="osm">© OpenStreetMap contributors</small>
+              {stills[c.slug] && <small class="osm">© OpenStreetMap contributors</small>}
             </div>
           )}
           <p class="address">{c.service.venue && <>{c.service.venue}<br /></>}{c.service.address}</p>
@@ -240,6 +242,7 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
   .explore span { padding: 9px 16px; border-radius: 999px; background: var(--navy); color: var(--white); font: 700 11px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; transform: translateY(6px); opacity: 0; transition: opacity 0.4s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   .explore small { font-size: 11.5px; color: var(--navy); background: rgba(255, 255, 255, 0.85); padding: 2px 8px; opacity: 0; transition: opacity 0.4s; }
   .mapbox:hover .explore span, .explore:focus-visible span { opacity: 1; transform: none; }
+  .mapbox--plain .explore span, .mapbox--plain .explore small { opacity: 1; transform: none; }
   .mapbox:hover .explore small, .explore:focus-visible small { opacity: 1; }
   .explore:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
   .osm { position: absolute; right: 0; bottom: 0; z-index: 3; padding: 2px 8px; background: rgba(255, 255, 255, 0.8); font-size: 10.5px; color: #555; pointer-events: none; }

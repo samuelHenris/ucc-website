@@ -1,12 +1,12 @@
 /** The Sunday editor. Saves by itself; nothing reaches the site until Publish. */
 import {
-  blankService, CHURCH_NAME, isUntouched, parseOrder, sameForOther, songKey,
-  type Church, type OrderItem, type Problem, type ServiceDraft, type SundayDraft,
+  blankService as blankFrom, CHURCH_NAME, isUntouched, parseOrder, sameForOther, songKey,
+  type Church, type OrderItem, type Problem, type ServiceDraft, type SundayDraft, type Usual,
 } from "./draft";
 import { button, card, h, pageData, problemBox, startEditor, textField } from "./ui";
 
 interface Data {
-  date: string; today: string; draft: SundayDraft; blank: SundayDraft; version: number; live: boolean; changed: boolean;
+  date: string; today: string; draft: SundayDraft; blank: SundayDraft; usual: Usual; version: number; live: boolean; changed: boolean;
   startedFrom: string | null; songs: Record<string, { title: string; words: string }>;
 }
 const data = pageData<Data>();
@@ -39,6 +39,7 @@ function pickInPreview() {
 }
 
 /* ---------- the form ---------- */
+const blankService = (c: Church) => blankFrom(c, data.usual);
 const svc = (): ServiceDraft => (draft.services[church] ??= blankService(church));
 const hasProblem = (f: string) => problems.find((p) => p.church === church && p.field === f);
 

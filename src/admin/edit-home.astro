@@ -1,21 +1,16 @@
 ---
-import { getImage } from "astro:assets";
 import { baseSite } from "../lib/site";
 import { getDoc } from "../server/docs";
-import { listPhotos } from "../server/photos";
-import { uploadWidths } from "../lib/picture-widths";
 import { homeOf } from "./content";
 import EditorShell from "./EditorShell.astro";
+import { photoList } from "./photo-list";
 import { db } from "./request";
 
-const [doc, added] = await Promise.all([getDoc(db(), "home"), listPhotos(db())]);
-// Portraits of the staff are for the Leadership pages, not for choosing here.
-const PEOPLE = ["shaun", "daniel", "miriam", "sean"];
-const own = await Promise.all(Object.entries(baseSite.media).filter(([id]) => !PEOPLE.includes(id)).map(async ([id, m]) => ({ id, alt: m.alt, thumb: (await getImage({ src: m.src, width: 480 })).src })));
+const [doc, photos] = await Promise.all([getDoc(db(), "home"), photoList(db())]);
 const data = {
   draft: doc?.draft ?? homeOf(baseSite.content),
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
-  photos: [...added.map((p) => ({ id: p.id, alt: p.alt, thumb: `/media/${p.id}/${uploadWidths(p.width)[0]}/` })), ...own],
+  photos,
 };
 ---
 <EditorShell title="Home page" layout="studio" preview="/admin/preview/home/" data={data}>

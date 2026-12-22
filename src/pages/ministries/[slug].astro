@@ -4,7 +4,7 @@ import PageHero from "../../components/sections/PageHero.astro";
 import SectionHead from "../../components/sections/SectionHead.astro";
 import { media } from "../../content/media";
 import { ministries } from "../../content/ministries";
-import { loadSite } from "../../lib/site";
+import { loadSite, withServiceTimes } from "../../lib/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { href } from "../../lib/url";
 import { bioPath, initials } from "../../lib/person";
@@ -44,7 +44,7 @@ if (m.coordinator && !coordinator) throw new Error(`Ministry ${m.slug}: coordina
       <div class="side">
         <dl class="facts">
           {m.facts.map((f) => (
-            <div><dt>{f.label}</dt><dd>{f.value}{f.note && <small>{f.note}</small>}</dd></div>
+            <div><dt>{f.label}</dt><dd>{f.value}{f.note && <small>{withServiceTimes(f.note, content)}</small>}</dd></div>
           ))}
         </dl>
         {coordinator && (

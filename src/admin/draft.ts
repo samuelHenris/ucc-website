@@ -35,19 +35,20 @@ export type OrderItem = z.infer<typeof itemSchema>;
 export type ServiceDraft = z.infer<typeof serviceSchema>;
 export type SundayDraft = z.infer<typeof draftSchema>;
 
-const USUAL: Record<Church, { time: string; place: string }> = {
+export type Usual = Record<Church, { time: string; place: string }>;
+export const USUAL: Usual = {
   espoo: { time: "10:30", place: "Espoo Christian School, Matinkylä" },
   helsinki: { time: "16:00", place: "Annankatu 7, Helsinki" },
   both: { time: "10:30", place: "Espoo Christian School, Matinkylä" },
 };
 const WELCOME = "Welcome to UCC. We are glad you are here.";
 
-export const blankService = (church: Church): ServiceDraft => ({
-  off: false, ...USUAL[church], title: "", welcome: WELCOME, series: "",
+export const blankService = (church: Church, usual = USUAL): ServiceDraft => ({
+  off: false, ...usual[church], title: "", welcome: WELCOME, series: "",
   sermonTitle: "", sermonPassage: "", preacher: "", liveUrl: "", order: [], questions: "", prayer: "",
 });
 
-export const blankDraft = (): SundayDraft => ({ mode: "separate", services: { espoo: blankService("espoo"), helsinki: blankService("helsinki") } });
+export const blankDraft = (usual = USUAL): SundayDraft => ({ mode: "separate", services: { espoo: blankService("espoo", usual), helsinki: blankService("helsinki", usual) } });
 
 /** "Luke 2:8-20", "1 John 1:8-9", "Psalm 23": a book of the Bible and a chapter. */
 const BOOKS = "Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|Proverbs|Ecclesiastes|Song of (?:Songs|Solomon)|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation";
@@ -136,17 +137,17 @@ const freshWeek = (s: ServiceDraft): ServiceDraft => ({
   sermonTitle: "", sermonPassage: "", preacher: "", liveUrl: "", questions: "", prayer: "",
 });
 
-/** Start a new Sunday from an earlier one: same shape, but the sermon, stream, questions and prayer are empty. */
-export function copyToNewDate(d: SundayDraft): SundayDraft {
+/** Start a new Sunday from an earlier one: same order, at the usual time and place, but the sermon, stream, questions and prayer are empty. */
+export function copyToNewDate(d: SundayDraft, usual = USUAL): SundayDraft {
   if (d.mode === "combined" && d.services.both) {
     const from = freshWeek(d.services.both);
-    return { mode: "separate", services: { espoo: { ...from, ...USUAL.espoo }, helsinki: { ...structuredClone(from), ...USUAL.helsinki } } };
+    return { mode: "separate", services: { espoo: { ...from, ...usual.espoo }, helsinki: { ...structuredClone(from), ...usual.helsinki } } };
   }
   return {
     mode: "separate",
     services: {
-      espoo: d.services.espoo ? freshWeek(d.services.espoo) : blankService("espoo"),
-      helsinki: d.services.helsinki ? freshWeek(d.services.helsinki) : blankService("helsinki"),
+      espoo: d.services.espoo ? { ...freshWeek(d.services.espoo), ...usual.espoo } : blankService("espoo", usual),
+      helsinki: d.services.helsinki ? { ...freshWeek(d.services.helsinki), ...usual.helsinki } : blankService("helsinki", usual),
     },
   };
 }

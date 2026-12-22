@@ -65,13 +65,17 @@ export const churchSchema = z.object({
   page: z.object({
     /** Italic line beside the About header. */
     aboutLine: z.string().min(1),
+    /** Italic line on the photo at the top; left out, the church's tagline. */
+    line: z.string().min(1).optional(),
+    /** Where to keep the eye in the photo at the top, as CSS object-position. */
+    heroFocus: z.string().optional(),
     /** Larger italic opening sentence above the About text. */
     lead: z.string().min(1),
     /** Third line of the About facts: how to get there. */
     getHere: z.object({ title: z.string().min(1), note: z.string().min(1) }),
     /** "Your first visit": the round photo and the numbered steps. */
     visitImage: mediaIdSchema,
-    visit: z.array(z.object({ title: z.string().min(1), note: z.string().min(1) })).min(3).max(5),
+    visit: z.array(z.object({ title: z.string().min(1), note: z.string() })).min(3).max(5),
     /** The picture beside "Sunday Service" in the Join us live band. */
     liveImage: mediaIdSchema,
     /** Where to keep the eye when that picture is cropped, as CSS object-position. */

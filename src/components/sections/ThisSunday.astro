@@ -1,14 +1,14 @@
 ---
 import { url } from "../../lib/url";
 import { Image } from "astro:assets";
-import { media } from "../../content/media";
 import type { Church } from "../../content/schema";
-import { content } from "../../content/site";
+import { loadSite } from "../../lib/site";
 import { nextSunday } from "../../lib/events";
 import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
 const { church } = Astro.props;
+const { content, media } = await loadSite(Astro);
 const photo = media[church.page.liveImage];
 const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(nextSunday(new Date()));
 const live = content.site.liveUrl;

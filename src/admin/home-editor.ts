@@ -2,17 +2,19 @@
 import type { FieldProblem, HomeDraft } from "./content";
 import { choosePhoto, type PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
-import { button, h, icon, pageData, tool, type Icon, problemBox, startEditor, textField } from "./ui";
+import { studioTools, type Part as Tab } from "./studio";
+import { button, h, pageData, startEditor, tool } from "./ui";
 
 const data = pageData<{ draft: HomeDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
 
-const PARTS = { opening: ["Opening", "#hero"], mission: ["Mission", "#mission"], who: ["Who we are", "#who-we-are"], churches: ["Churches", "#churches"], ministries: ["Ministries", "#ministries"], calendar: ["Calendar", "#events"] } as const;
+const PARTS = { opening: "#hero", mission: "#mission", who: "#who-we-are", churches: "#churches", ministries: "#ministries", calendar: "#events" } as const;
 type Part = keyof typeof PARTS;
-/** The picture on each tab, and one line about the part. */
-const ABOUT: Record<Part, [Icon, string]> = {
-  opening: ["photo", "The first thing visitors see."], mission: ["quote", "Why the church is here, in its own words."], who: ["circles", "Christ, community and creation."],
-  churches: ["church", "The two churches, side by side."], ministries: ["people", "A circle for each group, and a verse."], calendar: ["calendar", "What is coming up."],
+/** Each part's tab, and one line about it. */
+const TABS: Record<Part, Tab> = {
+  opening: { name: "Opening", icon: "photo", about: "The first thing visitors see." }, mission: { name: "Mission", icon: "quote", about: "Why the church is here, in its own words." },
+  who: { name: "Who we are", icon: "circles", about: "Christ, community and creation." }, churches: { name: "Churches", icon: "church", about: "The two churches, side by side." },
+  ministries: { name: "Ministries", icon: "people", about: "A circle for each group, and a verse." }, calendar: { name: "Calendar", icon: "calendar", about: "What is coming up." },
 };
 /** What is open: the part, and which photo, circle, church and ministry in it. */
 const at = { part: "opening" as Part, slide: 0, who: 0, church: "espoo" as "espoo" | "helsinki", ministry: 0 };
@@ -45,7 +47,7 @@ const SPOTS: Spot[] = [
   ["#ministries", "Change the background", () => go("ministries")],
   ["#events", "Change the calendar", () => go("calendar")],
 ];
-const stage = startStage(SPOTS, () => settle());
+const stage = startStage(SPOTS, (d) => settle(d));
 const page = (selector: string) => stage.doc()?.querySelector<HTMLElement>(selector) ?? null;
 const shownSlide = () => [...(stage.doc()?.querySelectorAll(".hero .slide") ?? [])].findIndex((s) => s.classList.contains("is-on"));
 
@@ -63,14 +65,13 @@ function settle(doc = stage.doc()) {
 }
 
 /** Where on the page the open thing is. */
-const markOf = () => at.part === "who" ? `#who-we-are .item:nth-child(${at.who + 1})` : at.part === "churches" ? `#churches [data-church="${at.church}"]` : at.part === "ministries" ? `#ministries .grid li:nth-child(${at.ministry + 1})` : PARTS[at.part][1];
+const markOf = () => at.part === "who" ? `#who-we-are .item:nth-child(${at.who + 1})` : at.part === "churches" ? `#churches [data-church="${at.church}"]` : at.part === "ministries" ? `#ministries .grid li:nth-child(${at.ministry + 1})` : PARTS[at.part];
 
 /** Open a part here; `field` puts the cursor in that box. */
 function go(part: Part, field?: string) {
   at.part = part;
   render(); settle();
-  if (!field) form.querySelector(".card")!.scrollTo({ top: 0 });
-  if (field) { const f = document.getElementById(`f-${field}`) as HTMLInputElement | null; f?.focus({ preventScroll: true }); f?.scrollIntoView({ block: "center" }); }
+  focusField(field);
 }
 function openField(field: string) {
   const [a, b] = field.split(".");
@@ -81,51 +82,16 @@ function openField(field: string) {
 }
 
 /* ---------- the form ---------- */
-const error = (id: string) => problems.find((p) => p.field === id)?.message;
-const thumb = (id: string) => data.photos.find((p) => p.id === id);
-/** A text box for obj[key]; the words on the page follow while typing (`on`: where they are). */
-const text = <T extends object, K extends keyof T>(obj: T, key: K, id: string, label: string, o: { hint?: string; rows?: number; max?: number; placeholder?: string; on?: string; put?: (el: HTMLElement, v: string) => void } = {}) => {
-  const { on, put, ...rest } = o;
-  return textField({
-    id, label, value: obj[key] as string, error: error(id), ...rest,
-    set: (v) => {
-      (obj[key] as string) = v; touch();
-      const el = on ? page(on) : null;
-      if (el) { if (put) put(el, v); else el.textContent = v; }
-    },
-  });
-};
-function photoBox(label: string, id: string, field: string, set: (id: string) => void, round = false, optional = false) {
-  const p = thumb(id), choose = () => choosePhoto(data.photos, id, (n) => { set(n.id); touch(); render(); });
-  return h("div", { class: "photo-box" },
-    h("button", { type: "button", class: `photo-big${round ? " round" : ""}`, onclick: choose, "aria-label": `${p ? "Change" : "Choose"} photo: ${label}`, "aria-invalid": error(field) ? "true" : undefined },
-      p ? h("img", { src: p.thumb, alt: "" }) : h("span", { class: "no-photo" }, "No photo"), h("span", { class: "photo-act" }, p ? "Change photo" : "Choose a photo")),
-    optional && p ? tool("bin", "Remove", () => { set(""); touch(); render(); }, { "aria-label": `Remove photo: ${label}` }) : null);
-}
+const { error, thumb, text, photoBox, focusPick, draggable, drawPanel, focusField } = studioTools({ form, photos: data.photos, problems: () => problems, page: (s) => page(s), touch, render: () => render() });
 
 /** The opening photos: one large, the others in a strip under it. */
 function opening() {
   const list = draft.slides;
   at.slide = Math.min(at.slide, Math.max(0, list.length - 1));
-  const i = at.slide, s = list[i], p = s && thumb(s.photo);
-  const spot = () => (s?.focus || "50% 50%").replace("center", "50%").split(" ").map((v) => parseInt(v)) as [number, number];
-  const dot = h("i", { style: `left:${spot()[0]}%;top:${spot()[1]}%` });
-  const put = (x: number, y: number) => {
-    const c = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
-    s!.focus = `${c(x)}% ${c(y)}%`; dot.style.left = `${c(x)}%`; dot.style.top = `${c(y)}%`;
-    const img = stage.doc()?.querySelectorAll<HTMLElement>(".hero .slide img")[i] ?? page(".hero > img");
-    if (img) img.style.objectPosition = s!.focus;
-    touch();
-  };
+  const i = at.slide, s = list[i];
   const move = (from: number, to: number) => { list.splice(to, 0, ...list.splice(from, 1)); at.slide = to; touch(); render(); };
   const select = (n: number) => { at.slide = n; render(); settle(); form.querySelectorAll<HTMLElement>(".strip-photo")[n]?.focus({ preventScroll: true }); };
-  const where = (e: MouseEvent) => { const r = big!.getBoundingClientRect(); put(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100); };
-  const big = s && h("button", {
-    type: "button", class: "focus-pick", "aria-label": `Part to keep in view: ${p?.alt ?? "photo"}. Click the photo, or use the arrow keys.`,
-    onclick: (e: MouseEvent) => { if (e.detail) where(e); },
-    onpointermove: (e: PointerEvent) => { if (e.buttons === 1) where(e); },
-    onkeydown: (e: KeyboardEvent) => { const d = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (d) { e.preventDefault(); const [a, b] = spot(); put(a + d[0]!, b + d[1]!); } },
-  }, p ? h("img", { src: p.thumb, alt: "", draggable: "false" }) : "", dot);
+  const big = s && focusPick(s.photo, () => s.focus, (v) => { s.focus = v; }, () => stage.doc()?.querySelectorAll<HTMLElement>(".hero .slide img")[i] ?? page(".hero > img"));
   return [
     big ? h("div", { class: "slide-edit" }, big,
       h("div", { class: "tools" },
@@ -138,9 +104,7 @@ function opening() {
       ...list.map((x, n) => {
         const t = thumb(x.photo);
         return h("button", {
-          type: "button", class: "strip-photo", draggable: "true", "aria-pressed": String(n === i), "aria-label": `Photo ${n + 1}: ${t?.alt ?? ""}`, onclick: () => select(n),
-          ondragstart: (e: DragEvent) => e.dataTransfer!.setData("text/plain", `slide ${n}`), ondragover: (e: DragEvent) => e.preventDefault(),
-          ondrop: (e: DragEvent) => { e.preventDefault(); const m = /^slide (\d+)$/.exec(e.dataTransfer!.getData("text/plain")); if (m && Number(m[1]) !== n) move(Number(m[1]), n); },
+          type: "button", class: "strip-photo", "aria-pressed": String(n === i), "aria-label": `Photo ${n + 1}: ${t?.alt ?? ""}`, onclick: () => select(n), ...draggable("slide", n, move),
         }, t ? h("img", { src: t.thumb, alt: "", draggable: "false" }) : "", h("span", {}, String(n + 1)));
       }),
       list.length < 8 ? button("+", () => choosePhoto(data.photos, "", (n) => { list.push({ photo: n.id, focus: "" }); at.slide = list.length - 1; touch(); render(); }), "strip-add", { "aria-label": "Add a photo", title: "Add a photo" }) : null),
@@ -173,9 +137,9 @@ function body(): (Node | null)[] {
           return h("button", { type: "button", "aria-pressed": String(s === k), onclick: () => { at.church = s; render(); settle(); form.querySelector<HTMLElement>('.pair [aria-pressed="true"]')?.focus(); } }, t ? h("img", { src: t.thumb, alt: "" }) : "", s === "espoo" ? "Espoo" : "Helsinki");
         })),
         h("div", {}, tool("swap", "Change this photo", () => choosePhoto(data.photos, c.photo, (n) => { c.photo = n.id; touch(); render(); }))),
-        text(c, "tagline", `churches.${k}.tagline`, "Short description", { hint: "Also under the name on the church’s own page.", on: `${on} .feel` }),
+        text(c, "tagline", `churches.${k}.tagline`, "Short description", { on: `${on} .feel` }),
         text(c.details, 0, `churches.${k}.0`, "Practical line 1", { on: `${on} .details li:nth-child(1)` }), text(c.details, 1, `churches.${k}.1`, "Practical line 2", { on: `${on} .details li:nth-child(2)` }),
-        h("p", { class: "aside" }, "Service times and addresses will be edited with the church pages."),
+        h("p", { class: "aside" }, "The service time and address are on ", h("a", { href: `/admin/church/${k}/` }, `the ${k === "espoo" ? "Espoo" : "Helsinki"} page`), "."),
       ];
     }
     case "ministries": {
@@ -194,19 +158,9 @@ function body(): (Node | null)[] {
   }
 }
 
-let drawn = "";
 function render() {
-  const y = drawn === at.part ? (form.querySelector(".card")?.scrollTop ?? 0) : 0, same = drawn === at.part;
-  drawn = at.part;
-  form.replaceChildren(
-    h("div", { class: "parts", role: "group", "aria-label": "Parts of the page" }, ...(Object.keys(PARTS) as Part[]).map((k) => h("button", { type: "button", "aria-pressed": String(k === at.part), onclick: () => { go(k); stage.show(PARTS[k][1]); form.querySelector<HTMLElement>('.parts [aria-pressed="true"]')?.focus(); } }, icon(ABOUT[k][0]), PARTS[k][0]))),
-    h("section", { class: `card${same ? "" : " enter"}` },
-      problemBox(problems.map((p) => p.message)) || "",
-      h("header", { class: "part-head" }, h("h2", {}, PARTS[at.part][0]), h("p", {}, ABOUT[at.part][1])),
-      ...body().filter((x) => x !== null),
-      ed.isLive() ? h("section", { class: "danger" }, button("Go back to what is on the site", () => void ed.act("discard", "Throw away the changes you have not published?"))) : ""),
-  );
-  form.querySelector(".card")!.scrollTop = y;
+  drawPanel(TABS, at.part, (k) => { go(k); stage.show(PARTS[k]); }, body(),
+    ed.isLive() ? h("section", { class: "danger" }, button("Go back to what is on the site", () => void ed.act("discard", "Throw away the changes you have not published?"))) : null);
 }
 render();
 ed.showState();

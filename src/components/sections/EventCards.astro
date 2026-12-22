@@ -1,7 +1,7 @@
 ---
 import SectionHead from "./SectionHead.astro";
 import type { Event } from "../../content/schema";
-import { content } from "../../content/site";
+import { loadSite } from "../../lib/site";
 import { icsFor, pickUpcoming, shortDay, toIso, weekdayIndex, weeklyByDay, WEEKDAYS } from "../../lib/event-strip";
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 }
 
 const { events, church, band = true } = Astro.props;
+const { content } = await loadSite(Astro);
 const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 // Picked here for the build date, then again in the browser from the visitor's own date
 // (scripts/event-strip.ts), so past events drop off by themselves.

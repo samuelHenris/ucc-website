@@ -8,6 +8,8 @@ export type Media = Record<MediaId, { src: ImageMetadata; alt: string; credit?: 
 export interface Site { content: SiteContent; media: Media }
 export const baseSite: Site = { content: baseContent, media: baseMedia };
 
+export { withServiceTimes } from "./site-times";
+
 /** Read once per page view (kept in Astro.locals). Pages built ahead of time use the project's own words. */
 export async function loadSite(astro: { locals: App.Locals; isPrerendered: boolean }): Promise<Site> {
   if (astro.locals.site) return astro.locals.site;

@@ -1,9 +1,9 @@
 ---
-import { media } from "../content/media";
 import { footerBackdrop } from "../content/sized";
-import { content } from "../content/site";
+import { loadSite } from "../lib/site";
 import { url } from "../lib/url";
 
+const { content, media } = await loadSite(Astro);
 const credits = Object.values(media).flatMap((m) => (m.credit ? [m.credit] : []));
 // West to east, as on the metro line: Espoo first.
 const churches = [...content.churches].sort((a) => (a.slug === "espoo" ? -1 : 1));

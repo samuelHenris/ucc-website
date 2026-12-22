@@ -2,7 +2,9 @@
 import { bulletins } from "../content/bulletin";
 import { currentDate, todayInFinland } from "../lib/bulletin-weeks";
 import { getSunday, listSundays } from "../server/sundays";
+import { loadSite } from "../lib/site";
 import AdminLayout from "./AdminLayout.astro";
+import { usualOf } from "./church";
 import { blankDraft, copyToNewDate, fromBulletins, songLibrary } from "./draft";
 import { db, isDate, longDate } from "./request";
 
@@ -16,11 +18,13 @@ const exampleDates = [...new Set(bulletins.map((b) => b.date))];
 const exampleDate = currentDate(exampleDates, "9999")!;
 const examples = exampleDates.map((d) => fromBulletins(bulletins.filter((b) => b.date === d)));
 const source = before?.draft ?? fromBulletins(bulletins.filter((b) => b.date === exampleDate));
+const usual = usualOf((await loadSite(Astro)).content);
 const data = {
+  usual,
   date,
   today: todayInFinland(),
-  draft: sunday?.draft ?? copyToNewDate(source),
-  blank: blankDraft(),
+  draft: sunday?.draft ?? copyToNewDate(source, usual),
+  blank: blankDraft(usual),
   version: sunday?.version ?? 0,
   live: sunday?.live ?? false,
   changed: sunday?.changed ?? false,

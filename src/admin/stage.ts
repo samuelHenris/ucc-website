@@ -66,7 +66,7 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
     const f = h("iframe", { title: "The page as visitors will see it", src, tabindex: "-1" });
     next = f;
     f.addEventListener("load", () => {
-      if (next !== f || !f.contentDocument?.getElementById("hero")) return;
+      if (next !== f || !f.contentDocument?.getElementById("main")) return;
       wire(f);
       f.contentWindow!.scrollTo({ top: now?.contentWindow?.scrollY ?? 0, behavior: "instant" });
       ready(f.contentDocument);

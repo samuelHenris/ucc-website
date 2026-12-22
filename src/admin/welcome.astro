@@ -54,6 +54,9 @@ const book = await getImage({ src: media.bibles.src, width: 640 });
     </section>
     <nav class="hello-pages" aria-label="Pages">
       <a href="/admin/home/"><span class="shot" aria-hidden="true"><iframe src="/admin/preview/home/" title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>Home page</a>
+      {["espoo", "helsinki"].map((c) => (
+        <a href={`/admin/church/${c}/`}><span class="shot" aria-hidden="true"><iframe src={`/admin/preview/church/${c}/`} title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>{c === "espoo" ? "Espoo" : "Helsinki"}</a>
+      ))}
       <a href="/admin/calendar/">
         <span class="shot shot--month" aria-hidden="true"><b>{longDate(today, false).replace(/^\d+ /, "")}</b><span style={`--lead:${lead + 1}`}>{monthDays.map((d) => <i class:list={[d.now && "now", d.church && `is-${d.church}`]}>{d.n}</i>)}</span></span>Calendar
       </a>

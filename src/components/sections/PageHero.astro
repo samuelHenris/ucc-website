@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
 import { url } from "../../lib/url";
-import { media } from "../../content/media";
+import { loadSite } from "../../lib/site";
 import type { MediaId } from "../../content/schema";
 import Button from "../Button.astro";
 
@@ -25,6 +25,7 @@ interface Props {
 }
 
 const { title, subtitle, tabs = [], image, kicker, focus = "center", whole = false, light = false, video } = Astro.props;
+const { media } = await loadSite(Astro);
 const poster = image && video ? (await getImage({ src: media[image].src, width: 1600 })).src : undefined;
 ---
 {image ? (

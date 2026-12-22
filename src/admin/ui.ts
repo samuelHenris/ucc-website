@@ -24,6 +24,9 @@ const ICONS = {
   swap: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>',
   bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M4 16V6.500A2.500 2.500 0 0 1 6.500 4H16"/>',
+  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  door: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>',
+  play: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m10 9 5 3-5 3z"/>',
   tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
 } as const;
 export type Icon = keyof typeof ICONS;

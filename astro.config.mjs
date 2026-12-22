@@ -9,8 +9,7 @@ import { appendFile, cp } from "node:fs/promises";
 const cloudflare = process.env.DEPLOY_TARGET === "cloudflare";
 const file = (path) => new URL(path, import.meta.url).pathname;
 
-// Pages that show something the admin can change: built live on Cloudflare.
-const LIVE = ["index.astro", "about.astro", "[church].astro", "ministries/[slug].astro", "bulletin/"];
+// On Cloudflare every page is built live (and kept in the page cache): the service times at the bottom of each one can change.
 
 // The admin exists only on Cloudflare: the demo has no server to protect it.
 const admin = {
@@ -27,6 +26,8 @@ const admin = {
       page("/admin/api/service/[date]", "api-service.ts");
       page("/admin/home", "edit-home.astro");
       page("/admin/calendar", "edit-calendar.astro");
+      page("/admin/church/[slug]", "edit-church.astro");
+      page("/admin/preview/church/[slug]", "preview-church.astro");
       page("/admin/preview/home", "preview-home.astro");
       page("/admin/api/content/[key]", "api-content.ts");
       page("/admin/api/photos", "api-photos.ts");
@@ -34,7 +35,7 @@ const admin = {
       addMiddleware({ order: "pre", entrypoint: file("./src/admin/middleware.ts") });
     },
     "astro:route:setup": ({ route }) => {
-      if (LIVE.some((p) => route.component.startsWith(`src/pages/${p}`))) route.prerender = false;
+      if (route.component.startsWith("src/pages/")) route.prerender = false;
     },
     // The photos in all their sizes (scripts/pictures.mjs), which never change under the same name.
     "astro:build:done": async ({ dir }) => {

@@ -1,0 +1,25 @@
+---
+import { getImage } from "astro:assets";
+import { ministries } from "../content/ministries";
+import { baseSite, loadSite } from "../lib/site";
+import { getDoc } from "../server/docs";
+import { churchOf, isSlug } from "./church";
+import EditorShell from "./EditorShell.astro";
+import { photoList } from "./photo-list";
+import { db } from "./request";
+
+const { slug } = Astro.params;
+if (!isSlug(slug)) return Astro.redirect("/admin/");
+const [doc, photos, { content }] = await Promise.all([getDoc(db(), slug), photoList(db()), loadSite(Astro)]);
+const name = slug === "espoo" ? "Espoo" : "Helsinki";
+const data = {
+  slug, name,
+  draft: doc?.draft ?? churchOf(content, slug),
+  version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
+  photos,
+  ministries: await Promise.all(ministries.filter((m) => m.church === "both" || m.church === slug).map(async (m) => ({ slug: m.slug, name: m.name, thumb: (await getImage({ src: baseSite.media[m.image].src, width: 320 })).src }))),
+};
+---
+<EditorShell title={name} layout="studio" preview={`/admin/preview/church/${slug}/`} data={data}>
+  <script>import "./church-editor";</script>
+</EditorShell>

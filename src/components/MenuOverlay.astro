@@ -1,8 +1,9 @@
 ---
-import { content } from "../content/site";
+import { loadSite } from "../lib/site";
 import { url } from "../lib/url";
 import ThemeToggle from "./ThemeToggle.astro";
 
+const { content } = await loadSite(Astro);
 // One column per heading; a heading marked `stack` sits under the one before it.
 const columns: (typeof content.site.menu)[] = [];
 for (const page of content.site.menu) {

@@ -1,0 +1,15 @@
+---
+import ChurchPage from "../components/ChurchPage.astro";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { isSlug } from "./church";
+import { db } from "./request";
+
+// The church's page with its own draft on it; the rest as visitors see it.
+const { slug } = Astro.params;
+if (!isSlug(slug)) return Astro.redirect("/admin/");
+const [docs, doc] = await Promise.all([publishedDocs(db()), getDoc(db(), slug)]);
+const site = await siteWith(db(), { ...docs, ...(doc && { [slug]: doc.draft }) });
+Astro.locals.site = site;
+---
+<ChurchPage content={site.content} slug={slug} notice={false} />
