@@ -9,8 +9,8 @@
     // Pages the Worker builds live.
     "run_worker_first": ["/admin", "/admin/*", "/bulletin", "/bulletin/*", "/media/*"]
   },
-  // No id yet: the database has not been created on the church's account.
-  "d1_databases": [{ "binding": "DB", "database_name": "ucc-website", "migrations_dir": "migrations" }],
+  // The ids are on the church's account (uccfinland@gmail.com). The preview ids keep the copy on this computer where it was.
+  "d1_databases": [{ "binding": "DB", "database_name": "ucc-website", "database_id": "a6b073f5-9256-4fa1-bfe9-bf99125c2ca6", "preview_database_id": "DB", "migrations_dir": "migrations" }],
   // Photos the church adds in the admin.
-  "kv_namespaces": [{ "binding": "PHOTOS" }]
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "2f3135899bf34f6eb320443e8f1f0c88", "preview_id": "PHOTOS" }]
 }
