@@ -1,24 +1,16 @@
 ---
 import "../styles/global.css";
 import "./admin.css";
+import "./book.css";
 interface Props { title: string; bare?: boolean; /** The welcome page: the bar lies on the photo, and the pages are pictures there instead of links. */ welcome?: boolean }
 const { title, bare = false, welcome = false } = Astro.props;
 const path = Astro.url.pathname;
-/** What changes from week to week. */
-const OFTEN = [
-  ["/admin/", "Start", '<path d="m4 11 8-7 8 7v8.500a.5.5 0 0 1-.5.5H15v-6H9v6H4.500a.5.5 0 0 1-.5-.5z"/>'],
-  ["/admin/sundays/", "Sundays", '<path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/>'],
-  ["/admin/calendar/", "Calendar", '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>'],
-  ["/admin/announcements/", "Announcements", '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>'],
-];
-/** The pages of the site, behind one button. */
-const PAGES = [
-  ["/admin/home/", "Home page", '<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><path d="M3 9h18"/>'],
-  ["/admin/church/espoo/", "Espoo", '<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'],
-  ["/admin/church/helsinki/", "Helsinki", '<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>'],
-  ["/admin/senior-pastor/", "Senior Pastor", '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4.500 3.500-6.500 7.500-6.500s6.900 2 7.500 6.500"/>'],
-];
-const here = PAGES.find(([to]) => to === path);
+const MENU = [
+  ["Every week", [["/admin/sundays/", "Sundays"], ["/admin/calendar/", "Calendar"], ["/admin/announcements/", "Announcements"]]],
+  ["Pages", [["/admin/home/", "Home"], ["/admin/church/espoo/", "Espoo"], ["/admin/church/helsinki/", "Helsinki"], ["/admin/senior-pastor/", "Senior Pastor"]]],
+] as const;
+const here = (to: string) => path === to || (to === "/admin/sundays/" && path.startsWith("/admin/service/"));
+const book = !bare && !welcome;
 ---
 <!doctype html>
 <html lang="en">
@@ -30,38 +22,39 @@ const here = PAGES.find(([to]) => to === path);
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32-light.png" />
     <script is:inline>try{var t=localStorage.getItem("ucc-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   </head>
-  <body class="admin">
-    {!bare && (
-      <header class:list={["bar", welcome && "bar--clear"]}>
+  <body class:list={["admin", book && "book"]}>
+    {welcome && (
+      <header class="bar">
         <a class="home" href="/admin/" aria-label="United Community Church admin, start page"><img src="/logo/logo-white.png" alt="" width="187" height="46" /></a>
-        {!welcome && <nav class="pages" aria-label="Admin pages">
-          {OFTEN.map(([to, label, icon]) => (
-            <a href={to} aria-current={path === to || (to === "/admin/sundays/" && path.startsWith("/admin/service/")) ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />{label}</a>
-          ))}
-          <details data-pages>
-            <summary class:list={[here && "is-here"]}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.500" width="13.500" height="13.500" rx="2.500" /><path d="M4 7.500V18a2.500 2.500 0 0 0 2.500 2.500H17" /></svg><span>Pages{here && <b>: {here[1]}</b>}</span><svg class="down" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg></summary>
-            <ul>
-              {PAGES.map(([to, label, icon]) => <li><a href={to} aria-current={path === to ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />{label}</a></li>)}
-            </ul>
-          </details>
-        </nav>}
         <nav class="site" aria-label="Site">
-          <a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.500a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 4 18.500v-11A1.500 1.500 0 0 1 5.500 6H10" /></svg><span>See the site</span></a>
-          <form method="post" action="/admin/logout/"><button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9" /></svg><span>Sign out</span></button></form>
+          <a href="/" target="_blank" rel="noopener">See the site</a>
+          <form method="post" action="/admin/logout/"><button type="submit">Sign out</button></form>
         </nav>
+      </header>
+    )}
+    {book && (
+      <header class="rail" data-rail>
+        <a class="home" href="/admin/" aria-label="United Community Church admin, start page"><img src="/logo/logo-white.png" alt="" width="187" height="46" /></a>
+        <button type="button" class="menu" aria-expanded="false" aria-controls="menu">Menu</button>
+        <div id="menu">
+          <nav aria-label="Admin pages">
+            <a href="/admin/">Start</a>
+            {MENU.map(([name, pages]) => <><p>{name}</p>{pages.map(([to, label]) => <a href={to} aria-current={here(to) ? "page" : undefined}>{label}</a>)}</>)}
+          </nav>
+          <nav class="site" aria-label="Site">
+            <a href="/" target="_blank" rel="noopener">See the site</a>
+            <form method="post" action="/admin/logout/"><button type="submit">Sign out</button></form>
+          </nav>
+        </div>
       </header>
     )}
     <main><slot /></main>
     <script>
-    // The Pages list closes with Escape, or a click or a step anywhere else.
-    const list = document.querySelector<HTMLDetailsElement>("[data-pages]");
-    if (list) {
-      const close = () => { list.open = false; };
-      document.addEventListener("click", (e) => { if (!list.contains(e.target as Node)) close(); });
-      list.addEventListener("focusout", (e) => { if (e.relatedTarget && !list.contains(e.relatedTarget as Node)) close(); });
-      list.addEventListener("keydown", (e) => { if (e.key === "Escape" && list.open) { close(); list.querySelector("summary")!.focus(); } });
-      window.addEventListener("blur", close); // a click on the page shown beside the form
-    }
-  </script>
-</body>
+      // On a phone the menu opens under the logo.
+      const rail = document.querySelector<HTMLElement>("[data-rail]"), menu = rail?.querySelector<HTMLElement>(".menu");
+      const open = (on: boolean) => { rail!.classList.toggle("is-open", on); menu!.setAttribute("aria-expanded", String(on)); };
+      menu?.addEventListener("click", () => open(!rail!.classList.contains("is-open")));
+      rail?.addEventListener("keydown", (e) => { if (e.key === "Escape" && rail.classList.contains("is-open")) { open(false); menu!.focus(); } });
+    </script>
+  </body>
 </html>

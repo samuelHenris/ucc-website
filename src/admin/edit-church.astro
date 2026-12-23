@@ -20,6 +20,6 @@ const data = {
   ministries: await Promise.all(ministries.filter((m) => m.church === "both" || m.church === slug).map(async (m) => ({ slug: m.slug, name: m.name, thumb: (await getImage({ src: baseSite.media[m.image].src, width: 320 })).src }))),
 };
 ---
-<EditorShell title={name} layout="studio" preview={`/admin/preview/church/${slug}/`} data={data}>
+<EditorShell title={name} layout="book" preview={`/admin/preview/church/${slug}/`} data={data}>
   <script>import "./church-editor";</script>
 </EditorShell>

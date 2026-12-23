@@ -33,13 +33,13 @@ const data = {
 };
 ---
 <AdminLayout title={longDate(date)}>
-  <div class="edit" data-editor>
+  <div class="edit edit--sunday" data-editor>
     <div class="edit-top">
-      <a class="back" href="/admin/sundays/">← All Sundays</a>
+      <a class="back" href="/admin/sundays/">All Sundays</a>
       <h1>{longDate(date)}</h1>
       <p class="state" data-state role="status"></p>
       <div class="acts">
-        <a class="btn btn--quiet preview-link" href={`/admin/preview/${date}/`} target="_blank" rel="noopener">Preview</a>
+        <a class="link preview-link" href={`/admin/preview/${date}/`} target="_blank" rel="noopener">See the page</a>
         <button type="button" class="btn" data-publish>Publish</button>
       </div>
     </div>

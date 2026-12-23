@@ -1,4 +1,4 @@
-/** The real page beside the form: point at a part to see its name, click it to edit it. */
+/** "See the page": the real page in the place of the workbook. Point at a part to see its name, click it to go to its row. */
 import { button, h } from "./ui";
 
 /** A part of the page that can be clicked: where it is, its name, and what a click does. The first match wins. */
@@ -6,31 +6,27 @@ export type Spot = [selector: string, label: string, go: (el: HTMLElement, e: Mo
 
 const STYLE = `
   * { cursor: default !important; }
-  [data-editing] { outline: 3px solid rgba(47,125,225,.75) !important; outline-offset: 8px; border-radius: 4px; }
-  section[data-editing], #hero[data-editing] { outline-offset: -4px; border-radius: 0; }
-  [data-spot-box] { position: absolute; z-index: 9999; pointer-events: none; border: 3px solid #2f7de1; border-radius: 10px; box-shadow: 0 0 0 2px rgba(255,255,255,.85); transition: all .16s ease-out; }
-  [data-spot-box] b { position: absolute; left: 10px; top: 10px; padding: 9px 16px; border-radius: 999px; background: #1f66c4; color: #fff; font: 700 17px/1.1 "Quattrocento Sans", sans-serif; white-space: nowrap; }`;
+  [data-spot-box] { position: absolute; z-index: 9999; pointer-events: none; border: 3px solid #2f7de1; box-shadow: 0 0 0 2px rgba(255,255,255,.85); transition: all .16s ease-out; }
+  [data-spot-box] b { position: absolute; left: -3px; top: -3px; padding: 9px 16px; background: #1f66c4; color: #fff; font: 700 17px/1.1 "Quattrocento Sans", sans-serif; white-space: nowrap; }`;
 
-export function startStage(spots: Spot[], ready: (doc: Document) => void) {
-  const el = document.querySelector<HTMLElement>("[data-stage]")!;
+export function startStage(spots: Spot[], save: () => Promise<unknown>) {
+  const root = document.querySelector<HTMLElement>("[data-editor]")!, el = root.querySelector<HTMLElement>("[data-stage]")!, see = root.querySelector<HTMLButtonElement>("[data-see]")!;
   const src = el.dataset.stage!;
-  let phone = false, now: HTMLIFrameElement | null = null, next: HTMLIFrameElement | null = null;
+  let phone = false, now: HTMLIFrameElement | null = null, next: HTMLIFrameElement | null = null, y = 0;
   const view = h("div", { class: "stage-view" });
   const pick = (p: boolean) => { phone = p; [...bar.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === p))); size(); };
-  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it"),
-    h("div", { class: "segs" }, button("Computer", () => pick(false), "seg", { "aria-pressed": "true" }), button("Phone", () => pick(true), "seg", { "aria-pressed": "false" })));
-  const dots = h("i", { class: "dots", "aria-hidden": "true" });
-  bar.prepend(dots);
+  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it."),
+    h("div", { class: "segs" }, button("Computer", () => pick(false), "seg", { "aria-pressed": "true" }), button("Phone", () => pick(true), "seg", { "aria-pressed": "false" })), h("a", { href: src, target: "_blank", rel: "noopener" }, "Open in a new tab"));
   el.append(bar, view);
 
   /** The page keeps its true width and is shown smaller, so it looks as it does on a computer. */
   function size() {
     const w = view.clientWidth, t = view.clientHeight;
     if (!w) return;
-    const scale = phone ? Math.min(1, (t - 48) / 760) : w / 1360, width = phone ? 390 : 1360, tall = phone ? t - 48 : t;
-    view.classList.toggle("is-phone", phone);
-    for (const f of view.querySelectorAll("iframe")) Object.assign(f.style, { width: `${width}px`, top: phone ? "24px" : "0", height: `${tall / scale}px`, transform: `scale(${scale})`, left: `${Math.max(0, (w - width * scale) / 2)}px` });
+    const small = phone || w < 700, width = small ? 390 : 1360, scale = Math.min(1, w / width, small && w >= 700 ? t / 760 : 1);
+    for (const f of view.querySelectorAll("iframe")) Object.assign(f.style, { width: `${width}px`, height: `${t / scale}px`, transform: `scale(${scale})`, left: `${Math.max(0, (w - width * scale) / 2)}px` });
   }
+  new ResizeObserver(size).observe(view);
 
   function wire(f: HTMLIFrameElement) {
     const doc = f.contentDocument!, win = f.contentWindow!;
@@ -69,7 +65,6 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
       if (next !== f || !f.contentDocument?.getElementById("main")) return;
       wire(f);
       f.contentWindow!.scrollTo({ top: now?.contentWindow?.scrollY ?? 0, behavior: "instant" });
-      ready(f.contentDocument);
       window.setTimeout(() => {
         if (next !== f) return;
         f.contentWindow!.scrollTo({ top: now?.contentWindow?.scrollY ?? 0, behavior: "instant" });
@@ -81,16 +76,17 @@ export function startStage(spots: Spot[], ready: (doc: Document) => void) {
     });
     view.append(f); size();
   }
-  // On small screens there is no room for the page; it loads when there is.
-  new ResizeObserver(() => { size(); if (view.clientWidth && !now && !next) load(); }).observe(view);
 
-  const doc = () => now?.contentDocument ?? null;
+  function open(on: boolean) {
+    if (on) y = scrollY;
+    root.classList.toggle("seeing", on);
+    see.textContent = on ? "Back to editing" : "See the page";
+    if (on) { scrollTo(0, 0); void save().then(load); } else scrollTo({ top: y, behavior: "instant" });
+  }
+  see.addEventListener("click", () => open(!root.classList.contains("seeing")));
   return {
-    refresh: () => { if (view.clientWidth) load(); },
-    doc,
-    show: (selector: string) => {
-      const x = doc()?.querySelector(selector);
-      if (x) now!.contentWindow!.scrollTo({ top: x.getBoundingClientRect().top + now!.contentWindow!.scrollY - (selector.startsWith("#") ? 0 : 160), behavior: "smooth" });
-    },
+    /** After saving: show the new version, if the page is open. */
+    refresh: () => { if (root.classList.contains("seeing")) load(); },
+    close: () => { if (root.classList.contains("seeing")) open(false); },
   };
 }

@@ -16,6 +16,6 @@ const data = {
   coordinates: ministries.filter((m) => m.coordinator).map((m) => [m.coordinator, m.name]),
 };
 ---
-<EditorShell title="Senior Pastor" layout="studio" preview="/admin/preview/senior-pastor/" data={data}>
+<EditorShell title="Senior Pastor" layout="book" preview="/admin/preview/senior-pastor/" data={data}>
   <script>import "./leadership-editor";</script>
 </EditorShell>

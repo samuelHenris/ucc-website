@@ -15,21 +15,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
 }
 export const button = (label: string, onclick: () => void, cls = "link", props: Props = {}) => h("button", { type: "button", class: cls, onclick, ...props }, label);
 const ICONS = {
-  photo: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4 3.5 2.6L16 11.500l5 4.500"/>',
-  quote: '<path d="M5 17c3-1 4-3 4-6H5V6h6v5c0 4-2 6.500-6 8M14 17c3-1 4-3 4-6h-4V6h6v5c0 4-2 6.500-6 8"/>',
-  circles: '<circle cx="12" cy="8.500" r="5"/><circle cx="8.500" cy="15" r="5"/><circle cx="15.500" cy="15" r="5"/>',
-  church: '<path d="M12 2v5M10 4h4M12 7l6 5v9H6v-9zM10 21v-4a2 2 0 0 1 4 0v4"/>',
-  person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4.500 3.500-6.500 7.500-6.500s6.900 2 7.500 6.500"/>',
-  people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500"/>',
-  calendar: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
-  swap: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>',
-  bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
-  copy: '<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M4 16V6.500A2.500 2.500 0 0 1 6.500 4H16"/>',
-  clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
-  door: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>',
-  play: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m10 9 5 3-5 3z"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>',
-  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
 } as const;
 export type Icon = keyof typeof ICONS;
@@ -38,25 +24,33 @@ export function icon(name: Icon) {
   t.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
   return t.content.firstElementChild as SVGElement;
 }
-/** A small button with a picture, for doing something with what is open. */
-export const tool = (name: Icon, label: string, onclick: () => void, props: Props = {}) => h("button", { type: "button", class: "soft", onclick, ...props }, icon(name), label);
 export const card = (title: string, ...kids: Kid[]) => h("section", { class: "card" }, h("h2", {}, title), ...kids);
+/** Boxes grow with their words. Browsers that can't do this by themselves get help. */
+if (!CSS.supports("field-sizing", "content")) {
+  const fit = (t: HTMLTextAreaElement) => { t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; }, all = () => document.querySelectorAll("textarea").forEach(fit);
+  document.addEventListener("input", (e) => { if (e.target instanceof HTMLTextAreaElement) fit(e.target); });
+  new MutationObserver(all).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("resize", all);
+  void document.fonts.ready.then(all);
+}
 export const pageData = <T,>() => JSON.parse(document.getElementById("data")!.textContent!) as T;
 
 /** A labelled text box with a hint, a letter limit and a message when something is wrong. */
 export function textField(o: { id: string; label: string; value: string; set: (v: string) => void; hint?: string; rows?: number; type?: string; placeholder?: string; max?: number; error?: string }) {
   const props: Props = {
     id: `f-${o.id}`, value: o.value, placeholder: o.placeholder, maxlength: o.max ?? 300, "aria-invalid": o.error ? "true" : undefined,
-    oninput: (e: Event) => { (e.target as HTMLElement).removeAttribute("aria-invalid"); o.set((e.target as HTMLInputElement).value); },
+    oninput: (e: Event) => { (e.target as HTMLElement).removeAttribute("aria-invalid"); const v = (e.target as HTMLInputElement).value; o.set(o.rows ? v : v.replace(/\n/g, " ")); },
+    // One line of text still wraps when it is long, so nothing is hidden; Enter makes no new line there.
+    onkeydown: (e: KeyboardEvent) => { if (!o.rows && e.key === "Enter") e.preventDefault(); },
   };
   return h("div", { class: "field" }, h("label", { for: `f-${o.id}` }, o.label),
-    o.rows ? h("textarea", { ...props, rows: o.rows }) : h("input", { ...props, type: o.type ?? "text" }),
+    o.type ? h("input", { ...props, type: o.type }) : h("textarea", { ...props, rows: o.rows ?? 1 }),
     o.error ? h("small", { class: "err" }, o.error) : o.hint ? h("small", {}, o.hint) : null);
 }
 /** Both churches, Espoo or Helsinki. */
 export const whoFor = (now: string, set: (k: "both" | "espoo" | "helsinki") => void) =>
-  h("fieldset", { class: "field" }, h("legend", {}, "Who is it for?"), h("div", { class: "who-for" }, ...(["both", "espoo", "helsinki"] as const).map((k) =>
-    h("label", { class: `is-${k}` }, h("input", { type: "radio", name: "church", value: k, checked: now === k, onchange: () => set(k) }), h("span", {}, { both: "Both", espoo: "Espoo", helsinki: "Helsinki" }[k])))));
+  h("div", { class: "field", role: "radiogroup", "aria-labelledby": "who-for" }, h("span", { class: "name", id: "who-for" }, "Who is it for?"), h("div", { class: "who-for" }, ...(["both", "espoo", "helsinki"] as const).map((k) =>
+    h("label", { class: `is-${k}` }, h("input", { type: "radio", name: "church", value: k, checked: now === k, onchange: () => set(k) }), { both: "Both", espoo: "Espoo", helsinki: "Helsinki" }[k]))));
 export const problemBox = (messages: string[]): Kid =>
   messages.length ? h("div", { class: "problems", tabindex: "-1", role: "alert" }, h("b", {}, "Before this can go on the site:"), h("ul", {}, ...messages.map((m) => h("li", {}, m)))) : null;
 
@@ -92,7 +86,7 @@ export function startEditor<T>(o: EditorOptions<T>) {
   let working: Promise<unknown> = Promise.resolve();
 
   function showState(text?: string, bad = false) {
-    stateEl.textContent = text ?? (!version ? (o.fresh ?? "Not saved yet") : !live ? "Draft saved. Not on the site." : changed ? "Changes saved. Not on the site yet." : "On the site");
+    stateEl.textContent = text ?? (!version ? (o.fresh ?? "Not saved yet") : !live ? "Draft saved, not on the site" : changed ? "Changes saved, not on the site yet" : "On the site");
     stateEl.classList.toggle("bad", bad);
     stateEl.dataset.tone = bad ? "bad" : text ? "busy" : (live && !changed) || (!version && o.fresh) ? "live" : "draft";
     publishBtn.textContent = live ? "Publish changes" : "Publish";
