@@ -28,6 +28,22 @@ describe("the Home page as the admin edits it", () => {
     expect(c.homeHeroSlides).toBeUndefined();
     expect(content.site.subtitle).not.toBe("New line");
   });
+  it("adds, moves and removes ministries, each with its own drawing and page", () => {
+    const h = homeOf(content), items = h.ministries.items;
+    items.splice(0, 1); items.unshift(items.pop()!);
+    items.push({ label: "Coffee team", when: "", photo: "", icon: "cup", href: "" });
+    const c = applyHome(content, homeSchema.parse(h)).ministries.items;
+    expect(c.map((m) => m.label)).toEqual(["Prayer", "Youth", "Young Adults", "Women", "Men", "Music", "Life Groups", "Outreach & Missions", "Seniors", "Coffee team"]);
+    expect(c[0]).toEqual({ label: "Prayer", icon: "prayer", href: "/ministries/prayer/" });
+    expect(c.at(-1)).toEqual({ label: "Coffee team", icon: "cup" });
+    items.length = 0;
+    expect(checkHome(h).map((p) => p.field)).toEqual(["ministries"]);
+    expect(homeSchema.safeParse({ ...h, ministries: { ...h.ministries, items: [{ label: "x", when: "", photo: "", icon: "cup", href: "javascript:alert(1)" }] } }).success).toBe(false);
+  });
+  it("reads a Home saved before ministries could be added", () => {
+    const h = homeOf(content), old = { ...h, ministries: { ...h.ministries, items: h.ministries.items.map(({ label, when, photo }) => ({ label, when, photo })) } };
+    expect(homeSchema.parse(old)).toEqual(h);
+  });
   it("says what is missing in plain words", () => {
     const h = homeOf(content);
     expect(checkHome(h)).toEqual([]);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ICON_IDS } from "../lib/ministry-icons";
 
 /** Ids of images in src/content/media.ts. */
 export const mediaIdSchema = z.enum([
@@ -162,12 +163,12 @@ export const siteSchema = z.object({
     intro: z.string().min(1),
     photos: z.array(z.object({ image: mediaIdSchema, title: z.string().min(1), note: z.string().optional() })).min(6),
   }),
-  /** Home "Ministries" band: a photo behind ten round icons. Links come later (placeholders for now). */
+  /** Home "Ministries" band: a photo behind round icons, each opening its ministry's page if it has one. */
   ministries: z.object({
     image: mediaIdSchema,
     items: z.array(z.object({
       label: z.string().min(1),
-      icon: z.enum(["children", "youth", "youngAdults", "women", "men", "music", "groups", "missions", "seniors", "prayer"]),
+      icon: z.enum(ICON_IDS),
       href: z.string().optional(),
       /** Photo that fades into the circle on hover or tap. Without one the circle turns navy. */
       image: mediaIdSchema.optional(),

@@ -3,6 +3,7 @@ import {
   blankService as blankFrom, CHURCH_NAME, isUntouched, parseOrder, sameForOther, songKey,
   type Church, type OrderItem, type Problem, type ServiceDraft, type SundayDraft, type Usual,
 } from "./draft";
+import { seeButtons } from "./see-it";
 import { button, card, h, pageData, problemBox, startEditor, textField } from "./ui";
 
 interface Data {
@@ -37,6 +38,8 @@ function pickInPreview() {
   if (church === "both") return;
   try { localStorage.setItem("ucc-church", church); } catch {}
 }
+
+seeButtons(`/admin/preview/${data.date}/`, () => { pickInPreview(); return ed.save(); });
 
 /* ---------- the form ---------- */
 const blankService = (c: Church) => blankFrom(c, data.usual);

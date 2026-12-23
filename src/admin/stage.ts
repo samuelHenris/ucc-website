@@ -1,4 +1,4 @@
-/** "See the page": the real page in the place of the workbook. Point at a part to see its name, click it to go to its row. */
+/** "See on computer" and "See on phone": the real page in the place of the workbook. Point at a part to see its name, click it to go to its row. */
 import { button, h } from "./ui";
 
 /** A part of the page that can be clicked: where it is, its name, and what a click does. The first match wins. */
@@ -10,20 +10,18 @@ const STYLE = `
   [data-spot-box] b { position: absolute; left: -3px; top: -3px; padding: 9px 16px; background: #1f66c4; color: #fff; font: 700 17px/1.1 "Quattrocento Sans", sans-serif; white-space: nowrap; }`;
 
 export function startStage(spots: Spot[], save: () => Promise<unknown>) {
-  const root = document.querySelector<HTMLElement>("[data-editor]")!, el = root.querySelector<HTMLElement>("[data-stage]")!, see = root.querySelector<HTMLButtonElement>("[data-see]")!;
+  const root = document.querySelector<HTMLElement>("[data-editor]")!, el = root.querySelector<HTMLElement>("[data-stage]")!, sees = [...root.querySelectorAll<HTMLButtonElement>("[data-see]")];
   const src = el.dataset.stage!;
   let phone = false, now: HTMLIFrameElement | null = null, next: HTMLIFrameElement | null = null, y = 0;
   const view = h("div", { class: "stage-view" });
-  const pick = (p: boolean) => { phone = p; [...bar.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String((i === 1) === p))); size(); };
-  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it."),
-    h("div", { class: "segs" }, button("Computer", () => pick(false), "seg", { "aria-pressed": "true" }), button("Phone", () => pick(true), "seg", { "aria-pressed": "false" })), h("a", { href: src, target: "_blank", rel: "noopener" }, "Open in a new tab"));
+  const bar = h("div", { class: "stage-bar" }, button("Back to editing", () => open(false), "add"), h("p", {}, "Click any part of the page to change it."), h("a", { href: src, target: "_blank", rel: "noopener" }, "Open in a new tab"));
   el.append(bar, view);
 
   /** The page keeps its true width and is shown smaller, so it looks as it does on a computer. */
   function size() {
     const w = view.clientWidth, t = view.clientHeight;
     if (!w) return;
-    const small = phone || w < 700, width = small ? 390 : 1360, scale = Math.min(1, w / width, small && w >= 700 ? t / 760 : 1);
+    const width = phone ? 390 : 1360, scale = Math.min(1, w / width, phone && w >= 700 ? t / 760 : 1);
     for (const f of view.querySelectorAll("iframe")) Object.assign(f.style, { width: `${width}px`, height: `${t / scale}px`, transform: `scale(${scale})`, left: `${Math.max(0, (w - width * scale) / 2)}px` });
   }
   new ResizeObserver(size).observe(view);
@@ -80,10 +78,11 @@ export function startStage(spots: Spot[], save: () => Promise<unknown>) {
   function open(on: boolean) {
     if (on) y = scrollY;
     root.classList.toggle("seeing", on);
-    see.textContent = on ? "Back to editing" : "See the page";
+    mark();
     if (on) { scrollTo(0, 0); void save().then(load); } else scrollTo({ top: y, behavior: "instant" });
   }
-  see.addEventListener("click", () => open(!root.classList.contains("seeing")));
+  const mark = () => sees.forEach((b) => b.setAttribute("aria-pressed", String(root.classList.contains("seeing") && (b.dataset.see === "phone") === phone)));
+  sees.forEach((b) => b.addEventListener("click", () => { phone = b.dataset.see === "phone"; if (root.classList.contains("seeing")) { mark(); size(); } else open(true); }));
   return {
     /** After saving: show the new version, if the page is open. */
     refresh: () => { if (root.classList.contains("seeing")) load(); },

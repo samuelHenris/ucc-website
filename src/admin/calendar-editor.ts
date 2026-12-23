@@ -3,7 +3,7 @@ import { pickUpcoming } from "../lib/event-strip";
 import { book, goBack } from "./book";
 import type { CalendarDraft, FieldProblem } from "./content";
 import type { PhotoChoice } from "./photos";
-import { seeIt } from "./see-it";
+import { seeButtons, seeIt } from "./see-it";
 import { button, h, icon, pageData, problemBox, startEditor, textField, whoFor } from "./ui";
 
 type Ev = CalendarDraft["events"][number];
@@ -25,6 +25,7 @@ const ed = startEditor<CalendarDraft>({
   published: () => ({ text: "Published. Visitors see it now.", href: "/#events" }),
 });
 const { form, touch, change } = ed;
+seeButtons("/admin/preview/home/#events", ed.save);
 
 const WHERE = { both: "Both churches", espoo: "Espoo", helsinki: "Helsinki" } as const;
 const dated = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso);
@@ -157,7 +158,7 @@ function pagePart(e: Ev, i: number): (Node | string)[] {
     textField({ id: `${i}.${key}`, label, value: e[key], error: wrong(key), set: (v) => { e[key] = v; if (key === "about" || key === "notes") delete e.example; touch(); }, ...o });
   const see = (view: "popup" | "page") => {
     if (!dated(e.date) || !e.name.trim()) { ed.toast("Give the event a name and a date first."); return; }
-    void ed.save().then(() => seeIt(`/admin/preview/event/${draft.events.indexOf(e)}/`, view, e.popup));
+    void ed.save().then(() => seeIt(`/admin/preview/event/${draft.events.indexOf(e)}/`, { title: "Its page", ...(e.popup && { popup: view }) }));
   };
   const sooner = draft.events.filter((x) => x !== e && x.popup && x.date >= data.today && byTime(x, e) < 0).sort(byTime)[0];
   const past = dated(e.date) && e.date < data.today;

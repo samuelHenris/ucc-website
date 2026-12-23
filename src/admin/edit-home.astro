@@ -1,4 +1,5 @@
 ---
+import { ministries } from "../content/ministries";
 import { baseSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { homeOf } from "./content";
@@ -11,6 +12,11 @@ const data = {
   draft: doc?.draft ?? homeOf(baseSite.content),
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
   photos,
+  // The ministries that have a page: what their circle starts with when it is added.
+  pages: ministries.map((m) => {
+    const href = `/ministries/${m.slug}/`, first = baseSite.content.ministries.items.find((x) => x.href === href), when = first?.when ?? m.when.split(",")[0]!;
+    return { label: m.name, when: when.length > 24 ? "" : when, photo: first?.image ?? m.image, icon: first?.icon ?? "women", href };
+  }),
 };
 ---
 <EditorShell title="Home page" layout="book" preview="/admin/preview/home/" data={data}>

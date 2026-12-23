@@ -2,6 +2,7 @@
 import { z } from "zod";
 import type { Event, MediaId, SiteContent } from "../content/schema";
 import { content as siteContent } from "../content/site";
+import { ICON_IDS } from "../lib/ministry-icons";
 
 export interface FieldProblem { field: string; message: string }
 
@@ -17,9 +18,15 @@ export const homeSchema = z.object({
   mission: line(1000),
   who: z.object({ lead: line(), items: z.array(z.object({ title: line(40), tagline: line(60), heading: line(80), text: line(600) })).length(3) }),
   churches: z.object({ line: line(), espoo: church, helsinki: church }),
-  ministries: z.object({ photo, verse: line(400), ref: line(80), items: z.array(z.object({ label: line(40), when: line(40), photo })).max(12) }),
+  ministries: z.object({ photo, verse: line(400), ref: line(80), items: z.preprocess(withPages, z.array(z.object({ label: line(40), when: line(40), photo, icon: z.enum(ICON_IDS), /** The page it opens; empty for none. */ href: z.string().regex(/^(?:\/ministries\/[a-z-]{1,40}\/)?$/) })).max(15)) }),
 });
 export type HomeDraft = z.infer<typeof homeSchema>;
+
+/** Home saved before ministries could be added: the drawing and the page came from the place in the row. */
+function withPages(items: unknown): unknown {
+  if (!Array.isArray(items)) return items;
+  return items.map((m, i) => (m && typeof m === "object" && !("icon" in m) ? { icon: siteContent.ministries.items[i]?.icon ?? "star", href: siteContent.ministries.items[i]?.href ?? "", ...m } : m));
+}
 
 const eventDraft = z.object({
   /** The end of its page's address; empty for the site's first events. */
@@ -65,7 +72,7 @@ export function homeOf(c: SiteContent): HomeDraft {
     churches: { line: c.churchesSection.eyebrow, espoo: one("espoo"), helsinki: one("helsinki") },
     ministries: {
       photo: c.ministries.image, verse: c.ministries.verse?.text ?? "", ref: c.ministries.verse?.ref ?? "",
-      items: c.ministries.items.map((m) => ({ label: m.label, when: m.when ?? "", photo: m.image ?? "" })),
+      items: c.ministries.items.map((m) => ({ label: m.label, when: m.when ?? "", photo: m.image ?? "", icon: m.icon, href: m.href ?? "" })),
     },
   };
 }
@@ -89,14 +96,10 @@ export function applyHome(base: SiteContent, h: HomeDraft): SiteContent {
   c.ministries.image = id(h.ministries.photo);
   if (h.ministries.verse.trim()) c.ministries.verse = { text: h.ministries.verse.trim(), ref: h.ministries.ref.trim() };
   else delete c.ministries.verse;
-  // Icons and links stay with their place in the row.
-  c.ministries.items.forEach((m, i) => {
-    const e = h.ministries.items[i];
-    if (!e) return;
-    m.label = e.label.trim();
-    if (e.when.trim()) m.when = e.when.trim(); else delete m.when;
-    if (e.photo) m.image = id(e.photo); else delete m.image;
-  });
+  // A draft with none left is refused by checkHome; its preview keeps the circles out.
+  c.ministries.items = h.ministries.items.map((e) => ({
+    label: e.label.trim(), icon: e.icon, ...(e.href && { href: e.href }), ...(e.photo && { image: id(e.photo) }), ...(e.when.trim() && { when: e.when.trim() }),
+  }));
   return c;
 }
 
@@ -117,6 +120,7 @@ export function checkHome(h: HomeDraft): FieldProblem[] {
   }
   need(h.ministries.photo, "ministries.photo", "Ministries: choose the background photo.");
   if (h.ministries.verse.trim()) need(h.ministries.ref, "ministries.ref", "Ministries: say where the verse is from.");
+  if (!h.ministries.items.length) out.push({ field: "ministries", message: "Ministries: add at least one." });
   h.ministries.items.forEach((m, i) => need(m.label, `ministries.${i}.label`, `Ministries: circle ${i + 1} needs a name.`));
   return out;
 }

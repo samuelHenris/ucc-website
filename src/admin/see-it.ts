@@ -1,8 +1,13 @@
-/** An event's page or pop-up as visitors will see it, in a window over the calendar. */
+/** A page as visitors will see it, on a computer or a phone, in a window over the editor. An event also has its pop-up. */
 import { button, h } from "./ui";
 
-export function seeIt(src: string, view: "popup" | "page", popup: boolean) {
-  let phone = false;
+/** The two buttons at the top of an editor that has no page of its own to click on. */
+export function seeButtons(src: string, before: () => Promise<unknown>) {
+  document.querySelectorAll<HTMLButtonElement>("[data-see]").forEach((b) => b.addEventListener("click", () => void before().then(() => seeIt(src, { phone: b.dataset.see === "phone" }))));
+}
+
+export function seeIt(src: string, o: { phone?: boolean; title?: string; /** Which to show first, for an event with a pop-up. */ popup?: "popup" | "page" } = {}) {
+  let phone = !!o.phone, view = o.popup ?? "page";
   const frame = h("iframe", { title: "As visitors will see it" }), space = h("div", { class: "see-space" }, frame);
   const go = (v: typeof view) => { view = v; frame.src = v === "popup" ? `${src}?popup` : src; mark(); };
   const seg = (label: string, on: () => boolean, run: () => void) => { const b = button(label, () => { run(); mark(); }, "seg"); marks.push(() => b.setAttribute("aria-pressed", String(on()))); return b; };
@@ -17,7 +22,7 @@ export function seeIt(src: string, view: "popup" | "page", popup: boolean) {
   const watch = new ResizeObserver(size);
   const box = h("dialog", { class: "see", "aria-label": "As visitors will see it", onclose: () => { watch.disconnect(); box.remove(); }, onclick: (e: MouseEvent) => { if (e.target === box) box.close(); } },
     h("div", { class: "see-top" },
-      popup ? h("div", { class: "segs" }, seg("Pop-up", () => view === "popup", () => go("popup")), seg("Its page", () => view === "page", () => go("page"))) : h("h2", {}, "Its page"),
+      o.popup ? h("div", { class: "segs" }, seg("Pop-up", () => view === "popup", () => go("popup")), seg("Its page", () => view === "page", () => go("page"))) : h("h2", {}, o.title ?? "What visitors will see"),
       h("div", { class: "segs" }, seg("Computer", () => !phone, () => { phone = false; }), seg("Phone", () => phone, () => { phone = true; })),
       button("✕", () => box.close(), "icon", { "aria-label": "Close" })),
     space);

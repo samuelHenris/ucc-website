@@ -39,7 +39,8 @@ const data = {
       <h1>{longDate(date)}</h1>
       <p class="state" data-state role="status"></p>
       <div class="acts">
-        <a class="link preview-link" href={`/admin/preview/${date}/`} target="_blank" rel="noopener">See the page</a>
+        <button type="button" class="link" data-see="computer">See on computer</button>
+        <button type="button" class="link" data-see="phone">See on phone</button>
         <button type="button" class="btn" data-publish>Publish</button>
       </div>
     </div>

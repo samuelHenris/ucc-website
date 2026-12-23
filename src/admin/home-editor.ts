@@ -3,9 +3,10 @@ import { book, goBack } from "./book";
 import type { FieldProblem, HomeDraft } from "./content";
 import { choosePhoto, type PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
+import { MINISTRY_ICONS } from "../lib/ministry-icons";
 import { h, pageData, startEditor } from "./ui";
 
-const data = pageData<{ draft: HomeDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[] }>();
+const data = pageData<{ draft: HomeDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[]; pages: HomeDraft["ministries"]["items"] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
 
 const ed = startEditor<HomeDraft>({
@@ -18,7 +19,7 @@ const ed = startEditor<HomeDraft>({
   published: () => ({ text: "Published. Visitors see it now.", href: "/" }),
 });
 const { form, touch, change, toast } = ed;
-const { text, cell, row, photo, order, mover, table, section, add, note, draw, focusField, thumb, wrong } = book({ form, photos: data.photos, problems: () => problems, touch, render: () => render() });
+const { text, cell, select, row, photo, order, mover, table, section, add, note, draw, focusField, thumb, wrong } = book({ form, photos: data.photos, problems: () => problems, touch, render: () => render() });
 
 /* ---------- the page ---------- */
 const nth = (el: Element) => Math.max(0, [...el.parentElement!.children].filter((x) => x.className === el.className || x.tagName === "LI").indexOf(el));
@@ -42,7 +43,12 @@ const stage = startStage(SPOTS, ed.save);
 
 /* ---------- the sheet ---------- */
 function render() {
-  const d = draft, m = d.ministries, move = mover(d.slides);
+  const d = draft, m = d.ministries, move = mover(d.slides), turn = mover(m.items), rest = data.pages.filter((p) => !m.items.some((x) => x.href === p.href));
+  const drawing = (x: (typeof m.items)[number], i: number) => {
+    const svg = () => `<svg viewBox="0 0 48 48" aria-hidden="true">${MINISTRY_ICONS[x.icon].draw}</svg>`, pic = h("span", { class: "drawing" });
+    pic.innerHTML = svg();
+    return h("div", { class: "draw" }, pic, select(`ministries.${i}.icon`, `${x.label}: drawing`, x.icon, Object.entries(MINISTRY_ICONS).map(([k, v]) => [k, v.name] as const), (v) => { x.icon = v as typeof x.icon; pic.innerHTML = svg(); }));
+  };
   draw([
     section("opening", "Opening",
       text(d, "line", "line", "Line under the church’s name", { max: 120 }),
@@ -65,8 +71,15 @@ function render() {
       })),
       note("The time and address of each service are on the ", h("a", { href: "/admin/church/espoo/" }, "Espoo"), " and ", h("a", { href: "/admin/church/helsinki/" }, "Helsinki"), " sheets.")),
     section("ministries", "Ministries",
-      table("ministries", ["Photo", "Name", "When"], m.items.map((x, i) => ({ cells: [photo(x.label || `circle ${i + 1}`, x.photo, `ministries.${i}.photo`, (id) => { x.photo = id; }, { round: true, remove: true }),
-        cell(x, "label", `ministries.${i}.label`, "Name", { max: 28 }), cell(x, "when", `ministries.${i}.when`, `${x.label}: when`, { max: 24, placeholder: "Fridays" })] }))),
+      table("ministries", ["", "Photo", "Name", "When", "Drawing", "Opens", ""], m.items.map((x, i) => ({ drag: { n: i, move: turn }, cells: [String(i + 1), photo(x.label || `circle ${i + 1}`, x.photo, `ministries.${i}.photo`, (id) => { x.photo = id; }, { round: true, remove: true }),
+        cell(x, "label", `ministries.${i}.label`, "Name", { max: 28 }), cell(x, "when", `ministries.${i}.when`, `${x.label}: when`, { max: 24, placeholder: "Fridays" }), drawing(x, i),
+        select(`ministries.${i}.href`, `${x.label}: the page it opens`, x.href, [...data.pages.map((p) => [p.href, p.label] as const), ["", "No page"] as const], (v) => { x.href = v; }),
+        order(i, m.items.length, turn, x.label || "new ministry", () => change(`${x.label || "New ministry"} taken off Home.`, () => { m.items.splice(i, 1); }))] }))),
+      wrong("ministries"),
+      m.items.length < 15 ? row("Add a ministry", h("select", { id: "f-more", "aria-label": "Add a ministry to Home", onchange: (e: Event) => {
+          const v = (e.target as HTMLSelectElement).value, p = data.pages.find((x) => x.href === v);
+          m.items.push(p ? { ...p } : { label: "", when: "", photo: "", icon: "star", href: "" }); touch(); render(); focusField(`ministries.${m.items.length - 1}.label`);
+        } }, h("option", { value: "" }, "Choose"), ...rest.map((p) => h("option", { value: p.href }, p.label)), h("option", { value: "new" }, "A new one"))) : null,
       text(m, "verse", "ministries.verse", "Bible verse", { rows: 2, max: 300 }), text(m, "ref", "ministries.ref", "Where it is from", { max: 60, placeholder: "1 Corinthians 12:27" }),
       row("Photo behind this part", photo("behind the ministries", m.photo, "ministries.photo", (id) => { m.photo = id; }))),
   ], goBack(ed));
