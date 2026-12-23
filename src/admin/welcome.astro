@@ -53,15 +53,16 @@ const book = await getImage({ src: media.bibles.src, width: 640 });
       <a class="btn" href={`/admin/service/${next}/`}>{ready.button}</a>
     </section>
     <nav class="hello-pages" aria-label="Pages">
+      <a href="/admin/sundays/"><span class="shot" aria-hidden="true">{hasBulletin ? <iframe src={`/admin/preview/${next}/`} title="" loading="lazy" tabindex="-1" data-w="900"></iframe> : <img src={book.src} alt="" />}</span>Sundays</a>
+      <a href="/admin/calendar/">
+        <span class="shot shot--month" aria-hidden="true"><b>{longDate(today, false).replace(/^\d+ /, "")}</b><span style={`--lead:${lead + 1}`}>{monthDays.map((d) => <i class:list={[d.now && "now", d.church && `is-${d.church}`]}>{d.n}</i>)}</span></span>Calendar
+      </a>
+      <a href="/admin/announcements/"><span class="shot" aria-hidden="true"><iframe src="/admin/preview/announcements/" title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>Announcements</a>
       <a href="/admin/home/"><span class="shot" aria-hidden="true"><iframe src="/admin/preview/home/" title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>Home page</a>
       {["espoo", "helsinki"].map((c) => (
         <a href={`/admin/church/${c}/`}><span class="shot" aria-hidden="true"><iframe src={`/admin/preview/church/${c}/`} title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>{c === "espoo" ? "Espoo" : "Helsinki"}</a>
       ))}
-      <a href="/admin/calendar/">
-        <span class="shot shot--month" aria-hidden="true"><b>{longDate(today, false).replace(/^\d+ /, "")}</b><span style={`--lead:${lead + 1}`}>{monthDays.map((d) => <i class:list={[d.now && "now", d.church && `is-${d.church}`]}>{d.n}</i>)}</span></span>Calendar
-      </a>
-      <a href="/admin/sundays/"><span class="shot" aria-hidden="true">{hasBulletin ? <iframe src={`/admin/preview/${next}/`} title="" loading="lazy" tabindex="-1" data-w="900"></iframe> : <img src={book.src} alt="" />}</span>Sundays</a>
-      <a href="/admin/announcements/"><span class="shot" aria-hidden="true"><iframe src="/admin/preview/announcements/" title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>Announcements</a>
+      <a href="/admin/senior-pastor/"><span class="shot" aria-hidden="true"><iframe src="/admin/preview/senior-pastor/" title="" loading="lazy" tabindex="-1" data-w="1280"></iframe></span>Senior Pastor</a>
     </nav>
   </div>
   <script>

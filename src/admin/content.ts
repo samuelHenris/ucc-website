@@ -130,7 +130,7 @@ export const calendarOf = (c: SiteContent): CalendarDraft => ({
 });
 
 export const split = (s: string, by: RegExp) => s.split(by).map((x) => x.trim()).filter(Boolean);
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function toEvent(e: EventDraft): Event {
   const about = split(e.about, /\n\s*\n/), notes = split(e.notes, /\n/);
   return {

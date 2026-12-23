@@ -54,7 +54,7 @@ const data: Ministry[] = [
       { label: "Who", value: "Grades 7–12 every week", note: "Grades 3–6 every other week" },
     ],
     action: { label: "Contact the youth coordinator", href: CONTACT },
-    coordinator: "Oliver Salonen",
+    coordinator: "oliver-salonen",
     placeholder: false,
   },
   {
@@ -145,7 +145,7 @@ const data: Ministry[] = [
       { label: "Who", value: "Singers and musicians" },
     ],
     action: { label: "Offer to serve", href: CONTACT },
-    coordinator: "Miriam Brown",
+    coordinator: "miriam-brown",
     placeholder: true,
   },
   {
@@ -213,7 +213,7 @@ const data: Ministry[] = [
       { label: "How", value: "Pray, give and take part" },
     ],
     action: { label: "Get in touch", href: CONTACT },
-    coordinator: "Valtteri Kärkkäinen",
+    coordinator: "valtteri-karkkainen",
     placeholder: true,
   },
   {

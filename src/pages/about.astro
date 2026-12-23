@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import Button from "../components/Button.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { url } from "../lib/url";
-import { bioPath } from "../lib/person";
+import { bioPath, faceStyle, personId } from "../lib/person";
 import { loadSite } from "../lib/site";
 
 const { content, media } = await loadSite(Astro);
@@ -16,10 +16,8 @@ const founded = history.timeline[0]?.year ?? "2007";
 const shortYear = (y: string) => y.replace(/^(\d{4}) to \d{2}(\d{2})$/, "$1–$2");
 /** Where to keep the eye when a tall photo is cropped into a panel. */
 const panelFocus: Record<string, string> = { lutherStatue: "50% 12%" };
-/** Left out of "Our leaders" here (only pictured leaders are shown); everyone is still on the Senior Pastor page with their bios. */
-const notOnAbout = new Set(["Miriam Brown", "Sean de Villiers"]);
-const shown = leadership.filter((p) => !notOnAbout.has(p.name));
-const pictured = shown.filter((p) => p.image);
+/** Everyone is on the Senior Pastor page with their bios; the church chooses who is shown here too. */
+const pictured = leadership.filter((p) => p.onAbout && p.image);
 
 ---
 <BaseLayout title="About" description="UCC is a family of English-speaking congregations in Espoo and Helsinki: Bible-based, evangelical, reformational and multi-ethnic.">
@@ -114,7 +112,7 @@ const pictured = shown.filter((p) => p.image);
   </section>
 
   <!-- Leaders -->
-  <section id="leadership" class="section">
+  {pictured.length > 0 && <section id="leadership" class="section">
     <div class="s-top s-head">
       <h2 class="s-title">Our leaders</h2>
       <p class="s-intro">The pastors who lead and care for the church.</p>
@@ -124,8 +122,8 @@ const pictured = shown.filter((p) => p.image);
       {pictured.map((p) => (
         <li>
           <!-- The whole portrait links to the Senior Pastor page: Shaun's is the page itself, others open their bio card there -->
-          <a class="lk" href={url(p.name === content.pastor.name ? "/senior-pastor/" : bioPath(p.name))}>
-            <span class="pic"><Image src={media[p.image!].src} alt={media[p.image!].alt} width={300} height={300} /></span>
+          <a class="lk" href={url(personId(p) === content.pastor.id ? "/senior-pastor/" : bioPath(p))}>
+            <span class="pic"><Image src={media[p.image!].src} alt={media[p.image!].alt} width={300} height={300} style={faceStyle(p)} /></span>
             <h3>{p.name}</h3>
             <p class="role">{p.role}</p>
             <span class="go">Read bio <i aria-hidden="true">→</i></span>
@@ -133,7 +131,7 @@ const pictured = shown.filter((p) => p.image);
         </li>
       ))}
     </ul>
-  </section>
+  </section>}
 
   <!-- First visit: words only, like Our story -->
   <section id="visitors" class="section section--mist">

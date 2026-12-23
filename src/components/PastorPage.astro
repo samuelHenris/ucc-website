@@ -1,0 +1,218 @@
+---
+import { Image } from "astro:assets";
+import SectionHead from "./sections/SectionHead.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { href } from "../lib/url";
+import { bioKey, faceStyle, initials, personId } from "../lib/person";
+import { loadSite } from "../lib/site";
+
+/** `notice` is off in the admin's preview: no event strip or pop-up. */
+interface Props { notice?: boolean }
+const { notice = true } = Astro.props;
+
+const { content, media } = await loadSite(Astro);
+const p = content.pastor;
+
+/* The leadership tree: each person is looked up in the About page's leadership list,
+   so a role or photo changed there changes here too. A level with nobody in it is left out. */
+const byId = new Map(content.about.leadership.map((l) => [personId(l), l]));
+const tiers = p.tiers.map((t, level) => ({
+  ...t, level,
+  people: t.people.map((id) => {
+    const person = byId.get(id);
+    if (!person) throw new Error(`Senior Pastor page: "${id}" is not in about.leadership`);
+    return person;
+  }),
+})).filter((t) => t.people.length || t.teams);
+const people = tiers.flatMap((t) => t.people);
+---
+<BaseLayout title={p.kicker} notice={notice} overlayHeader={false} description={`${p.name}, ${p.kicker.toLowerCase()} of United Community Church in Espoo and Helsinki, and how UCC is led.`}>
+  <section class="bio" aria-labelledby="pastor-name">
+    <figure class="portrait">
+      <Image src={media[p.image].src} alt={media[p.image].alt} widths={[300, 640]} sizes="(max-width: 860px) 340px, 420px" style={faceStyle(p)} />
+    </figure>
+    <div class="words">
+      <p class="kicker">{p.kicker}</p>
+      <h1 id="pastor-name">{p.name}</h1>
+      <p class="line">{p.line}</p>
+      {p.bio.map((para) => <p class="t">{para}</p>)}
+      {p.facts.length > 0 && <dl class="facts">
+        {p.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>}
+      <a class="write" href={href(p.write.href)}>{p.write.label} <i aria-hidden="true">→</i></a>
+    </div>
+  </section>
+
+  {p.verse && (
+    <section class="verse" aria-label="A Bible verse">
+      <blockquote>
+        <p>“{p.verse.value.text}”</p>
+        <cite>{p.verse.value.ref}</cite>
+      </blockquote>
+    </section>
+  )}
+
+  <section id="leadership" class="section lead">
+    <SectionHead title="Our leadership" line="How UCC is led" />
+    <ol class="tree">
+      {tiers.map((t, i) => (
+        <li class={`tier${t.people.length > 1 ? " many" : ""}${i < 2 ? " top" : ""}`}>
+          <h2 class="level" data-level={t.level}>{t.label}</h2>
+          {t.people.length > 0 && <ul class="people">
+            {t.people.map((person) => (
+              <li class="person" data-person={personId(person)}>
+                {/* The whole person is a button that opens their bio */}
+                <button class="open" type="button" data-bio={bioKey(person)} aria-haspopup="dialog">
+                  {person.image
+                    ? <Image class="face" src={media[person.image].src} alt={person.name} widths={[160, 300]} sizes={i < 2 ? "136px" : "104px"} style={faceStyle(person)} />
+                    : <span class="face ini" aria-hidden="true">{initials(person.name)}</span>}
+                  <b>{person.name}</b>
+                  <span class="role">{person.role}</span>
+                  <span class="more">Read bio <i aria-hidden="true">+</i></span>
+                </button>
+              </li>
+            ))}
+          </ul>}
+          {t.teams && (
+            <>
+              <ul class="teams">{t.teams.value.map((team) => <li>{team}</li>)}</ul>
+              {t.teams.placeholder && <p class="note">These teams are examples until the church gives the real list.</p>}
+            </>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* One bio card per person, opened from the tree */}
+  {people.map((person) => (
+    <dialog class="card" autofocus id={`bio-${bioKey(person)}`} aria-labelledby={`bio-${bioKey(person)}-name`}>
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      {person.image
+        ? <Image class="card-face" src={media[person.image].src} alt={person.name} widths={[300]} sizes="150px" style={faceStyle(person)} />
+        : <span class="card-face ini" aria-hidden="true">{initials(person.name)}</span>}
+      <p class="card-role">{person.role}{person.congregation && <> · {person.congregation}</>}</p>
+      <h3 id={`bio-${bioKey(person)}-name`}>{person.name}</h3>
+      {person.bio ? <p class="card-bio">{person.bio}</p> : <p class="card-bio soon">A short bio is coming soon.</p>}
+      <p class="card-contact">
+        {person.email
+          ? <a href={`mailto:${person.email}`}>{person.email}</a>
+          : <a href={href("/contact/#write")}>Write through the church office →</a>}
+      </p>
+    </dialog>
+  ))}
+</BaseLayout>
+
+<script>
+  /* Open a person's bio card; it closes with the × button, Escape, or a click outside the card. */
+  for (const btn of document.querySelectorAll<HTMLButtonElement>("button[data-bio]")) {
+    btn.addEventListener("click", () => document.querySelector<HTMLDialogElement>(`#bio-${btn.dataset.bio}`)?.showModal());
+  }
+  for (const card of document.querySelectorAll<HTMLDialogElement>("dialog.card")) {
+    card.addEventListener("click", (e) => { if (e.target === card) card.close(); });
+  }
+  /* Arriving from a ministry page (…/senior-pastor/#bio-oliver-salonen): show the tree and open that bio */
+  const fromLink = location.hash.startsWith("#bio-") ? document.getElementById(location.hash.slice(1)) as HTMLDialogElement | null : null;
+  if (fromLink) {
+    document.querySelector(`[data-bio="${location.hash.slice(5)}"]`)?.scrollIntoView({ block: "center" });
+    fromLink.showModal();
+    fromLink.addEventListener("close", () => history.replaceState(null, "", location.pathname), { once: true });
+  }
+</script>
+
+<style>
+  /* Photo and bio side by side, on the soft grey band */
+  .bio {
+    padding: clamp(48px, 7vw, 104px) max(var(--pad-x), calc((100% - 1240px) / 2)) clamp(48px, 6vw, 96px);
+    background: var(--band);
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center;
+  }
+  .portrait { margin: 0; }
+  /* A plain portrait with one fine line set a little apart */
+  .portrait img {
+    display: block; width: calc(100% - 22px); max-width: 420px; margin: 11px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%;
+    outline: 1px solid color-mix(in srgb, var(--heading) 32%, transparent); outline-offset: 10px;
+  }
+  .kicker { margin: 0; font: 500 13px/1 var(--font-sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 16px 0 6px; font: 500 clamp(44px, 5.2vw, 68px)/1 var(--font-serif); color: var(--heading); }
+  .line { margin: 0 0 24px; font: italic 400 clamp(22px, 2vw, 26px)/1.3 var(--font-serif); color: var(--heading); }
+  .t { margin: 0 0 16px; max-width: 640px; font-size: 17px; line-height: 1.75; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 26px 0 24px; max-width: 640px; border-block: 1px solid color-mix(in srgb, var(--heading) 18%, transparent); }
+  .facts div { padding: 14px 14px 14px 0; }
+  .facts dt { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: 5px 0 0; font: 500 20px/1.25 var(--font-serif); color: var(--heading); }
+  .write { display: inline-flex; gap: 12px; align-items: center; font: 700 12px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--heading); text-decoration: none; }
+  .write i { font-style: normal; font-size: 17px; transition: transform 0.4s; }
+  .write:hover i { transform: translateX(5px); }
+
+  /* A verse on navy between the bio and the leadership */
+  .verse { background: var(--navy-deep); color: #fff; text-align: center; padding: clamp(44px, 6vw, 72px) var(--pad-x); }
+  .verse blockquote { margin: 0 auto; max-width: 760px; }
+  .verse p { margin: 0; font: italic 400 clamp(28px, 3vw, 40px)/1.3 var(--font-serif); }
+  .verse cite { display: block; margin-top: 16px; font: 500 12px/1 var(--font-sans); font-style: normal; letter-spacing: 0.24em; text-transform: uppercase; color: #a9b9cc; }
+
+  /* How UCC is led: a tree, joined by fine lines */
+  .tree, .people, .teams { list-style: none; margin: 0; padding: 0; }
+  .tree { max-width: 1100px; margin: 0 auto; }
+  .tier { position: relative; display: flex; flex-direction: column; align-items: center; }
+  /* The line down to the next level */
+  .tier + .tier { margin-top: 18px; padding-top: 52px; }
+  .tier + .tier::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 38px; background: color-mix(in srgb, var(--heading) 24%, transparent); }
+  .level { margin: 0 0 18px; font: 500 12px/1 var(--font-sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); }
+  /* Where a level has several people, a line runs across them, like a family tree */
+  .tier.many .people { position: relative; padding-top: 26px; }
+  .tier.many .people::before { content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: color-mix(in srgb, var(--heading) 24%, transparent); }
+  .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 36px; }
+  .person { width: 168px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .face {
+    display: block; width: 104px; height: 104px; margin-bottom: 12px; border-radius: 50%; object-fit: cover;
+    padding: 5px; border: 1px solid color-mix(in srgb, var(--heading) 22%, transparent); background-clip: content-box;
+  }
+  .top .face { width: 136px; height: 136px; }
+  .ini { display: grid; place-items: center; background-color: var(--navy); color: #fff; font: 500 32px/1 var(--font-serif); }
+  .person b { font: 500 22px/1.15 var(--font-serif); color: var(--heading); }
+  .role { margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .teams { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; max-width: 760px; margin-top: 26px; }
+  .teams li { padding: 8px 16px; border: 1px solid color-mix(in srgb, var(--heading) 16%, transparent); border-radius: 999px; font-size: 14.5px; color: var(--heading); }
+  .note { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
+
+  /* Each person opens their bio */
+  .open { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: 100%; cursor: pointer; border-radius: 6px; padding: 6px 4px 10px; }
+  .open:focus-visible { outline: 2px solid var(--heading); outline-offset: 4px; }
+  .open .face { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s; }
+  .open:hover .face { transform: scale(1.05); border-color: var(--heading); }
+  .more { display: inline-flex; gap: 6px; align-items: center; margin-top: 8px; font: 700 10.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); opacity: 0.6; transition: opacity 0.3s; }
+  .more i { font-style: normal; font-size: 14px; }
+  .open:hover .more, .open:focus-visible .more { opacity: 1; }
+
+  /* The bio card */
+  .card {
+    width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: clamp(30px, 5vw, 48px); border: 0; border-radius: 4px;
+    background: var(--navy-deep); color: #d5dce5; text-align: center; box-shadow: 0 30px 80px rgba(8, 12, 18, 0.45);
+  }
+  .card:focus { outline: none; }
+  .card::backdrop { background: rgba(14, 20, 28, 0.62); backdrop-filter: blur(3px); }
+  .card[open] { animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes card-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+  .close { position: absolute; top: 12px; right: 14px; width: 44px; height: 44px; border: 0; background: none; color: #c9d3df; font: 300 30px/1 var(--font-sans); cursor: pointer; }
+  .close:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.45); border-radius: 50%; }
+  .card-face { display: block; width: 132px; height: 132px; margin: 0 auto 18px; border-radius: 50%; object-fit: cover; padding: 5px; border: 1px solid rgba(201, 211, 223, 0.5); background-clip: content-box; }
+  .card-face.ini { display: grid; place-items: center; background-color: var(--navy); color: #fff; font: 500 40px/1 var(--font-serif); }
+  .card-role { margin: 0; font: 500 12px/1.5 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: #a9b9cc; }
+  .card h3 { margin: 8px 0 16px; font: 500 clamp(32px, 4vw, 40px)/1.1 var(--font-serif); color: #fff; }
+  .card-bio { margin: 0 auto; max-width: 46ch; font-size: 16px; line-height: 1.75; text-align: left; white-space: pre-line; }
+  .card-bio.soon { text-align: center; font: italic 400 21px/1.4 var(--font-serif); color: #c9d3df; }
+  .card-contact { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid rgba(194, 203, 214, 0.18); }
+  .card-contact a { color: #fff; font: 700 12px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
+
+  @media (max-width: 860px) {
+    .bio { grid-template-columns: minmax(0, 1fr); }
+    .portrait img { max-width: 320px; margin: 11px auto; }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .facts div { padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--heading) 10%, transparent); }
+    .facts div:last-child { border-bottom: 0; }
+    .person { width: 140px; }
+    .tier.many .people::before { left: 6%; right: 6%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .write i, .open .face { transition: none; } .card[open] { animation: none; } }
+</style>

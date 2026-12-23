@@ -443,8 +443,8 @@ const data: SiteContent = {
     },
     // Bios word for word from ucclife.fi/staff (December 2026); Sunkyung and Oliver have none yet ("Coming soon" there).
     leadership: [
-      { name: "Shaun Rossi", role: "Senior Pastor", congregation: "Espoo and Helsinki", image: "shaun", bio: "A native of Connecticut, USA, Shaun moved to Finland in 2000, where he studied at university and was involved in church planting. He has served as Senior Pastor of UCC for nearly twenty years. Shaun and his wife, Katja, have been married for 22 years and have five children. His passion is to see people grow in Christ, healthy churches established and the next generation of Christian leaders equipped for ministry." },
-      { name: "Daniel Ottoson", role: "Executive Pastor", congregation: "Espoo", image: "daniel", email: "daniel@ucclife.fi", bio: "Daniel is the administrative coordinator of UCC Espoo and looks after the executive functions at UCC. Originally from the USA, Daniel moved to Finland with his wife Anne in 2007 after spending two years on the missions field in south Asia. The Ottosons have four children. Daniel has a BA in Theology from Agricola Theological Seminary and has a heart for soulcare and discipleship. He is currently working on a certification in Biblical counseling." },
+      { name: "Shaun Rossi", role: "Senior Pastor", congregation: "Espoo and Helsinki", image: "shaun", onAbout: true, bio: "A native of Connecticut, USA, Shaun moved to Finland in 2000, where he studied at university and was involved in church planting. He has served as Senior Pastor of UCC for nearly twenty years. Shaun and his wife, Katja, have been married for 22 years and have five children. His passion is to see people grow in Christ, healthy churches established and the next generation of Christian leaders equipped for ministry." },
+      { name: "Daniel Ottoson", role: "Executive Pastor", congregation: "Espoo", image: "daniel", onAbout: true, email: "daniel@ucclife.fi", bio: "Daniel is the administrative coordinator of UCC Espoo and looks after the executive functions at UCC. Originally from the USA, Daniel moved to Finland with his wife Anne in 2007 after spending two years on the missions field in south Asia. The Ottosons have four children. Daniel has a BA in Theology from Agricola Theological Seminary and has a heart for soulcare and discipleship. He is currently working on a certification in Biblical counseling." },
       { name: "Miriam Brown", role: "Worship Leader and Helsinki Admin Coordinator", congregation: "Helsinki", image: "miriam", email: "miriam@ucclife.fi", bio: "Miriam works for UCC as an administrative coordinator of UCC Helsinki as well as the music coordinator and communications officer for all of UCC. Miriam has a Masters degree in Theological Studies from Agricola Theological Seminary, and is working on a second album. Her first album, titled “Where Else Can I Go” is available online on all the usual platforms." },
       { name: "Sunkyung Sommarberg", role: "Adult Ministries Coordinator" },
       { name: "Oliver Salonen", role: "Interim Youth Coordinator" },
@@ -459,6 +459,7 @@ const data: SiteContent = {
     ],
   },
   pastor: {
+    id: "shaun-rossi",
     name: "Shaun Rossi",
     image: "shaun",
     kicker: "Senior Pastor",
@@ -478,11 +479,11 @@ const data: SiteContent = {
     // EXAMPLE verse until the church chooses one (ESV wording).
     verse: { value: { text: "Shepherd the flock of God that is among you.", ref: "1 Peter 5:2" }, placeholder: true },
     tiers: [
-      { label: "Senior Pastor", people: ["Shaun Rossi"] },
-      { label: "Executive Pastor", people: ["Daniel Ottoson"] },
-      { label: "Staff", people: ["Miriam Brown", "Sunkyung Sommarberg", "Oliver Salonen", "Valtteri Kärkkäinen"] },
+      { label: "Senior Pastor", people: ["shaun-rossi"] },
+      { label: "Executive Pastor", people: ["daniel-ottoson"] },
+      { label: "Staff", people: ["miriam-brown", "sunkyung-sommarberg", "oliver-salonen", "valtteri-karkkainen"] },
       // Teams are EXAMPLES until the church sends the real list.
-      { label: "Serving", people: ["Sean de Villiers"], teams: { value: ["Elders", "Deacons", "Life group leaders", "Sunday school teachers", "Music team", "Welcome team", "Tech and livestream"], placeholder: true } },
+      { label: "Serving", people: ["sean-de-villiers"], teams: { value: ["Elders", "Deacons", "Life group leaders", "Sunday school teachers", "Music team", "Welcome team", "Tech and livestream"], placeholder: true } },
     ],
   },
   giving: {

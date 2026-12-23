@@ -218,10 +218,16 @@ export const siteSchema = z.object({
     }),
     family: z.object({ intro: z.string().min(1), unitedBy: z.array(z.string().min(1)) }),
     leadership: z.array(z.object({
+      /** Set when it differs from the name: it stays when the name changes (see lib/person.ts). */
+      id: z.string().optional(),
       name: z.string().min(1),
       role: z.string().min(1),
       congregation: z.string().optional(),
       image: mediaIdSchema.optional(),
+      /** The part of the photo that stays in view. */
+      focus: z.string().optional(),
+      /** Shown under "Our leaders" on the About page (with a photo); everyone is on the Senior Pastor page. */
+      onAbout: z.boolean().optional(),
       email: z.email().optional(),
       /** A short bio, word for word from ucclife.fi/staff; shown when someone opens the person on the Senior Pastor page. */
       bio: z.string().min(1).optional(),
@@ -229,10 +235,13 @@ export const siteSchema = z.object({
     visitors: z.array(z.object({ title: z.string().min(1), text: z.string().min(1) })),
   }),
   /** The Senior Pastor page: his photo and bio (words from ucclife.fi/staff), then how UCC is led,
-      from the Senior Pastor down to those serving. People are named here and looked up in about.leadership. */
+      from the Senior Pastor down to those serving. People are looked up in about.leadership by personId. */
   pastor: z.object({
+    /** The pastor's own entry in about.leadership. */
+    id: z.string().min(1),
     name: z.string().min(1),
     image: mediaIdSchema,
+    focus: z.string().optional(),
     kicker: z.string().min(1),
     line: z.string().min(1),
     bio: z.array(z.string().min(1)).min(1),
@@ -288,7 +297,7 @@ export const ministrySchema = z.object({
   facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1), note: z.string().optional() })).min(2).max(5),
   /** The button under the text. */
   action: z.object({ label: z.string().min(1), href: z.string().min(1) }),
-  /** The staff member who coordinates it: a name from about.leadership; links to their bio. */
+  /** The staff member who coordinates it: a personId from about.leadership; links to their bio. */
   coordinator: z.string().min(1).optional(),
   /** True while the words are examples the church still has to write. */
   placeholder: z.boolean(),

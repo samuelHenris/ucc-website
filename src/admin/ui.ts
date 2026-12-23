@@ -19,6 +19,7 @@ const ICONS = {
   quote: '<path d="M5 17c3-1 4-3 4-6H5V6h6v5c0 4-2 6.500-6 8M14 17c3-1 4-3 4-6h-4V6h6v5c0 4-2 6.500-6 8"/>',
   circles: '<circle cx="12" cy="8.500" r="5"/><circle cx="8.500" cy="15" r="5"/><circle cx="15.500" cy="15" r="5"/>',
   church: '<path d="M12 2v5M10 4h4M12 7l6 5v9H6v-9zM10 21v-4a2 2 0 0 1 4 0v4"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4.500 3.500-6.500 7.500-6.500s6.900 2 7.500 6.500"/>',
   people: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.700 3.500 5.500"/>',
   calendar: '<rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
   swap: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>',

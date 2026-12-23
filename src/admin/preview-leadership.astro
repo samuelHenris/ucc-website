@@ -1,0 +1,10 @@
+---
+import PastorPage from "../components/PastorPage.astro";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { db } from "./request";
+
+const [docs, own] = await Promise.all([publishedDocs(db()), getDoc(db(), "leadership")]);
+Astro.locals.site = await siteWith(db(), { ...docs, ...(own && { leadership: own.draft }) });
+---
+<PastorPage notice={false} />
