@@ -56,6 +56,7 @@
 .aside a, .aside button { color: var(--heading) !important; }
 .aside button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
 .add { display: block; margin: 0 var(--pad); padding: 13px 0; border: 0; background: none; color: var(--heading) !important; font-weight: 700 !important; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.picks { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .danger { padding: 44px var(--pad) 0; }
 .problems { padding: 18px var(--pad); border-bottom: 2px solid #b3372f; color: var(--heading); }
 .problems ul { margin: 6px 0 0; padding-left: 20px; }

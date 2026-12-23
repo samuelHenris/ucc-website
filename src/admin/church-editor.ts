@@ -4,7 +4,7 @@ import type { ChurchDraft, Slug } from "./church";
 import type { FieldProblem } from "./content";
 import type { PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
-import { h, pageData, startEditor } from "./ui";
+import { button, h, pageData, startEditor } from "./ui";
 
 const data = pageData<{ slug: Slug; name: string; draft: ChurchDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[]; ministries: { slug: string; name: string; thumb: string }[] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
@@ -69,7 +69,7 @@ function render() {
       table("ministries", ["", "Ministry", ""], d.ministries.map((s, i) => ({ drag: { n: i, move: turn }, cells: [String(i + 1), h("div", { class: "photo round" }, h("img", { src: of(s)?.thumb ?? "", alt: "" }), h("b", {}, of(s)?.name ?? s)),
         order(i, d.ministries.length, turn, of(s)?.name ?? s, () => change(`${of(s)?.name ?? "It"} taken off this page.`, () => { d.ministries.splice(i, 1); }))] }))),
       wrong("ministries"),
-      others.length ? row("Add another", h("select", { id: "f-more", "aria-label": "Add a ministry to this page", onchange: (e: Event) => { d.ministries.push((e.target as HTMLSelectElement).value); touch(); render(); } }, h("option", { value: "" }, "Choose a ministry"), ...others.map((m) => h("option", { value: m.slug }, m.name)))) : null),
+      others.length ? row("Not on this page", h("div", { class: "picks" }, ...others.map((m) => button(`Add ${m.name}`, () => { d.ministries.push(m.slug); touch(); render(); }, "link")))) : null),
   ], goBack(ed));
 }
 render();

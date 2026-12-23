@@ -4,7 +4,7 @@ import type { FieldProblem, HomeDraft } from "./content";
 import { choosePhoto, type PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
 import { MINISTRY_ICONS } from "../lib/ministry-icons";
-import { h, pageData, startEditor } from "./ui";
+import { button, h, pageData, startEditor } from "./ui";
 
 const data = pageData<{ draft: HomeDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[]; pages: HomeDraft["ministries"]["items"] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
@@ -49,6 +49,7 @@ function render() {
     pic.innerHTML = svg();
     return h("div", { class: "draw" }, pic, select(`ministries.${i}.icon`, `${x.label}: drawing`, x.icon, Object.entries(MINISTRY_ICONS).map(([k, v]) => [k, v.name] as const), (v) => { x.icon = v as typeof x.icon; pic.innerHTML = svg(); }));
   };
+  const put = (x: (typeof m.items)[number]) => { m.items.push(x); touch(); render(); focusField(`ministries.${m.items.length - 1}.label`); };
   draw([
     section("opening", "Opening",
       text(d, "line", "line", "Line under the church’s name", { max: 120 }),
@@ -76,10 +77,8 @@ function render() {
         select(`ministries.${i}.href`, `${x.label}: the page it opens`, x.href, [...data.pages.map((p) => [p.href, p.label] as const), ["", "No page"] as const], (v) => { x.href = v; }),
         order(i, m.items.length, turn, x.label || "new ministry", () => change(`${x.label || "New ministry"} taken off Home.`, () => { m.items.splice(i, 1); }))] }))),
       wrong("ministries"),
-      m.items.length < 15 ? row("Add a ministry", h("select", { id: "f-more", "aria-label": "Add a ministry to Home", onchange: (e: Event) => {
-          const v = (e.target as HTMLSelectElement).value, p = data.pages.find((x) => x.href === v);
-          m.items.push(p ? { ...p } : { label: "", when: "", photo: "", icon: "star", href: "" }); touch(); render(); focusField(`ministries.${m.items.length - 1}.label`);
-        } }, h("option", { value: "" }, "Choose"), ...rest.map((p) => h("option", { value: p.href }, p.label)), h("option", { value: "new" }, "A new one"))) : null,
+      m.items.length < 15 ? add("Add a ministry", () => put({ label: "", when: "", photo: "", icon: "star", href: "" })) : null,
+      m.items.length < 15 && rest.length ? row("Has a page, not on Home", h("div", { class: "picks" }, ...rest.map((p) => button(`Add ${p.label}`, () => put({ ...p }), "link")))) : null,
       text(m, "verse", "ministries.verse", "Bible verse", { rows: 2, max: 300 }), text(m, "ref", "ministries.ref", "Where it is from", { max: 60, placeholder: "1 Corinthians 12:27" }),
       row("Photo behind this part", photo("behind the ministries", m.photo, "ministries.photo", (id) => { m.photo = id; }))),
   ], goBack(ed));
