@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { applyAnnouncements } from "../admin/announcements";
 import { applyChurch } from "../admin/church";
 import { applyCalendar, applyHome } from "../admin/content";
 import { baseSite, type Media, type Site } from "../lib/site";
@@ -12,7 +13,8 @@ export async function siteWith(db: Db, docs: Partial<Docs>): Promise<Site> {
   if (docs.home) content = applyHome(content, docs.home);
   if (docs.calendar) content = applyCalendar(content, docs.calendar);
   for (const slug of ["espoo", "helsinki"] as const) if (docs[slug]) content = applyChurch(content, slug, docs[slug]);
-  if (!docs.home && !docs.espoo && !docs.helsinki) return { content, media: baseSite.media };
+  if (docs.announcements) content = applyAnnouncements(content, docs.announcements);
+  if (!Object.keys(docs).length) return { content, media: baseSite.media };
   const added = (await listPhotos(db)).map((p) => [p.id, { alt: p.alt, src: { src: `/media/${p.id}/`, width: p.width, height: p.height, format: "jpg" } }]);
   return { content, media: { ...baseSite.media, ...Object.fromEntries(added) } as Media };
 }

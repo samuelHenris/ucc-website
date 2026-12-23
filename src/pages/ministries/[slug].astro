@@ -8,6 +8,7 @@ import { loadSite, withServiceTimes } from "../../lib/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { href } from "../../lib/url";
 import { bioPath, initials } from "../../lib/person";
+import { eventKey } from "../../lib/event-pages";
 import { icsFor, toIso } from "../../lib/event-strip";
 
 export function getStaticPaths() {
@@ -71,7 +72,7 @@ if (m.coordinator && !coordinator) throw new Error(`Ministry ${m.slug}: coordina
         {events.map((e) => (
           <li data-date={e.date}>
             <p class="when">{dayLine(e.date)[0]}<br />{dayLine(e.date)[1]}</p>
-            <div><h3>{e.name}</h3><p>{e.start ? `${e.start}${e.end ? `–${e.end}` : ""} · ` : ""}{e.place}</p></div>
+            <div><h3><a href={href(`/events/${eventKey(content.events, e)}/`)}>{e.name}</a></h3><p>{e.start ? `${e.start}${e.end ? `–${e.end}` : ""} · ` : ""}{e.place}</p></div>
             <a class="add" href={icsHref(e)} download={`${e.name.replace(/[^\w]+/g, "-").toLowerCase()}.ics`}>Add to calendar<span class="sr-only">: {e.name}</span></a>
           </li>
         ))}
@@ -150,4 +151,6 @@ if (m.coordinator && !coordinator) throw new Error(`Ministry ${m.slug}: coordina
   .add { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; white-space: nowrap; }
   @media (max-width: 860px) { .evs li { grid-template-columns: 1fr; gap: 8px; } .evs .add { justify-self: start; } }
   @media (max-width: 860px) { .two { grid-template-columns: 1fr; } .others li { flex-basis: 120px; } }
+  .evs h3 a { color: inherit; text-decoration: none; }
+  .evs h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 </style>

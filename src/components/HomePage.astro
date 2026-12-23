@@ -9,12 +9,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { loadSite } from "../lib/site";
 import { url } from "../lib/url";
 
+import type { Event } from "../content/schema";
 /** The Home page. `notice` is off in the admin's preview: no event strip or pop-up. */
-interface Props { notice?: boolean }
-const { notice = true } = Astro.props;
+interface Props { notice?: boolean; popup?: Event }
+const { notice = true, popup } = Astro.props;
 const { content } = await loadSite(Astro);
 ---
-<BaseLayout title="Home" headerVariant="home" overlayHeader notice={notice}>
+<BaseLayout title="Home" headerVariant="home" overlayHeader notice={notice} popup={popup}>
   <Hero
     title={content.site.name}
     subtitle={content.site.subtitle}

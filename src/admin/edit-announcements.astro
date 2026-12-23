@@ -1,0 +1,28 @@
+---
+import { ministries } from "../content/ministries";
+import { todayInFinland } from "../lib/bulletin-weeks";
+import { listedOn } from "../lib/event-pages";
+import { baseSite, loadSite } from "../lib/site";
+import { getDoc } from "../server/docs";
+import { announcementsOf } from "./announcements";
+import { applyCalendar } from "./content";
+import EditorShell from "./EditorShell.astro";
+import { photoList } from "./photo-list";
+import { db } from "./request";
+
+const [doc, calendar, photos, { content }] = await Promise.all([getDoc(db(), "announcements"), getDoc(db(), "calendar"), photoList(db()), loadSite(Astro)]);
+const today = todayInFinland();
+const data = {
+  draft: doc?.draft ?? announcementsOf(baseSite.content),
+  version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
+  photos, today,
+  events: listedOn(calendar ? applyCalendar(content, calendar.draft) : content, today, 56).filter((x) => x.page).map((x) => ({ name: x.title, when: x.when, church: x.church })),
+  pages: [
+    ["Volunteer", "/contact/#write"], ["Contact", "/contact/"], ["Giving", "/giving/"], ["Membership", "/membership/"], ["The bulletin", "/bulletin/"], ["Calendar", "/#events"],
+    ["UCC Espoo", "/espoo/"], ["UCC Helsinki", "/helsinki/"], ["About us", "/about/"], ["What we believe", "/beliefs/"], ...ministries.map((m) => [m.name, `/ministries/${m.slug}/`]),
+  ],
+};
+---
+<EditorShell title="Announcements" layout="studio" preview="/admin/preview/announcements/" data={data}>
+  <script>import "./announcements-editor";</script>
+</EditorShell>

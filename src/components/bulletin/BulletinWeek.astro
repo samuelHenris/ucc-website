@@ -5,7 +5,8 @@
  * (all four stacked if scripts are off). With two services that day, a switch
  * shows Espoo or Helsinki and is remembered for next time.
  */
-import { currentAnnouncements } from "../../content/announcements";
+import { listedOn } from "../../lib/event-pages";
+import { loadSite } from "../../lib/site";
 import { passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM, WELCOME_TEAM } from "../../content/bulletin";
 import type { Bulletin } from "../../content/schema";
 import { content } from "../../content/site";
@@ -16,12 +17,13 @@ import type { Week } from "../../lib/bulletin-weeks";
 
 interface Props { date: string; services: Bulletin[]; past: Week[]; latest: boolean }
 const { date, services, past, latest } = Astro.props;
+const listed = listedOn((await loadSite(Astro)).content, date, 28);
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const longDate = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
 const churchName = { both: "Both congregations", espoo: "UCC Espoo", helsinki: "UCC Helsinki" } as const;
-const notices = (b: Bulletin) => currentAnnouncements(date).filter((a) => b.church === "both" || a.church === "both" || a.church === b.church);
+const notices = (b: Bulletin) => listed.filter((a) => b.church === "both" || a.church === "both" || a.church === b.church);
 const tabs = [["worship", "Worship"], ["sermon", "Sermon"], ["notices", "Notices"], ["prayer", "Prayer"]] as const;
 // Icons for the floating tab pill on phones (the tab you are on also shows its name).
 const icons: Record<(typeof tabs)[number][0], string> = {
@@ -163,7 +165,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
                 <p class="nw">{a.when}</p>
                 <h3>{a.title}</h3>
                 <p>{a.text}</p>
-                {a.links.length > 0 && <p class="nl">{a.links.map((l) => <a href={href(l.href)}>{l.label} →</a>)}</p>}
+                {(a.links.length > 0 || a.page) && <p class="nl">{[...(a.page ? [{ label: "Details", href: a.page }] : []), ...a.links].map((l) => <a href={href(l.href)}>{l.label} →</a>)}</p>}
               </li>
             ))}
           </ul>

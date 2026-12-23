@@ -9,7 +9,7 @@ describe("upcomingEvents", () => {
   });
 
   it("returns nothing once every event has passed", () => {
-    expect(upcomingEvents(content.events, new Date("2026-12-24T08:00:00"), 3)).toEqual([]);
+    expect(upcomingEvents(content.events, new Date("2026-12-26T08:00:00"), 3)).toEqual([]);
   });
 });
 

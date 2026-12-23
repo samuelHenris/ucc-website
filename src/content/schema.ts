@@ -28,8 +28,35 @@ export const eventSchema = z.object({
   featured: z.boolean().optional(),
   /** The ministry it belongs to: it is then listed on that ministry's page too. */
   ministry: z.string().optional(),
+  /** Keeps the address of its page when the name or date changes. The site's first events have none: their address is their name. */
+  id: z.string().regex(/^[a-z0-9]{5}$/).optional(),
+  /** One or two sentences, for the pop-up, Announcements and the top of its page. */
+  text: z.string().optional(),
+  /** The paragraphs on its page. */
+  about: z.array(z.string().min(1)).optional(),
+  /** Short practical points on its page, e.g. "Children are welcome". */
+  notes: z.array(z.string().min(1)).optional(),
+  /** Who to write to with questions. */
+  email: z.string().email().optional(),
+  /** Pops up once for each visitor, with a strip above the menu, until its day has passed. The soonest one shows. */
+  popup: z.boolean().optional(),
+  /** True while the words are examples for the church to replace. */
+  example: z.boolean().optional(),
 });
 export type Event = z.infer<typeof eventSchema>;
+
+/** A standing notice on /announcements/ and in the bulletin, e.g. "Friday Night Youth". Events belong in `events`. */
+export const noticeSchema = z.object({
+  title: z.string().min(1),
+  text: z.string().min(1),
+  /** How the time reads, e.g. "Every Friday". */
+  when: z.string().min(1),
+  /** The last day it shows. Leave out for notices that stay. */
+  until: isoDate.optional(),
+  church: z.enum(["both", "espoo", "helsinki"]),
+  links: z.array(z.object({ label: z.string().min(1), href: z.string().min(1) })).max(3),
+});
+export type Notice = z.infer<typeof noticeSchema>;
 
 export const churchSchema = z.object({
   slug: churchSlug,
@@ -158,6 +185,16 @@ export const siteSchema = z.object({
   }),
   churches: z.array(churchSchema).length(2),
   events: z.array(eventSchema),
+  announcements: z.object({
+    image: mediaIdSchema,
+    focus: z.string().optional(),
+    /** Italic line on the photo. */
+    line: z.string().min(1),
+    /** Italic line beside "What’s on". */
+    series: z.string(),
+    /** Notices without a date of their own. Coming events are listed above them by themselves. */
+    notices: z.array(noticeSchema),
+  }),
   recurring: z.array(z.object({ name: z.string().min(1), when: z.string().min(1), place: z.string().min(1) })),
   about: z.object({
     /** Big headline at the top of About: plain text, the middle part set in italic. */
@@ -257,44 +294,6 @@ export const ministrySchema = z.object({
   placeholder: z.boolean(),
 });
 export type Ministry = z.infer<typeof ministrySchema>;
-
-/** A notice on /announcements/ and in the bulletin. */
-export const announcementSchema = z.object({
-  title: z.string().min(1),
-  text: z.string().min(1),
-  /** How the date reads, e.g. "Saturday 12 December" or "Every Friday". */
-  when: z.string().min(1),
-  /** Sorting date (the event, or when it was posted). */
-  date: isoDate,
-  /** The last day it shows; after that it drops off by itself. Leave out for notices that stay. */
-  until: isoDate.optional(),
-  church: audience,
-  links: z.array(link).max(3).default([]),
-  /**
-   * Set this to make it the site's featured event: it pops up once for each visitor and
-   * sits in a strip above the menu on every page until its `until` day has passed.
-   */
-  feature: z
-    .object({
-      image: mediaIdSchema,
-      start: time,
-      end: time.optional(),
-      /** "Annankatu 7 (3rd floor), Helsinki". */
-      place: z.string().min(1),
-      /** One short line under the title on the event page. */
-      line: z.string().min(1),
-      /** The event page's paragraphs about the event. */
-      about: z.array(z.string().min(1)).min(1),
-      /** Short practical points, e.g. "Children are welcome". */
-      notes: z.array(z.string().min(1)).max(6).default([]),
-      /** Who to write to with questions. */
-      email: z.string().email(),
-      /** True while the words are examples for the church to replace. */
-      example: z.boolean().default(false),
-    })
-    .optional(),
-});
-export type Announcement = z.infer<typeof announcementSchema>;
 
 const worshipItem = z.object({
   title: z.string().min(1),

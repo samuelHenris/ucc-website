@@ -1,3 +1,4 @@
+import { announcements } from "./announcements";
 import { siteSchema, type SiteContent } from "./schema";
 
 /**
@@ -325,12 +326,23 @@ const data: SiteContent = {
   events: [
     { name: "Young Adults Christmas Party", date: "2026-12-09", start: "18:00", end: "21:00", place: "UCC Offices", church: "both", image: "lifegroup", ministry: "young-adults" },
     { name: "Youth Christmas Party", date: "2026-12-11", start: "17:30", end: "21:00", place: "UCC Matinkylä", church: "espoo", image: "youth", ministry: "youth" },
-    { name: "Ladies' Christmas Breakfast", date: "2026-12-12", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast", ministry: "women" },
-    { name: "Combined Christmas Service", date: "2026-12-13", place: "UCC Matinkylä", church: "both", image: "espooService", featured: true },
-    { name: "Men's Breakfast", date: "2026-12-19", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast", ministry: "men" },
-    { name: "Carols by Candlelight", date: "2026-12-20", start: "16:00", end: "17:30", place: "UCC Helsinki", church: "helsinki", image: "candles", featured: true },
+    { name: "Ladies' Christmas Breakfast", date: "2026-12-12", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast", ministry: "women", text: "A potluck breakfast at the church office in Espoo. Bring something to share." },
+    { name: "Combined Christmas Service", date: "2026-12-13", place: "UCC Matinkylä", church: "both", image: "espooService", featured: true, text: "Both congregations worship together in Matinkylä this Sunday." },
+    { name: "Men's Breakfast", date: "2026-12-19", start: "09:00", end: "11:00", place: "UCC Offices", church: "both", image: "breakfast", ministry: "men", text: "A potluck breakfast at the church office, with a guest speaker." },
     { name: "Carol Service in Kauniainen", date: "2026-12-23", start: "18:00", end: "19:15", place: "Kauniainen Methodist Church", church: "both", image: "candles" },
+    { name: "Carols by Candlelight", date: "2026-12-25", start: "16:00", end: "17:30", place: "Annankatu 7 (3rd floor), Helsinki", church: "helsinki", image: "candles", featured: true, 
+      text: "Christmas carols and readings by candlelight. Bring a friend.",
+      // Example words for the pitch: the church to replace.
+      about: [
+        "As the days grow short and dark, we gather by candlelight to hear the Christmas story again, from the promise of a Saviour to the birth of Jesus in Bethlehem.",
+        "The evening follows the old pattern of readings and carols: a passage from the Bible, then a carol for everyone to sing. The words are printed, so you can join in even if the songs are new to you.",
+        "Bring a friend, a neighbour or a colleague. It is a gentle way to spend an hour of Christmas with the church.",
+      ],
+      notes: ["Everyone is welcome, and it is free", "Children are welcome; families sit together", "The words of every carol are printed for you", "Coffee, tea and gingerbread afterwards"],
+      email: "miriam@ucclife.fi", popup: true, example: true,
+    },
   ],
+  announcements,
   recurring: [
     { name: "Young Adults", when: "Wednesdays, 18:00", place: "UCC Offices" },
     { name: "Friday Night Youth", when: "Fridays, 18:20", place: "UCC Offices" },

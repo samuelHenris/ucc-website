@@ -1,49 +1,49 @@
 ---
 /**
- * The featured event (an announcement with `feature` set): a strip above the menu on every
- * page, and a pop-up that opens once for each visitor. Both go by themselves after `until`.
+ * The event with "Show as a pop-up" on (the soonest one): a strip above the menu on every page,
+ * and a pop-up that opens once for each visitor. Both go by themselves after its day.
  */
-import { featuredOn, noticeId } from "../content/announcements";
-import { media } from "../content/media";
-import { sizedSrc } from "../content/sized";
+import { getImage } from "astro:assets";
+import type { Event } from "../content/schema";
+import { dayOf, eventHours, eventKey, monthOf, popupOn, townOf, weekdayOf } from "../lib/event-pages";
 import { icsFor, toIso } from "../lib/event-strip";
+import { loadSite } from "../lib/site";
 import { href } from "../lib/url";
 
-const a = featuredOn(toIso(new Date()));
-const f = a?.feature;
-const id = a ? noticeId(a) : "";
+/** `show`: this event, open straight away (the admin's preview). */
+interface Props { show?: Event }
+const { show } = Astro.props;
+const { content, media } = await loadSite(Astro);
+const e = show ?? popupOn(content.events, toIso(new Date()));
+const id = e ? eventKey(content.events, e) : "";
 const details = href(`/events/${id}/`);
-const day = a ? new Date(`${a.date}T12:00:00`) : null;
-const month = day?.toLocaleDateString("en-GB", { month: "long" });
-const weekday = day?.toLocaleDateString("en-GB", { weekday: "long" });
-const town = f?.place.split(",").pop()?.trim();
-const hours = f ? (f.end ? `${f.start}–${f.end}` : f.start) : "";
-const img = f ? sizedSrc(f.image) : "";
-const ics = a && f
-  ? `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor({ name: a.title, date: a.date, start: f.start, end: f.end, place: f.place } as never, `${id}@ucclife.fi`))}`
-  : "";
+const hours = e ? eventHours(e) : "";
+const photo = e ? media[e.image ?? content.announcements.image] : undefined;
+const img = photo ? (await getImage({ src: photo.src, width: 900 })).src : "";
+const where = e ? (e.place.includes(",") ? ` in ${townOf(e)}` : `, ${e.place}`) : "";
+const ics = e ? `data:text/calendar;charset=utf-8,${encodeURIComponent(icsFor(e, `${id}@ucclife.fi`))}` : "";
 ---
-{a && f && (
-  <div class="notice-strip" data-notice-strip data-id={id} data-until={a.until} data-date={a.date} hidden>
+{e && photo && (
+  <div class="notice-strip" data-notice-strip data-id={id} data-until={e.date} data-date={e.date} data-show={show ? "" : undefined} hidden>
     <span class="chip" data-count></span>
-    <span class="title">{a.title}, {f.start} in {town}</span>
+    <span class="title">{e.name}{e.start ? `, ${e.start}` : ""}{where}</span>
     <a href={details} data-notice-details>Details</a>
     <button type="button" class="x" data-strip-hide aria-label="Hide this notice">×</button>
   </div>
 
-  <dialog class="notice" data-notice data-id={id} data-until={a.until} data-date={a.date} aria-labelledby="notice-title">
+  <dialog class="notice" data-notice data-id={id} data-until={e.date} data-date={e.date} aria-labelledby="notice-title">
     <div class="photo">
-      <img src={img} alt={media[f.image].alt} />
+      <img src={img} alt={photo.alt} />
       <span class="chip" data-count></span>
-      <h2 id="notice-title" class="rise">{a.title}</h2>
+      <h2 id="notice-title" class="rise">{e.name}</h2>
     </div>
     <div class="body">
-      <div class="date rise"><b>{day!.getDate()}</b><span><strong>{month}</strong>{weekday}</span></div>
+      <div class="date rise"><b>{dayOf(e)}</b><span><strong>{monthOf(e)}</strong>{weekdayOf(e)}</span></div>
       <ul class="facts rise" role="list">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{hours}</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{f.place}</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{hours || "Time to be confirmed"}</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{e.place}</li>
       </ul>
-      <p class="rise">{a.text}</p>
+      {e.text && <p class="rise">{e.text}</p>}
       <div class="btns rise">
         <a class="btn" href={details} data-notice-details>See details</a>
         <a class="btn line" href={ics} download={`${id}.ics`}>Add to calendar</a>
@@ -65,18 +65,19 @@ const ics = a && f
   const pop = document.querySelector<HTMLDialogElement>("dialog[data-notice]");
   const today = iso(new Date());
 
-  if (strip && pop && (strip.dataset.until ?? "") >= today) {
+  const preview = strip?.dataset.show !== undefined;
+  if (strip && pop && (preview || (strip.dataset.until ?? "") >= today)) {
     const id = strip.dataset.id!;
     const t = new Date(); t.setHours(12, 0, 0, 0);
     const days = Math.round((+new Date(`${strip.dataset.date}T12:00:00`) - +t) / 864e5);
     const count = days <= 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
     document.querySelectorAll("[data-count]").forEach((e) => (e.textContent = count));
 
-    if (get(HIDDEN) !== id) strip.hidden = false;
-    strip.querySelector("[data-strip-hide]")?.addEventListener("click", () => { strip.hidden = true; set(HIDDEN, id); });
+    if (preview || get(HIDDEN) !== id) strip.hidden = false;
+    strip.querySelector("[data-strip-hide]")?.addEventListener("click", () => { strip.hidden = true; if (!preview) set(HIDDEN, id); });
 
     const close = () => {
-      set(SEEN, id);
+      if (!preview) set(SEEN, id);
       pop.classList.remove("on");
       setTimeout(() => pop.close(), 300);
     };
@@ -85,11 +86,11 @@ const ics = a && f
     pop.addEventListener("cancel", (e) => { e.preventDefault(); close(); }); // Escape
     document.querySelectorAll("[data-notice-details]").forEach((l) => l.addEventListener("click", () => set(SEEN, id)));
 
-    if (get(SEEN) !== id) {
+    if (preview || get(SEEN) !== id) {
       setTimeout(() => {
         pop.showModal();
         requestAnimationFrame(() => pop.classList.add("on"));
-      }, 1200);
+      }, preview ? 0 : 1200);
     }
   } else {
     strip?.remove();

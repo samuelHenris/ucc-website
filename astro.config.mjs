@@ -29,6 +29,9 @@ const admin = {
       page("/admin/church/[slug]", "edit-church.astro");
       page("/admin/preview/church/[slug]", "preview-church.astro");
       page("/admin/preview/home", "preview-home.astro");
+      page("/admin/announcements", "edit-announcements.astro");
+      page("/admin/preview/announcements", "preview-announcements.astro");
+      page("/admin/preview/event/[n]", "preview-event.astro");
       page("/admin/api/content/[key]", "api-content.ts");
       page("/admin/api/photos", "api-photos.ts");
       page("/media/[id]/[size]", "media.ts");

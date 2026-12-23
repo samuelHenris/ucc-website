@@ -1,15 +1,17 @@
 /** Home, the calendar and later pages: one draft and one published copy of each. */
 import { calendarSchema, checkCalendar, checkHome, homeSchema, type CalendarDraft, type FieldProblem, type HomeDraft } from "../admin/content";
 import { checkChurch, churchSchema, type ChurchDraft } from "../admin/church";
+import { announcementsSchema, checkAnnouncements, type AnnouncementsDraft } from "../admin/announcements";
 import type { Db } from "./db";
 
-export interface Docs { home: HomeDraft; calendar: CalendarDraft; espoo: ChurchDraft; helsinki: ChurchDraft }
+export interface Docs { home: HomeDraft; calendar: CalendarDraft; espoo: ChurchDraft; helsinki: ChurchDraft; announcements: AnnouncementsDraft }
 export type DocKey = keyof Docs;
 export const DOCS = {
   home: { schema: homeSchema, check: (d: unknown) => checkHome(d as HomeDraft) },
   calendar: { schema: calendarSchema, check: (d: unknown) => checkCalendar(d as CalendarDraft) },
   espoo: { schema: churchSchema, check: (d: unknown) => checkChurch(d as ChurchDraft) },
   helsinki: { schema: churchSchema, check: (d: unknown) => checkChurch(d as ChurchDraft) },
+  announcements: { schema: announcementsSchema, check: (d: unknown) => checkAnnouncements(d as AnnouncementsDraft) },
 };
 export const isDocKey = (k: string | undefined): k is DocKey => !!k && Object.hasOwn(DOCS, k);
 

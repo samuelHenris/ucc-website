@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyCalendar, applyHome, calendarOf, checkCalendar, checkHome, homeOf, homeSchema } from "../src/admin/content";
+import { applyCalendar, applyHome, calendarOf, calendarSchema, checkCalendar, checkHome, homeOf, homeSchema } from "../src/admin/content";
+import { announcementsOf, applyAnnouncements, checkAnnouncements, goodLink } from "../src/admin/announcements";
 import { content } from "../src/content/site";
 import { discardDoc, getDoc, publishDoc, publishedDocs, saveDoc, siteVersion } from "../src/server/docs";
 import type { Db } from "../src/server/db";
@@ -42,17 +43,44 @@ describe("the Home page as the admin edits it", () => {
 
 describe("the calendar", () => {
   it("needs a name, a date and a place, and an end after the start", () => {
-    const e = { name: "Picnic", date: "2027-06-05", start: "12:00", end: "11:00", place: "", church: "both" as const, ministry: "" };
+    const e = { name: "Picnic", date: "2027-06-05", start: "12:00", end: "11:00", place: "", church: "both" as const, ministry: "", id: "", image: "", text: "", about: "", notes: "", email: "", popup: false };
     expect(checkCalendar({ events: [e] }).map((p) => p.field)).toEqual(["0.place", "0.end"]);
     expect(checkCalendar({ events: [{ ...e, place: "Park", end: "" }] })).toEqual([]);
     expect(checkCalendar({ events: [{ ...e, place: "Park", start: "", end: "13:00" }] }).map((p) => p.field)).toEqual(["0.start"]);
   });
   it("leaves an event without a date out of the preview", () => {
     const d = calendarOf(content), n = d.events.length;
-    d.events.push({ name: "New", date: "", start: "", end: "", place: "", church: "both", ministry: "" });
+    d.events.push({ name: "New", date: "", start: "", end: "", place: "", church: "both", ministry: "", id: "", image: "", text: "", about: "", notes: "", email: "", popup: false });
     expect(applyCalendar(content, d).events).toHaveLength(n);
   });
+  it("asks for a photo and a short text before an event can pop up, and for a real email address", () => {
+    const e = { ...calendarOf(content).events[0]!, popup: true, image: "", text: "", email: "miriam" };
+    expect(checkCalendar({ events: [e] }).map((p) => p.field)).toEqual(["0.text", "0.image", "0.email"]);
+  });
+  it("fills in a calendar saved before events had their own words", () => {
+    const now = calendarOf(content);
+    const old = { events: now.events.map(({ name, date, start, end, place, church, ministry }) => ({ name, start, end, church, ministry, ...(name.startsWith("Carols") ? { date: "2026-12-20", place: "UCC Helsinki" } : { date, place }) })) };
+    expect(applyCalendar(content, calendarSchema.parse(old)).events).toEqual(content.events);
+    // Words the church has removed stay removed.
+    now.events.at(-1)!.text = "";
+    expect(calendarSchema.parse(structuredClone(now))).toEqual(now);
+  });
   it("an empty calendar is fine", () => expect(checkCalendar({ events: [] })).toEqual([]));
+});
+
+describe("announcements", () => {
+  it("changes nothing when nothing is edited", () => {
+    expect(applyAnnouncements(content, announcementsOf(content))).toEqual(content);
+    expect(checkAnnouncements(announcementsOf(content))).toEqual([]);
+  });
+  it("only takes links to the site itself or to https addresses", () => {
+    for (const ok of ["/about/", "/contact/#write", "https://ucc.churchcenter.com/x"]) expect(goodLink(ok), ok).toBe(true);
+    for (const no of ["", "javascript:alert(1)", "//evil.example", "/\\evil.example", "http://x.fi", "www.x.fi"]) expect(goodLink(no), no).toBe(false);
+    const d = announcementsOf(content);
+    d.notices[0]!.links = [{ label: "Sign up", href: "javascript:alert(1)" }];
+    expect(checkAnnouncements(d).map((p) => p.field)).toEqual(["notices.0.links.0.href"]);
+    expect(applyAnnouncements(content, d).announcements.notices[0]!.links).toEqual([]);
+  });
 });
 
 describe("saving and publishing", () => {

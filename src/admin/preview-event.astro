@@ -1,0 +1,19 @@
+---
+/** One event of the calendar's draft: its page, or its pop-up on Home (?popup). */
+import EventPage from "../components/EventPage.astro";
+import HomePage from "../components/HomePage.astro";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { baseSite } from "../lib/site";
+import { calendarOf, hasDate, toEvent } from "./content";
+import { db } from "./request";
+
+const [docs, calendar] = await Promise.all([publishedDocs(db()), getDoc(db(), "calendar")]);
+const draft = calendar?.draft ?? docs.calendar ?? calendarOf(baseSite.content);
+const e = draft.events[Number(Astro.params.n)];
+if (!e || !hasDate(e)) return new Response("This event has no date yet.", { status: 404 });
+Astro.locals.site = await siteWith(db(), { ...docs, calendar: draft });
+// The event as it is in the list, so its address is worked out in the same way.
+const event = Astro.locals.site.content.events[draft.events.filter(hasDate).indexOf(e)] ?? toEvent(e);
+---
+{Astro.url.searchParams.has("popup") ? <HomePage notice={false} popup={event} /> : <EventPage event={event} notice={false} />}

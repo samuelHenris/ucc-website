@@ -1,0 +1,11 @@
+---
+import AnnouncementsPage from "../components/AnnouncementsPage.astro";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { db } from "./request";
+
+// With the drafts of both the notices and the calendar on it.
+const [docs, own, calendar] = await Promise.all([publishedDocs(db()), getDoc(db(), "announcements"), getDoc(db(), "calendar")]);
+Astro.locals.site = await siteWith(db(), { ...docs, ...(own && { announcements: own.draft }), ...(calendar && { calendar: calendar.draft }) });
+---
+<AnnouncementsPage notice={false} />

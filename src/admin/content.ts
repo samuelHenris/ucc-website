@@ -1,6 +1,7 @@
 /** Home and the calendar as the admin edits them, and how the edits go back into the site's content. */
 import { z } from "zod";
 import type { Event, MediaId, SiteContent } from "../content/schema";
+import { content as siteContent } from "../content/site";
 
 export interface FieldProblem { field: string; message: string }
 
@@ -20,14 +21,33 @@ export const homeSchema = z.object({
 });
 export type HomeDraft = z.infer<typeof homeSchema>;
 
-export const calendarSchema = z.object({
-  events: z.array(z.object({
-    name: line(120), date: line(10), start: line(5), end: line(5), place: line(160), church: z.enum(["both", "espoo", "helsinki"]), ministry: line(60),
-    /** Kept from the site's first events; not edited here. */
-    image: photo.optional(), featured: z.boolean().optional(),
-  })).max(300),
+const eventDraft = z.object({
+  /** The end of its page's address; empty for the site's first events. */
+  id: z.string().regex(/^(?:[a-z0-9]{5})?$/),
+  name: line(120), date: line(10), start: line(5), end: line(5), place: line(160), church: z.enum(["both", "espoo", "helsinki"]), ministry: line(60),
+  image: photo, text: line(400),
+  /** Paragraphs, with an empty line between them. */
+  about: line(5000),
+  /** One point per line. */
+  notes: line(800),
+  email: line(120), popup: z.boolean(),
+  /** Kept from the site's first events; not edited here. */
+  featured: z.boolean().optional(), example: z.boolean().optional(),
 });
-export type CalendarDraft = z.infer<typeof calendarSchema>;
+export const calendarSchema = z.object({ events: z.array(z.preprocess(older, eventDraft)).max(300) });
+export type EventDraft = z.infer<typeof eventDraft>;
+export interface CalendarDraft { events: EventDraft[] }
+
+/** A calendar saved before events had their own words: those come from the site's first events, by name. */
+function older(e: unknown): unknown {
+  if (!e || typeof e !== "object" || "text" in e) return e;
+  const was = e as Partial<EventDraft>, first = calendarOf(siteContent).events.find((x) => x.name === was.name);
+  const more = { id: "", image: "", text: "", about: "", notes: "", email: "", popup: false };
+  if (!first) return { ...more, ...was };
+  // Carols was on two dates: the 20th here, the 25th in its announcement.
+  const carols = was.date === "2026-12-20" && first.date === "2026-12-25" ? { date: first.date, place: first.place } : {};
+  return { ...more, ...first, ...was, ...carols };
+}
 
 const slugs = ["espoo", "helsinki"] as const;
 const id = (s: string) => s as MediaId;
@@ -103,18 +123,29 @@ export function checkHome(h: HomeDraft): FieldProblem[] {
 
 export const calendarOf = (c: SiteContent): CalendarDraft => ({
   events: c.events.map((e) => ({
-    name: e.name, date: e.date, start: e.start ?? "", end: e.end ?? "", place: e.place, church: e.church, ministry: e.ministry ?? "",
-    ...(e.image && { image: e.image }), ...(e.featured !== undefined && { featured: e.featured }),
+    id: e.id ?? "", name: e.name, date: e.date, start: e.start ?? "", end: e.end ?? "", place: e.place, church: e.church, ministry: e.ministry ?? "",
+    image: e.image ?? "", text: e.text ?? "", about: e.about?.join("\n\n") ?? "", notes: e.notes?.join("\n") ?? "", email: e.email ?? "", popup: e.popup ?? false,
+    ...(e.featured !== undefined && { featured: e.featured }), ...(e.example !== undefined && { example: e.example }),
   })),
 });
+
+export const split = (s: string, by: RegExp) => s.split(by).map((x) => x.trim()).filter(Boolean);
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export function toEvent(e: EventDraft): Event {
+  const about = split(e.about, /\n\s*\n/), notes = split(e.notes, /\n/);
+  return {
+    name: e.name.trim(), date: e.date, ...(e.start && { start: e.start }), ...(e.end && { end: e.end }), place: e.place.trim(), church: e.church,
+    ...(e.image && { image: id(e.image) }), ...(e.featured !== undefined && { featured: e.featured }), ...(e.ministry && { ministry: e.ministry }),
+    ...(e.id && { id: e.id }), ...(e.text.trim() && { text: e.text.trim() }), ...(about.length && { about }), ...(notes.length && { notes }),
+    ...(EMAIL.test(e.email.trim()) && { email: e.email.trim() }), ...(e.popup && { popup: true }), ...(e.example && { example: true }),
+  };
+}
+export const hasDate = (e: { date: string }) => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && !Number.isNaN(Date.parse(e.date));
 
 export const applyCalendar = (base: SiteContent, d: CalendarDraft): SiteContent => ({
   ...base,
   // The preview of a draft: an event with no date yet has no place in the list.
-  events: d.events.filter((e) => !Number.isNaN(Date.parse(e.date))).map((e): Event => ({
-    name: e.name.trim(), date: e.date, ...(e.start && { start: e.start }), ...(e.end && { end: e.end }), place: e.place.trim(), church: e.church,
-    ...(e.image && { image: id(e.image) }), ...(e.featured !== undefined && { featured: e.featured }), ...(e.ministry && { ministry: e.ministry }),
-  })),
+  events: d.events.filter(hasDate).map(toEvent),
 });
 
 export function checkCalendar(d: CalendarDraft): FieldProblem[] {
@@ -123,11 +154,15 @@ export function checkCalendar(d: CalendarDraft): FieldProblem[] {
     const out: FieldProblem[] = [];
     const say = (bad: boolean, field: string, text: string) => { if (bad) out.push({ field: `${i}.${field}`, message: `${e.name.trim() || `Event ${i + 1}`}: ${text}` }); };
     say(!e.name.trim(), "name", "add a name.");
-    say(!/^\d{4}-\d{2}-\d{2}$/.test(e.date) || Number.isNaN(Date.parse(e.date)), "date", "choose the date.");
+    say(!hasDate(e), "date", "choose the date.");
     say(!e.place.trim(), "place", "add the place.");
     say(!!e.start && !TIME.test(e.start), "start", "the start time should look like 18:00.");
     say(!e.start && !!e.end, "start", "add a start time too.");
     say(!!e.end && (!TIME.test(e.end) || (!!e.start && e.end <= e.start)), "end", "the end time should be after the start.");
+    say(e.popup && !e.text.trim(), "text", "the pop-up needs a short text.");
+    say(e.popup && !e.image, "image", "the pop-up needs a photo.");
+    say(!!e.email.trim() && !EMAIL.test(e.email.trim()), "email", "the email address doesn’t look right.");
+    say(split(e.notes, /\n/).length > 8, "notes", "keep “Good to know” to eight lines.");
     return out;
   });
 }

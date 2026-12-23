@@ -27,6 +27,8 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
   door: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>',
   play: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m10 9 5 3-5 3z"/>',
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>',
+  eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>',
   tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
 } as const;
 export type Icon = keyof typeof ICONS;
@@ -50,6 +52,10 @@ export function textField(o: { id: string; label: string; value: string; set: (v
     o.rows ? h("textarea", { ...props, rows: o.rows }) : h("input", { ...props, type: o.type ?? "text" }),
     o.error ? h("small", { class: "err" }, o.error) : o.hint ? h("small", {}, o.hint) : null);
 }
+/** Both churches, Espoo or Helsinki. */
+export const whoFor = (now: string, set: (k: "both" | "espoo" | "helsinki") => void) =>
+  h("fieldset", { class: "field" }, h("legend", {}, "Who is it for?"), h("div", { class: "who-for" }, ...(["both", "espoo", "helsinki"] as const).map((k) =>
+    h("label", { class: `is-${k}` }, h("input", { type: "radio", name: "church", value: k, checked: now === k, onchange: () => set(k) }), h("span", {}, { both: "Both", espoo: "Espoo", helsinki: "Helsinki" }[k])))));
 export const problemBox = (messages: string[]): Kid =>
   messages.length ? h("div", { class: "problems", tabindex: "-1", role: "alert" }, h("b", {}, "Before this can go on the site:"), h("ul", {}, ...messages.map((m) => h("li", {}, m)))) : null;
 
@@ -210,5 +216,5 @@ export function startEditor<T>(o: EditorOptions<T>) {
       } catch { showState("That did not work. Check the internet connection and try again.", true); }
     });
   }
-  return { form, frame, touch, change, toast, act, refresh, showState, isLive: () => live, isNew: () => !version && !dirty };
+  return { form, frame, save, touch, change, toast, act, refresh, showState, isLive: () => live, isNew: () => !version && !dirty };
 }
