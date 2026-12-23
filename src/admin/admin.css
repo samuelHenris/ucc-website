@@ -536,4 +536,4 @@
 .coming b { color: var(--heading); }
 @media (max-width: 560px) { .see-top .seg { padding: 0 12px; } }
 /* A long page name has a line of its own on a phone. */
-@media (max-width: 560px) { .edit-top h1 { grid-column: 1 / -1; flex-basis: 100%; overflow-wrap: normal; } }
+@media (max-width: 560px) { .edit-top h1 { grid-column: 1 / -1; grid-row: 1; overflow-wrap: normal; } .edit-top .state { grid-row: 2; } .edit-top .acts { grid-row: 2; } }
