@@ -7,6 +7,7 @@ import AdminLayout from "./AdminLayout.astro";
 import ViewSwitch from "./ViewSwitch.astro";
 import { usualOf } from "./church";
 import { blankDraft, copyToNewDate, fromBulletins, songLibrary } from "./draft";
+import { photoList } from "./photo-list";
 import { db, isDate, longDate } from "./request";
 
 const { date } = Astro.params;
@@ -19,9 +20,14 @@ const exampleDates = [...new Set(bulletins.map((b) => b.date))];
 const exampleDate = currentDate(exampleDates, "9999")!;
 const examples = exampleDates.map((d) => fromBulletins(bulletins.filter((b) => b.date === d)));
 const source = before?.draft ?? fromBulletins(bulletins.filter((b) => b.date === exampleDate));
-const usual = usualOf((await loadSite(Astro)).content);
+const { content } = await loadSite(Astro);
+const usual = usualOf(content);
+// The church's own picture shows on days without one; a combined service is at Espoo.
+const pictureOf = (slug: string) => { const { page } = content.churches.find((c) => c.slug === slug)!; return { photo: page.liveImage as string, focus: page.liveFocus ?? "" }; };
 const data = {
   usual,
+  photos: await photoList(db()),
+  pictures: { espoo: pictureOf("espoo"), helsinki: pictureOf("helsinki"), both: pictureOf("espoo") },
   date,
   today: todayInFinland(),
   draft: sunday?.draft ?? copyToNewDate(source, usual),

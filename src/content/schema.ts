@@ -344,6 +344,8 @@ export const bulletinSchema = z.object({
   sermon: z.object({ title: z.string().min(1), passage: z.string().min(1).optional(), preacher: z.string().min(1).optional() }),
   /** That Sunday's own stream. Left out, "Watch live" goes to the usual livestream page. */
   liveUrl: z.url({ protocol: /^https$/ }).optional(),
+  /** The picture behind the top of this bulletin (a photo of the project or one the church added). Left out, the church's "Watch live" picture. */
+  picture: z.object({ photo: z.string().min(1), focus: z.string().optional() }).optional(),
   order: z.array(worshipItem).min(1),
   /** Life Group study questions for the week. */
   questions: z.array(z.string().min(1)).default([]),

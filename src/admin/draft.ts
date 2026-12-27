@@ -23,6 +23,9 @@ const serviceSchema = z.object({
   time: line, place: line, title: line, welcome: line, series: line,
   sermonTitle: line, sermonPassage: line, preacher: line,
   liveUrl: z.string().max(600),
+  /** The picture behind the top, only for this day; empty: the church's usual one. (The same shapes as in content.ts, which is too big to load here.) */
+  picture: z.string().regex(/^[A-Za-z0-9-]{0,60}$/).default(""),
+  pictureFocus: z.string().regex(/^(?:center|\d{1,3}%) \d{1,3}%$/).or(z.literal("")).default(""),
   order: z.array(itemSchema).max(60),
   /** One per line. */
   questions: long, prayer: long,
@@ -45,7 +48,7 @@ const WELCOME = "Welcome to UCC. We are glad you are here.";
 
 export const blankService = (church: Church, usual = USUAL): ServiceDraft => ({
   off: false, ...usual[church], title: "", welcome: WELCOME, series: "",
-  sermonTitle: "", sermonPassage: "", preacher: "", liveUrl: "", order: [], questions: "", prayer: "",
+  sermonTitle: "", sermonPassage: "", preacher: "", liveUrl: "", picture: "", pictureFocus: "", order: [], questions: "", prayer: "",
 });
 
 export const blankDraft = (usual = USUAL): SundayDraft => ({ mode: "separate", services: { espoo: blankService("espoo", usual), helsinki: blankService("helsinki", usual) } });
@@ -61,7 +64,7 @@ const active = (d: SundayDraft): [Church, ServiceDraft][] =>
   (d.mode === "combined" ? (["both"] as const) : (["espoo", "helsinki"] as const)).flatMap((c) => (d.services[c] ? [[c, d.services[c]] as [Church, ServiceDraft]] : []));
 
 /** Nothing typed yet beyond the usual time, place and welcome. */
-export const isUntouched = (s: ServiceDraft) => !s.sermonTitle.trim() && !s.sermonPassage.trim() && !s.preacher.trim() && !s.liveUrl.trim() && s.order.length === 0;
+export const isUntouched = (s: ServiceDraft) => !s.sermonTitle.trim() && !s.sermonPassage.trim() && !s.preacher.trim() && !s.liveUrl.trim() && !s.picture && s.order.length === 0;
 const showing = (d: SundayDraft) => active(d).filter(([, s]) => !s.off && !isUntouched(s));
 
 const orderLine = (s: ServiceDraft, i: OrderItem): Bulletin["order"][number] => {
@@ -89,6 +92,7 @@ export function toBulletins(date: string, d: SundayDraft): Bulletin[] {
       ...(s.preacher.trim() && { preacher: s.preacher.trim() }),
     },
     ...(s.liveUrl.trim() && { liveUrl: s.liveUrl.trim() }),
+    ...(s.picture && { picture: { photo: s.picture, ...(s.pictureFocus && { focus: s.pictureFocus }) } }),
     order: s.order.filter((i) => i.kind === "sermon" || i.title.trim()).map((i) => orderLine(s, i)),
     questions: lines(s.questions),
     prayer: lines(s.prayer),
@@ -123,6 +127,7 @@ export function fromBulletins(list: Bulletin[]): SundayDraft {
     services[b.church] = {
       off: false, time: b.time, place: b.place, title: b.title ?? "", welcome: b.welcome, series: b.series ?? "",
       sermonTitle: b.sermon.title, sermonPassage: b.sermon.passage ?? "", preacher: b.sermon.preacher ?? "", liveUrl: b.liveUrl ?? "",
+      picture: b.picture?.photo ?? "", pictureFocus: b.picture?.focus ?? "",
       order: b.order.map((i) => i.kind === "sermon"
         ? { kind: "sermon", title: "", detail: "", words: "" }
         : { kind: i.kind, title: i.title, detail: i.kind === "song" && i.note === "Song" ? "" : (i.passage ?? i.note ?? ""), words: i.words ?? "" }),
@@ -134,7 +139,7 @@ export function fromBulletins(list: Bulletin[]): SundayDraft {
 
 const freshWeek = (s: ServiceDraft): ServiceDraft => ({
   ...structuredClone(s), off: false, title: "", welcome: WELCOME,
-  sermonTitle: "", sermonPassage: "", preacher: "", liveUrl: "", questions: "", prayer: "",
+  sermonTitle: "", sermonPassage: "", preacher: "", liveUrl: "", picture: "", pictureFocus: "", questions: "", prayer: "",
 });
 
 /** Start a new Sunday from an earlier one: same order, at the usual time and place, but the sermon, stream, questions and prayer are empty. */
@@ -152,9 +157,10 @@ export function copyToNewDate(d: SundayDraft, usual = USUAL): SundayDraft {
   };
 }
 
-/** Fill one church from the other, keeping its own time, place, preacher and stream. */
+/** Fill one church from the other, keeping its own time, place, preacher, stream and picture. */
 export const sameForOther = (from: ServiceDraft, to: ServiceDraft): ServiceDraft => ({
   ...structuredClone(from), off: false, time: to.time, place: to.place, preacher: to.preacher || from.preacher, liveUrl: to.liveUrl,
+  picture: to.picture, pictureFocus: to.pictureFocus,
 });
 
 export const songKey = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();

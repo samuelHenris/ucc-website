@@ -130,6 +130,15 @@ describe("which Sunday shows", () => {
     expect(nextSunday("2026-12-22")).toBe("2026-12-27");
     expect(nextSunday("2026-12-27")).toBe("2026-12-27");
   });
+  it("a day's own picture: kept through publishing, not carried to the next week or the other church", () => {
+    const d = fromBulletins(bulletins.filter((b) => b.date === bulletins[0]!.date)), c = d.mode === "combined" ? "both" : "espoo", s = d.services[c]!;
+    expect(toBulletins("2026-12-13", d)[0]).not.toHaveProperty("picture");
+    s.picture = "candles"; s.pictureFocus = "50% 20%";
+    const out = toBulletins("2026-12-13", d);
+    expect(out[0]!.picture).toEqual({ photo: "candles", focus: "50% 20%" }); expect(fromBulletins(out)).toEqual(d);
+    expect(copyToNewDate(d).services.espoo).toMatchObject({ picture: "", pictureFocus: "" });
+    expect(sameForOther(s, { ...blankService("helsinki"), picture: "jonahNineveh" })).toMatchObject({ picture: "jonahNineveh", pictureFocus: "" });
+  });
   it("is live from a quarter of an hour before until two hours after the start, on Finland's clock", () => {
     expect(finnishTime("2027-01-03", "10:30")).toBe(Date.parse("2027-01-03T10:30:00+02:00"));
     expect(finnishTime("2026-06-14", "16:00")).toBe(Date.parse("2026-06-14T16:00:00+03:00"));

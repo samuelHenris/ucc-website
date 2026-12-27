@@ -19,7 +19,6 @@ export async function siteWith(db: Db, docs: Partial<Docs>): Promise<Site> {
   if (docs.leadership) content = applyLeadership(content, docs.leadership);
   // After Home and the churches: their lists only keep ministries that are on the site.
   if (docs.ministries) content = applyMinistries(content, docs.ministries);
-  if (!Object.keys(docs).length) return { content, media: baseSite.media };
   const added = (await listPhotos(db)).map((p) => [p.id, { alt: p.alt, src: { src: `/media/${p.id}/`, width: p.width, height: p.height, format: "jpg" } }]);
   return { content, media: { ...baseSite.media, ...Object.fromEntries(added) } as Media };
 }

@@ -9,12 +9,12 @@ import { firstName } from "../../admin/leadership";
 import { listedOn } from "../../lib/event-pages";
 import { loadSite } from "../../lib/site";
 import { passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM } from "../../content/bulletin";
-import type { Bulletin } from "../../content/schema";
+import type { Bulletin, MediaId } from "../../content/schema";
 import { content } from "../../content/site";
 import { href } from "../../lib/url";
 import { welcomeTeam } from "../../lib/welcome-team";
 import { getImage } from "astro:assets";
-import { sizedSrc } from "../../content/sized";
+import { sized } from "../../content/sized";
 import { addDays, liveWindow, lookAhead, nextSunday, serviceState, todayInFinland, type Week } from "../../lib/bulletin-weeks";
 
 interface Props { date: string; services: Bulletin[]; past: Week[]; latest: boolean }
@@ -38,12 +38,17 @@ const icons: Record<(typeof tabs)[number][0], string> = {
 const dayMonth = (iso: string) => { const d = new Date(`${iso}T12:00:00`); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 // "Espoo Christian School, Matinkylä" → building large, area small.
 const splitPlace = (p: string) => { const i = p.lastIndexOf(","); return i < 0 ? [p, ""] : [p.slice(0, i), p.slice(i + 1).trim()]; };
-// The church page's Doré engraving, faded into the navy: Ezra for Espoo (and combined services there), Jonah for Helsinki.
-const churchOf = (b: Bulletin) => content.churches.find((c) => c.slug === (b.church === "helsinki" ? "helsinki" : "espoo"))!;
-const art = Object.fromEntries(services.map((b) => {
-  const c = churchOf(b);
-  return [b.church, { src: sizedSrc(c.page.liveImage), focus: c.page.liveFocus ?? "center" }];
-}));
+// 0.38 keeps white words readable (4.5:1) even on a white photo; the engravings and the candles are dark enough for more.
+// The picture faded into the navy: this day's own, or else the church's (Espoo's for a combined service).
+const pictureOf = (b: Bulletin): { photo: MediaId; focus?: string } => {
+  if (b.picture && site.media[b.picture.photo as MediaId]) return { photo: b.picture.photo as MediaId, focus: b.picture.focus };
+  const { page } = site.content.churches.find((c) => c.slug === (b.church === "helsinki" ? "helsinki" : "espoo"))!;
+  return { photo: page.liveImage, focus: page.liveFocus };
+};
+const art = Object.fromEntries(await Promise.all(services.map(async (b) => {
+  const p = pictureOf(b);
+  return [b.church, { src: sized[p.photo]?.src ?? (await getImage({ src: site.media[p.photo].src, width: 1200 })).src, focus: p.focus || "center", strength: sized[p.photo] ? 0.55 : 0.38 }] as const;
+})));
 // The welcome card's faces, up to three.
 const teamOf = (b: Bulletin) => welcomeTeam(site.content, b.church).people;
 const faces = Object.fromEntries(await Promise.all(services.map(async (b) => [b.church, await Promise.all(teamOf(b).slice(0, 3).map(async (p) => ({
@@ -79,7 +84,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
   {services.map((b) => (
     <article class="svc" data-church={b.church} data-state={serviceState(windows[b.church]!)} data-from={windows[b.church]!.from} data-to={windows[b.church]!.to} aria-label={`${churchName[b.church]}, ${longDate(b.date)}`}>
       <header class="top">
-        <div class="art" aria-hidden="true" style={`--art:url("${art[b.church].src}");--focus:${art[b.church].focus}`}></div>
+        <div class="art" aria-hidden="true" style={`--art:url("${art[b.church].src}");--focus:${art[b.church].focus};--strength:${art[b.church].strength}`}></div>
         <div class="col">
           <p class="k">{old ? oldLabel : latest ? dayMonth(b.date) : longDate(b.date)}</p>
           <h1>{b.title ?? "Sunday Service"}</h1>
@@ -437,7 +442,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
   .top { position: relative; isolation: isolate; overflow: hidden; background: var(--navy-deep); color: #fff; padding: clamp(40px, 6vw, 72px) 0 clamp(28px, 4vw, 44px); }
   /* The engraving sits on the right of the text column and fades softly into the navy */
   .art { position: absolute; inset: 0; z-index: -1; max-width: var(--col); margin: 0 auto; }
-  .art::before { content: ""; position: absolute; top: 0; right: 0; width: 72%; height: 100%; background: var(--art) var(--focus) / cover no-repeat; opacity: 0.55; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  .art::before { content: ""; position: absolute; top: 0; right: 0; width: 72%; height: 100%; background: var(--art) var(--focus) / cover no-repeat; opacity: var(--strength); -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
   .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24, 34, 47, 0) 35%, rgba(24, 34, 47, 0.92)); }
   /* On wider screens the column ends before the screen does: fade the right side too */
   @media (min-width: 720px) {

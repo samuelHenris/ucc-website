@@ -3,11 +3,14 @@ import {
   blankService as blankFrom, CHURCH_NAME, isUntouched, parseOrder, sameForOther, songKey,
   type Church, type OrderItem, type Problem, type ServiceDraft, type SundayDraft, type Usual,
 } from "./draft";
+import { book } from "./book";
+import type { PhotoChoice } from "./photos";
 import { seeButtons } from "./see-it";
 import { button, card, h, iconButton, pageData, problemBox, startEditor, textField } from "./ui";
 
 interface Data {
   date: string; today: string; draft: SundayDraft; blank: SundayDraft; usual: Usual; version: number; live: boolean; changed: boolean;
+  photos: PhotoChoice[]; pictures: Record<Church, { photo: string; focus: string }>;
   startedFrom: string | null; songs: Record<string, { title: string; words: string }>;
 }
 const data = pageData<Data>();
@@ -49,6 +52,16 @@ const hasProblem = (f: string) => problems.find((p) => p.church === church && p.
 type TextField = "time" | "place" | "title" | "welcome" | "series" | "sermonTitle" | "sermonPassage" | "preacher" | "liveUrl" | "questions" | "prayer";
 const field = (name: TextField, label: string, o: { hint?: string; rows?: number; type?: string; placeholder?: string } = {}) =>
   textField({ id: name, label, value: svc()[name], set: (v) => { svc()[name] = v; touch(); }, error: hasProblem(name)?.message, max: o.rows ? 8000 : name === "liveUrl" ? 600 : 300, ...o });
+
+const { photo, row } = book({ form, photos: data.photos, problems: () => [], touch, render: () => render() });
+/** The picture behind the top: this day's own, or the church's usual one. */
+function pictureCard() {
+  const s = svc(), usual = data.pictures[church], own = !!s.picture, home = church === "helsinki" ? "helsinki" : "espoo";
+  return card("Picture", row("Behind the top", photo("behind the top of the bulletin", s.picture || usual.photo, "picture", (id) => { s.picture = id; s.pictureFocus = ""; }, {
+    remove: own, focus: { get: () => (s.picture ? s.pictureFocus : usual.focus), set: (v) => { if (v && !s.picture) s.picture = usual.photo; if (s.picture) s.pictureFocus = v; } } }),
+    own ? h("small", {}, "Only for this day. Remove it and the usual picture shows again.")
+      : h("small", {}, "The usual picture. Change it here for this day only, or for every Sunday on the ", h("a", { href: `/admin/church/${home}/#part-watch` }, `${CHURCH_NAME[home]} sheet`), ".")));
+}
 
 const KINDS: [OrderItem["kind"], string][] = [["part", "Part"], ["song", "Song"], ["reading", "Reading"], ["sermon", "Sermon"]];
 const songWords = () => Object.fromEntries(Object.entries(data.songs).map(([k, v]) => [k, v.words]));
@@ -143,12 +156,13 @@ function render() {
       : "",
     draft.mode === "separate"
       ? h("div", { class: "quick" },
-          s.off ? null : button(`Copy everything from ${CHURCH_NAME[other]}`, () => change(`${CHURCH_NAME[church]} now matches ${CHURCH_NAME[other]}. Its own time, place, preacher and stream were kept.`, () => {
+          s.off ? null : button(`Copy everything from ${CHURCH_NAME[other]}`, () => change(`${CHURCH_NAME[church]} now matches ${CHURCH_NAME[other]}. Its own time, place, preacher, stream and picture were kept.`, () => {
             draft.services[church] = sameForOther(draft.services[other] ?? blankService(other), svc());
           }), "btn btn--quiet"),
           h("label", { class: "check" }, h("input", { type: "checkbox", checked: s.off, onchange: (e: Event) => { s.off = (e.target as HTMLInputElement).checked; touch(); render(); } }), `No ${CHURCH_NAME[church]} service this day`))
       : "",
     ...(s.off ? [] : [
+      pictureCard(),
       card("Watch live", field("liveUrl", "This day’s stream link", { type: "url", placeholder: "https://youtube.com/live/…", hint: "Visitors can also watch it again here afterwards. Leave it empty and Watch live goes to the usual livestream page." })),
       card("Sermon", field("sermonTitle", "Title"),
         h("div", { class: "two" }, field("sermonPassage", "Bible passage", { placeholder: "Luke 2:8-20" }), field("preacher", "Preacher")),
