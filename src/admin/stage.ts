@@ -1,4 +1,4 @@
-/** "See on computer" and "See on phone": the real page in the place of the workbook. Point at a part to see its name, click it to go to its row. */
+/** Computer and Phone in the switch: the real page in the place of the workbook. Point at a part to see its name, click it to go to its row. */
 import { button, h } from "./ui";
 
 /** A part of the page that can be clicked: where it is, its name, and what a click does. The first match wins. */
@@ -14,7 +14,7 @@ export function startStage(spots: Spot[], save: () => Promise<unknown>) {
   const src = el.dataset.stage!;
   let phone = false, now: HTMLIFrameElement | null = null, next: HTMLIFrameElement | null = null, y = 0;
   const view = h("div", { class: "stage-view" });
-  const bar = h("div", { class: "stage-bar" }, button("Back to editing", () => open(false), "add"), h("p", {}, "Click any part of the page to change it."), h("a", { href: src, target: "_blank", rel: "noopener" }, "Open in a new tab"));
+  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it."), h("a", { href: src, target: "_blank", rel: "noopener" }, "Open in a new tab"));
   el.append(bar, view);
 
   /** The page keeps its true width and is shown smaller, so it looks as it does on a computer. */
@@ -81,8 +81,13 @@ export function startStage(spots: Spot[], save: () => Promise<unknown>) {
     mark();
     if (on) { scrollTo(0, 0); void save().then(load); } else scrollTo({ top: y, behavior: "instant" });
   }
-  const mark = () => sees.forEach((b) => b.setAttribute("aria-pressed", String(root.classList.contains("seeing") && (b.dataset.see === "phone") === phone)));
-  sees.forEach((b) => b.addEventListener("click", () => { phone = b.dataset.see === "phone"; if (root.classList.contains("seeing")) { mark(); size(); } else open(true); }));
+  const mark = () => sees.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.see === (!root.classList.contains("seeing") ? "edit" : phone ? "phone" : "computer"))));
+  sees.forEach((b) => b.addEventListener("click", () => {
+    const seeing = root.classList.contains("seeing"), to = b.dataset.see;
+    if (to === "edit") { if (seeing) open(false); return; }
+    phone = to === "phone";
+    if (seeing) { mark(); size(); } else open(true);
+  }));
   return {
     /** After saving: show the new version, if the page is open. */
     refresh: () => { if (root.classList.contains("seeing")) load(); },

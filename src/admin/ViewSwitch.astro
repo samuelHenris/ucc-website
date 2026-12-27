@@ -1,0 +1,11 @@
+---
+/** Edit, Computer, Phone: one switch. The filled block slides to where you are. The window in see-it.ts uses a copy of it. */
+const VIEWS = [
+  ["edit", "Edit", '<path d="m4 20 1-4L16.500 4.500l3 3L8 19zM14 7l3 3"/>'],
+  ["computer", "Computer", '<path d="M3 4.500h18v12H3zM9 20h6M12 16.500V20"/>'],
+  ["phone", "Phone", '<rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/>'],
+];
+---
+<div class="switch" role="group" aria-label="Edit, or see the page on a computer or a phone">
+  {VIEWS.map(([to, label, icon]) => <button type="button" data-see={to} aria-pressed={String(to === "edit")}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icon} />{label}</button>)}
+</div>

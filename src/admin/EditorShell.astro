@@ -1,6 +1,7 @@
 ---
 /** The frame of an editing page: title, status, Preview and Publish. "book": a sheet of rows, with the real page behind a button. "month": the page draws its own calendar. */
 import AdminLayout from "./AdminLayout.astro";
+import ViewSwitch from "./ViewSwitch.astro";
 interface Props { title: string; preview: string; data: unknown; layout: "book" | "month" }
 const { title, preview, data, layout } = Astro.props;
 ---
@@ -10,8 +11,7 @@ const { title, preview, data, layout } = Astro.props;
       <h1>{title}</h1>
       <p class="state" data-state role="status"></p>
       <div class="acts">
-        <button type="button" class="link" data-see="computer">See on computer</button>
-        <button type="button" class="link" data-see="phone">See on phone</button>
+        <ViewSwitch />
         <button type="button" class="btn" data-publish>Publish</button>
       </div>
     </div>
