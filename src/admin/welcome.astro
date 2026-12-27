@@ -1,7 +1,8 @@
 ---
 /** The first page after signing in: a view of Helsinki, a verse, the next service, and the pages as pictures. */
 import { getImage } from "astro:assets";
-import { lookAhead, todayInFinland } from "../lib/bulletin-weeks";
+import { loadWeeks } from "virtual:bulletins";
+import { currentDate, lookAhead, todayInFinland } from "../lib/bulletin-weeks";
 import { baseSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { listSundays } from "../server/sundays";
@@ -32,8 +33,9 @@ const events = (calendar?.draft ?? calendarOf(baseSite.content)).events;
 const month = today.slice(0, 7), days = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0)).getUTCDate();
 const lead = (new Date(`${month}-01T12:00:00Z`).getUTCDay() + 6) % 7;
 const monthDays = Array.from({ length: days }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, "0")}`; return { n: i + 1, now: d === today, church: events.find((e) => e.date === d)?.church }; });
-const hasBulletin = !!sunday && toBulletins(next, sunday.draft).length > 0;
-const book = await getImage({ src: media.bibles.src, width: 640 });
+const onSite = currentDate((await loadWeeks()).map((w) => w.date), today);
+// The picture for Sundays: the next bulletin, or while nobody has started it the latest one there is.
+const shown = [next, ...sundays.map((s) => s.date).filter((d) => d < next).sort().reverse()].find((d) => { const s = sundays.find((x) => x.date === d); return !!s && toBulletins(d, s.draft).length > 0; });
 ---
 <AdminLayout title="Welcome" welcome>
   <div class="view" style={`--tall:${view.tall}%`} aria-hidden="true"><img src={big.src} srcset={`${small.src} 1200w, ${big.src} 1920w`} sizes="130vw" alt="" fetchpriority="high" /></div>
@@ -53,7 +55,7 @@ const book = await getImage({ src: media.bibles.src, width: 640 });
       <a class="btn" href={`/admin/service/${next}/`}>{ready.button}</a>
     </section>
     <nav class="hello-pages" aria-label="Pages">
-      <a href="/admin/sundays/"><span class="shot" aria-hidden="true">{hasBulletin ? <iframe src={`/admin/preview/${next}/`} title="" loading="lazy" tabindex="-1" data-w="900"></iframe> : <img src={book.src} alt="" />}</span>Sundays</a>
+      <a href="/admin/sundays/"><span class="shot" aria-hidden="true"><iframe src={shown ? `/admin/preview/${shown}/` : `/admin/preview/${onSite}/?site`} title="" loading="lazy" tabindex="-1" data-w="900"></iframe></span>Sundays</a>
       <a href="/admin/calendar/">
         <span class="shot shot--month" aria-hidden="true"><b>{longDate(today, false).replace(/^\d+ /, "")}</b><span style={`--lead:${lead + 1}`}>{monthDays.map((d) => <i class:list={[d.now && "now", d.church && `is-${d.church}`]}>{d.n}</i>)}</span></span>Calendar
       </a>
