@@ -154,6 +154,8 @@ function render() {
         h("div", { class: "two" }, field("sermonPassage", "Bible passage", { placeholder: "Luke 2:8-20" }), field("preacher", "Preacher")),
         field("series", "Series", { placeholder: "The Gospel of Luke" })),
       orderCard(),
+      card("Visitor card", h("p", { class: "aside" }, "The faces beside “First time at UCC?” are on the church’s sheet: ",
+        ...(church === "both" ? (["espoo", "helsinki"] as const) : [church]).flatMap((c, i) => [i ? " and " : "", h("a", { href: `/admin/church/${c}/#part-greeters` }, CHURCH_NAME[c])]), ".")),
       card("Prayer and questions", field("prayer", "Prayer points", { rows: 4, hint: "One on each line." }), field("questions", "Life Group questions", { rows: 4, hint: "One on each line." })),
       card("Time and place", h("div", { class: "two two--time" }, field("time", "Starts at", { placeholder: "10:30" }), field("place", "Place")),
         h("details", { class: "more", open: opened || !!s.title }, h("summary", {}, "Name and welcome line"),

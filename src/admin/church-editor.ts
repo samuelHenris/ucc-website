@@ -1,12 +1,12 @@
 /** The Espoo and Helsinki editor: every part of the church's page on one sheet. */
 import { book, goBack } from "./book";
-import type { ChurchDraft, Slug } from "./church";
+import type { ChurchDraft, Greeters, Slug } from "./church";
 import type { FieldProblem } from "./content";
 import type { PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
 import { button, h, pageData, startEditor } from "./ui";
 
-const data = pageData<{ slug: Slug; name: string; draft: ChurchDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[]; ministries: { slug: string; name: string; thumb: string }[] }>();
+const data = pageData<{ slug: Slug; name: string; draft: ChurchDraft; version: number; live: boolean; changed: boolean; photos: PhotoChoice[]; ministries: { slug: string; name: string; thumb: string }[]; staff: Greeters }>();
 let draft = data.draft, problems: FieldProblem[] = [];
 
 const ed = startEditor<ChurchDraft>({
@@ -44,7 +44,9 @@ const stage = startStage(SPOTS, ed.save);
 
 /* ---------- the sheet ---------- */
 function render() {
-  const d = draft, step = mover(d.visit), turn = mover(d.ministries), swap = mover(d.team), of = (s: string) => data.ministries.find((m) => m.slug === s);
+  const d = draft, step = mover(d.visit), turn = mover(d.ministries), of = (s: string) => data.ministries.find((m) => m.slug === s);
+  // The staff show until somebody changes something here; from then on the list is the church's own.
+  const team = d.greeters ?? structuredClone(data.staff), keep = () => { d.greeters = team; }, move = mover(team.people), swap = (from: number, to: number) => { keep(); move(from, to); };
   const others = data.ministries.filter((m) => !d.ministries.includes(m.slug));
   const framed = (key: "hero" | "live", f: "heroFocus" | "liveFocus", label: string) => photo(label, d[key], key, (id) => { d[key] = id; }, { focus: { get: () => d[f], set: (v) => { d[f] = v; } } });
   draw([
@@ -65,13 +67,15 @@ function render() {
       wrong("visit"),
       d.visit.length < 5 ? add("Add a step", () => { d.visit.push({ title: "", note: "" }); touch(); render(); focusField(`visit.${d.visit.length - 1}.title`); }) : null),
     section("watch", "Watch live", row("Picture", framed("live", "liveFocus", "beside the livestream")), note("The link to each Sunday’s stream is on that Sunday’s own sheet.")),
-    section("team", "Welcome team",
-      note("On the bulletin, under “First time at UCC?”, so visitors know who to look for. The first three show. Only add people who have said yes. While the list is empty, the church’s staff with a photo show instead."),
-      d.team.length ? table("team", ["", "Photo", "Name", ""], d.team.map((t, i) => ({ drag: { n: i, move: swap }, cells: [String(i + 1),
-        photo(t.name || "new person", t.photo, `team.${i}.photo`, (id) => { t.photo = id; }, { round: true, remove: true, focus: { get: () => t.focus, set: (v) => { t.focus = v; } } }),
-        cell(t, "name", `team.${i}.name`, "Name", { max: 60, placeholder: "First and last name" }),
-        order(i, d.team.length, swap, t.name || "new person", () => change(`Removed ${t.name || "the new person"}.`, () => { d.team.splice(i, 1); }))] }))) : null,
-      d.team.length < 12 ? add("Add a person", () => { d.team.push({ name: "", photo: "", focus: "" }); touch(); render(); focusField(`team.${d.team.length - 1}.name`); }) : null),
+    section("greeters", "Welcome team",
+      note("On the bulletin, under “First time at UCC?”, so visitors know who to look for. The first three show. Only add people who have said yes."),
+      team.people.length ? table("greeters", ["", "Photo", "Name", ""], team.people.map((t, i) => ({ drag: { n: i, move: swap }, cells: [String(i + 1),
+        photo(t.name || "new person", t.photo, `greeters.${i}.photo`, (id) => { t.photo = id; keep(); }, { round: true, remove: true, focus: { get: () => t.focus, set: (v) => { t.focus = v; keep(); } } }),
+        cell(t, "name", `greeters.${i}.name`, "Name", { max: 60, placeholder: "First and last name", then: keep }),
+        order(i, team.people.length, swap, t.name || "new person", () => change(`Removed ${t.name || "the new person"}.`, () => { keep(); team.people.splice(i, 1); }))] }))) : note("Nobody is on the list, so the card shows no faces."),
+      team.people.length < 12 ? add("Add a person", () => { keep(); team.people.push({ name: "", photo: "", focus: "" }); touch(); render(); focusField(`greeters.${team.people.length - 1}.name`); }) : null,
+      team.people.length ? text(team, "note", "greeters.note", "Words under the names", { max: 60, placeholder: "from the welcome team", then: keep }) : null,
+      d.greeters ? note("You have your own list here. ", button("Show the church staff instead", () => change("The church staff show again.", () => { delete d.greeters; }), "link")) : null),
     section("ministries", "Ministries on this page",
       table("ministries", ["", "Ministry", ""], d.ministries.map((s, i) => ({ drag: { n: i, move: turn }, cells: [String(i + 1), h("div", { class: "photo round" }, h("img", { src: of(s)?.thumb ?? "", alt: "" }), h("b", {}, of(s)?.name ?? s)),
         order(i, d.ministries.length, turn, of(s)?.name ?? s, () => change(`${of(s)?.name ?? "It"} taken off this page.`, () => { d.ministries.splice(i, 1); }))] }))),

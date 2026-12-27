@@ -1,14 +1,15 @@
 ---
 import { loadSite } from "../lib/site";
 import { getDoc } from "../server/docs";
-import { churchOf, isSlug } from "./church";
+import { staffTeam } from "../lib/welcome-team";
+import { churchOf, greetersOf, isSlug } from "./church";
 import EditorShell from "./EditorShell.astro";
 import { photoList } from "./photo-list";
 import { db } from "./request";
 
 const { slug } = Astro.params;
 if (!isSlug(slug)) return Astro.redirect("/admin/");
-const [doc, photos, { content }] = await Promise.all([getDoc(db(), slug), photoList(db()), loadSite(Astro)]);
+const [doc, photos, { content }] = await Promise.all([getDoc(db(), slug), photoList(db(), "last"), loadSite(Astro)]);
 const name = slug === "espoo" ? "Espoo" : "Helsinki";
 const here = content.ministryPages.filter((m) => m.church === "both" || m.church === slug), draft = doc?.draft ?? churchOf(content, slug);
 const data = {
@@ -16,7 +17,7 @@ const data = {
   // A ministry that has left the site leaves this list too.
   draft: { ...draft, ministries: draft.ministries.filter((s) => here.some((m) => m.slug === s)) },
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
-  photos,
+  photos, staff: greetersOf(staffTeam(content, slug)),
   ministries: here.map((m) => ({ slug: m.slug, name: m.name, thumb: photos.find((p) => p.id === m.image)?.thumb ?? "" })),
 };
 ---

@@ -477,7 +477,7 @@ describe("bulletin welcome card", () => {
     expect(top).toContain("data-welcome-hide");
     expect(top).toContain("New here? Say hello");
     // No made-up welcome team: until real names are given, the staff show, and as staff.
-    expect(top).toMatch(/Shaun, Daniel and Miriam\s*<br[^>]*>\s*from the church staff/);
+    expect(top).toMatch(/Daniel, Miriam and Shaun\s*<br[^>]*>\s*from the church staff/);
     expect(top).not.toContain("welcome team");
     // Past bulletins are an archive: no welcome card there.
     expect(pages.get("bulletin/2026-12-06/index.html") ?? "").not.toContain("First time at UCC?");

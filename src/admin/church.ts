@@ -1,6 +1,7 @@
 /** A church's own page as the admin edits it. Its service time and address are set here once, for the whole site. */
 import { z } from "zod";
 import type { MediaId, SiteContent } from "../content/schema";
+import type { WelcomeTeam } from "../lib/welcome-team";
 import { withServiceTimes } from "../lib/site-times";
 import { focus, line, photo, type FieldProblem } from "./content";
 import type { Usual } from "./draft";
@@ -20,10 +21,12 @@ export const churchSchema = z.object({
   visitPhoto: photo, visit: z.array(z.object({ title: line(90), note: line(160) })).max(5),
   live: photo, liveFocus: focus,
   ministries: z.array(z.string().regex(/^[a-z0-9-]{1,60}$/)).max(40),
-  /** The welcome team, for the bulletin. */
-  team: z.array(z.object({ name: line(60), photo, focus })).max(12).default([]),
+  /** The faces on the bulletin's visitor card. Left out until somebody changes them: the staff show, and follow the Senior Pastor sheet. */
+  greeters: z.object({ note: line(60), people: z.array(z.object({ name: line(60), photo, focus })).max(12) }).optional(),
 });
 export type ChurchDraft = z.infer<typeof churchSchema>;
+export type Greeters = NonNullable<ChurchDraft["greeters"]>;
+export const greetersOf = (t: WelcomeTeam): Greeters => ({ note: t.note, people: t.people.map((p) => ({ name: p.name, photo: p.photo ?? "", focus: p.focus ?? "" })) });
 
 const find = (c: SiteContent, slug: Slug) => c.churches.find((x) => x.slug === slug)!;
 const id = (s: string) => s as MediaId;
@@ -38,7 +41,7 @@ export function churchOf(c: SiteContent, slug: Slug): ChurchDraft {
     aboutLine: p.aboutLine, lead: p.lead, about: x.about.join("\n\n"),
     visitPhoto: p.visitImage, visit: p.visit.map(({ title, note }) => ({ title, note })),
     live: p.liveImage, liveFocus: p.liveFocus ?? "", ministries: [...x.ministries],
-    team: (x.welcomeTeam ?? []).map((t) => ({ name: t.name, photo: t.photo ?? "", focus: t.focus ?? "" })),
+    ...(x.welcomeTeam && { greeters: greetersOf(x.welcomeTeam) }),
   };
 }
 
@@ -63,7 +66,7 @@ export function applyChurch(base: SiteContent, slug: Slug, d: ChurchDraft): Site
   p.liveImage = id(d.live);
   if (d.liveFocus) p.liveFocus = d.liveFocus; else delete p.liveFocus;
   x.ministries = [...d.ministries];
-  if (d.team.length) x.welcomeTeam = d.team.map((t) => ({ name: t.name.trim(), ...(t.photo && { photo: id(t.photo) }), ...(t.photo && t.focus && { focus: t.focus }) }));
+  if (d.greeters) x.welcomeTeam = { note: d.greeters.note.trim(), people: d.greeters.people.map((t) => ({ name: t.name.trim(), ...(t.photo && { photo: id(t.photo) }), ...(t.photo && t.focus && { focus: t.focus }) })) };
   else delete x.welcomeTeam;
   // The menu names the time too: "UCC Espoo, 10:30".
   for (const m of c.site.menu) for (const l of m.children ?? []) if (l.href === `/${slug}/`) l.label = withServiceTimes(l.label, c);
@@ -88,7 +91,7 @@ export function checkChurch(d: ChurchDraft): FieldProblem[] {
   d.visit.forEach((v, i) => need(v.title.trim(), `visit.${i}.title`, `First visit: step ${i + 1} needs its first line.`));
   need(d.live, "live", "Watch live: choose a picture.");
   need(d.ministries.length, "ministries", "Ministries: choose at least one.");
-  d.team.forEach((t, i) => need(t.name.trim(), `team.${i}.name`, `Welcome team: person ${i + 1} needs a name.`));
+  d.greeters?.people.forEach((t, i) => need(t.name.trim(), `greeters.${i}.name`, `Welcome team: person ${i + 1} needs a name.`));
   return out;
 }
 

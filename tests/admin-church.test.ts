@@ -4,6 +4,7 @@ import { applyHome, homeOf } from "../src/admin/content";
 import { copyToNewDate, fromBulletins, USUAL } from "../src/admin/draft";
 import { bulletins } from "../src/content/bulletin";
 import { content } from "../src/content/site";
+import { welcomeTeam } from "../src/lib/welcome-team";
 import { withServiceTimes } from "../src/lib/site-times";
 
 const espoo = (c = content) => c.churches.find((x) => x.slug === "espoo")!;
@@ -40,14 +41,18 @@ describe("the church pages as the admin edits them", () => {
     const d = churchOf(content, "espoo"); d.hero = "up-abc123";
     expect(espoo(applyChurch(content, "espoo", d)).page.heroCredit).toBeUndefined();
   });
-  it("the welcome team: real names with an optional photo; an empty list leaves no trace", () => {
-    const { team: _, ...old } = churchOf(content, "espoo");
-    expect(churchSchema.parse(old).team).toEqual([]);
-    const d = churchOf(content, "espoo"); d.team = [{ name: " Test Person ", photo: "up-abc123", focus: "50% 20%" }, { name: "Second", photo: "", focus: "10% 10%" }];
+  it("the welcome team: the staff until the church makes its own list, which may also be empty", () => {
+    const names = (c: typeof content, x: "espoo" | "helsinki" | "both") => welcomeTeam(c, x).people.map((p) => p.name);
+    expect(names(content, "espoo")).toEqual(["Daniel Ottoson", "Shaun Rossi"]); expect(names(content, "helsinki")).toEqual(["Miriam Brown", "Shaun Rossi"]);
+    expect(names(content, "both")).toEqual(["Daniel Ottoson", "Miriam Brown", "Shaun Rossi"]); expect(welcomeTeam(content, "both").note).toBe("from the church staff");
+    const d = churchOf(content, "espoo"); expect(d.greeters).toBeUndefined();
+    d.greeters = { note: " from the welcome team ", people: [{ name: " Test Person ", photo: "up-abc123", focus: "50% 20%" }, { name: "Second", photo: "", focus: "10% 10%" }] };
     const c = applyChurch(content, "espoo", d);
-    expect(espoo(c).welcomeTeam).toEqual([{ name: "Test Person", photo: "up-abc123", focus: "50% 20%" }, { name: "Second" }]);
-    d.team[1]!.name = " "; expect(checkChurch(d).map((p) => p.field)).toEqual(["team.1.name"]);
-    d.team = []; expect(espoo(applyChurch(c, "espoo", d)).welcomeTeam).toBeUndefined();
+    expect(welcomeTeam(c, "espoo")).toEqual({ note: "from the welcome team", people: [{ name: "Test Person", photo: "up-abc123", focus: "50% 20%" }, { name: "Second" }] });
+    expect(names(c, "helsinki")).toEqual(["Miriam Brown", "Shaun Rossi"]); expect(welcomeTeam(c, "both").note).toBe("from Espoo and Helsinki");
+    d.greeters.people[1]!.name = " "; expect(checkChurch(d).map((p) => p.field)).toEqual(["greeters.1.name"]);
+    d.greeters.people = []; expect(names(applyChurch(content, "espoo", d), "espoo")).toEqual([]);
+    delete d.greeters; expect(names(applyChurch(c, "espoo", d), "espoo")).toEqual(["Daniel Ottoson", "Shaun Rossi"]);
   });
   it("says what is missing", () => {
     const d = churchOf(content, "helsinki"); d.time = ""; d.visit = [{ title: "", note: "" }]; d.ministries = [];

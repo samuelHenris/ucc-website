@@ -6,7 +6,7 @@ import { leadershipOf } from "./leadership";
 import { photoList } from "./photo-list";
 import { db } from "./request";
 
-const [doc, photos, { content }] = await Promise.all([getDoc(db(), "leadership"), photoList(db(), true), loadSite(Astro)]);
+const [doc, photos, { content }] = await Promise.all([getDoc(db(), "leadership"), photoList(db(), "first"), loadSite(Astro)]);
 const data = {
   draft: doc?.draft ?? leadershipOf(baseSite.content),
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,

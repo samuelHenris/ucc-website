@@ -89,8 +89,12 @@ export const churchSchema = z.object({
   }),
   /** Slugs of the ministries in src/content/ministries.ts, in order: shown as round photos, four to a row, each opening its page. */
   ministries: z.array(z.string().min(1)).min(1),
-  /** The faces on the bulletin's "First time at UCC?" card; the first three show. Real people only, with their OK. */
-  welcomeTeam: z.array(z.object({ name: z.string().min(1), photo: mediaIdSchema.optional(), focus: z.string().optional() })).optional(),
+  /** The faces on the bulletin's "First time at UCC?" card; the first three show. Real people only, with their OK. Left out, the church's staff show. */
+  welcomeTeam: z.object({
+    /** Under the names, e.g. "from the welcome team". */
+    note: z.string(),
+    people: z.array(z.object({ name: z.string().min(1), photo: mediaIdSchema.optional(), focus: z.string().optional() })),
+  }).optional(),
   /** Words for the church page itself. */
   page: z.object({
     /** Italic line beside the About header. */
