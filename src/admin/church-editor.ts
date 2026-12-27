@@ -66,7 +66,7 @@ function render() {
       d.visit.length < 5 ? add("Add a step", () => { d.visit.push({ title: "", note: "" }); touch(); render(); focusField(`visit.${d.visit.length - 1}.title`); }) : null),
     section("watch", "Watch live", row("Picture", framed("live", "liveFocus", "beside the livestream")), note("The link to each Sunday’s stream is on that Sunday’s own sheet.")),
     section("team", "Welcome team",
-      note("On the bulletin, under “First time at UCC?”, so visitors know who to look for. The first three show. Only add people who have said yes."),
+      note("On the bulletin, under “First time at UCC?”, so visitors know who to look for. The first three show. Only add people who have said yes. While the list is empty, the church’s staff with a photo show instead."),
       d.team.length ? table("team", ["", "Photo", "Name", ""], d.team.map((t, i) => ({ drag: { n: i, move: swap }, cells: [String(i + 1),
         photo(t.name || "new person", t.photo, `team.${i}.photo`, (id) => { t.photo = id; }, { round: true, remove: true, focus: { get: () => t.focus, set: (v) => { t.focus = v; } } }),
         cell(t, "name", `team.${i}.name`, "Name", { max: 60, placeholder: "First and last name" }),

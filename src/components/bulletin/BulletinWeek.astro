@@ -5,6 +5,7 @@
  * (all four stacked if scripts are off). With two services that day, a switch
  * shows Espoo or Helsinki and is remembered for next time.
  */
+import { firstName } from "../../admin/leadership";
 import { listedOn } from "../../lib/event-pages";
 import { loadSite } from "../../lib/site";
 import { passageUrl, PRAYER_FORM, PREVIOUS_SERMONS, VISITOR_FORM } from "../../content/bulletin";
@@ -42,16 +43,23 @@ const art = Object.fromEntries(services.map((b) => {
   const c = churchOf(b);
   return [b.church, { src: sizedSrc(c.page.liveImage), focus: c.page.liveFocus ?? "center" }];
 }));
-// The welcome card's faces: the welcome team of that day's church (both lists for a combined service), up to three.
-const teamOf = (b: Bulletin) => site.content.churches.filter((c) => b.church === "both" || c.slug === b.church).flatMap((c) => c.welcomeTeam ?? []);
+// The welcome card's faces, up to three: the welcome team of that day's church (both lists for a combined service).
+// Until the church has made that list: its staff who have a photo, the ones of this church before the ones of both.
+const welcomers = (b: Bulletin) => site.content.churches.filter((c) => b.church === "both" || c.slug === b.church).flatMap((c) => c.welcomeTeam ?? []);
+const staffOf = (b: Bulletin) => {
+  const own = b.church === "helsinki" ? "Helsinki" : "Espoo", all = site.content.about.leadership.filter((p) => p.image && p.congregation);
+  return (b.church === "both" ? all : [...all.filter((p) => p.congregation === own), ...all.filter((p) => p.congregation === "Espoo and Helsinki")])
+    .slice(0, 3).map((p) => ({ name: p.name, photo: p.image, focus: p.focus }));
+};
+const teamOf = (b: Bulletin) => { const t = welcomers(b); return t.length ? t : staffOf(b); };
 const faces = Object.fromEntries(await Promise.all(services.map(async (b) => [b.church, await Promise.all(teamOf(b).slice(0, 3).map(async (p) => ({
   name: p.name,
-  initial: p.name.trim().charAt(0).toUpperCase(),
+  initial: firstName(p.name).charAt(0).toUpperCase(),
   focus: p.focus,
   src: p.photo && site.media[p.photo] ? (await getImage({ src: site.media[p.photo].src, width: 160 })).src : undefined,
 })))])));
 const namesOf = (b: Bulletin) => {
-  const n = faces[b.church]!.map((f) => f.name.split(" ")[0]);
+  const n = faces[b.church]!.map((f) => firstName(f.name));
   if (teamOf(b).length > 3) return `${n.join(", ")} and others`;
   return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
 };
@@ -119,9 +127,9 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
                   {faces[b.church]!.length > 0 && (
                     <div class="who">
                       <span class="faces" aria-hidden="true">
-                        {faces[b.church]!.map((f) => f.src ? <img src={f.src} alt="" width="40" height="40" loading="lazy" style={f.focus && `object-position:${f.focus}`} /> : <span>{f.initial}</span>)}
+                        {faces[b.church]!.map((f) => f.src ? <img src={f.src} alt={f.name} width="56" height="56" loading="lazy" style={f.focus && `object-position:${f.focus}`} /> : <span>{f.initial}</span>)}
                       </span>
-                      <small>{namesOf(b)}<br />from the welcome team</small>
+                      <small>{namesOf(b)}<br />from the {welcomers(b).length ? "welcome team" : "church staff"}</small>
                     </div>
                   )}
                   <a class="wcta" href={VISITOR_FORM} target="_blank" rel="noopener">Fill in a visitor card<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
@@ -471,7 +479,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
   .wp { margin: 0; font-size: 14.5px; line-height: 1.45; color: #c9d3df; }
   .who { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
   .faces { display: flex; }
-  .faces img, .faces span { width: 40px; height: 40px; margin-left: -8px; border-radius: 50%; border: 2px solid #263343; object-fit: cover; background: #dde3ea; color: var(--navy-deep); display: grid; place-items: center; font: 600 16px/1 var(--font-serif); }
+  .faces img, .faces span { width: 56px; height: 56px; margin-left: -10px; border-radius: 50%; border: 2px solid #263343; object-fit: cover; background: #dde3ea; color: var(--navy-deep); display: grid; place-items: center; font: 600 21px/1 var(--font-serif); }
   .faces > :first-child { margin-left: 0; }
   .who small { font-size: 13.5px; line-height: 1.35; color: #e3e8ee; }
   .wcta { display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 16px; padding: 15px 14px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px; color: #fff; text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; }
