@@ -1,7 +1,7 @@
 ---
 /** The first page after signing in: a view of Helsinki, a verse, the next service, and the pages as pictures. */
 import { getImage } from "astro:assets";
-import { todayInFinland } from "../lib/bulletin-weeks";
+import { lookAhead, todayInFinland } from "../lib/bulletin-weeks";
 import { baseSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { listSundays } from "../server/sundays";
@@ -13,7 +13,7 @@ import { countdown, greeting, isChristmasTime, nextDay, ofTheDay, readiness, ver
 
 const today = todayInFinland();
 const [sundays, calendar] = await Promise.all([listSundays(db()), getDoc(db(), "calendar")]);
-const next = nextDay(sundays.map((s) => s.date), today);
+const next = nextDay(sundays.map((s) => s.date), lookAhead());
 const sunday = sundays.find((s) => s.date === next);
 const ready = readiness(sunday);
 const [verse, ref] = verseOf(today);

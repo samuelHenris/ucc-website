@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { content } from "../src/content/site";
-import { nextSunday, upcomingEvents } from "../src/lib/events";
+import { upcomingEvents } from "../src/lib/events";
 
 describe("upcomingEvents", () => {
   it("returns the next three events from a date, in order", () => {
@@ -12,14 +12,3 @@ describe("upcomingEvents", () => {
     expect(upcomingEvents(content.events, new Date("2026-12-26T08:00:00"), 3)).toEqual([]);
   });
 });
-
-describe("nextSunday", () => {
-  it("finds the coming Sunday from a weekday", () => {
-    expect(nextSunday(new Date("2026-12-09T12:00:00")).toDateString()).toBe(new Date("2026-12-13T00:00:00").toDateString());
-  });
-
-  it("returns the same day when today is Sunday", () => {
-    expect(nextSunday(new Date("2026-12-13T09:00:00")).toDateString()).toBe(new Date("2026-12-13T00:00:00").toDateString());
-  });
-});
-

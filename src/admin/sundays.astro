@@ -1,5 +1,5 @@
 ---
-import { addDays, currentDate, nextSunday, todayInFinland } from "../lib/bulletin-weeks";
+import { addDays, currentDate, lookAhead, nextSunday, todayInFinland } from "../lib/bulletin-weeks";
 import { listSundays, type Sunday } from "../server/sundays";
 import AdminLayout from "./AdminLayout.astro";
 import { toBulletins, CHURCH_NAME } from "./draft";
@@ -13,9 +13,10 @@ const today = todayInFinland();
 const all = await listSundays(db());
 const by = new Map(all.map((s) => [s.date, s]));
 const showing = currentDate(all.filter((s) => s.live).map((s) => s.date), today);
-const first = nextSunday(today);
-const coming = [...new Set([first, addDays(first, 7), addDays(first, 14), ...all.map((s) => s.date).filter((d) => d >= today)])].sort();
-const earlier = all.filter((s) => s.date < today).slice(0, 20);
+const from = lookAhead();
+const first = nextSunday(from);
+const coming = [...new Set([first, addDays(first, 7), addDays(first, 14), ...all.map((s) => s.date).filter((d) => d >= from)])].sort();
+const earlier = all.filter((s) => s.date < from).slice(0, 20);
 const status = (s?: Sunday) =>
   !s ? ["none", "Not started"] : !s.live ? ["draft", "Draft, not on the site"] : s.changed ? ["changed", "On the site, with changes to publish"] : ["live", "On the site"];
 const about = (s?: Sunday) => s ? toBulletins(s.date, s.draft).map((b) => `${CHURCH_NAME[b.church]}: ${b.sermon.title || "no sermon title yet"}`) : [];

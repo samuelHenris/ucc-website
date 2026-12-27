@@ -4,7 +4,7 @@ import {
   type SundayDraft,
 } from "../src/admin/draft";
 import { bulletins } from "../src/content/bulletin";
-import { currentDate, nextSunday, pastWeeks } from "../src/lib/bulletin-weeks";
+import { currentDate, lookAhead, nextSunday, pastWeeks } from "../src/lib/bulletin-weeks";
 
 const draft = (over: Partial<ReturnType<typeof blankService>> = {}): SundayDraft => ({
   mode: "separate",
@@ -129,5 +129,12 @@ describe("which Sunday shows", () => {
   it("finds the coming Sunday, today included", () => {
     expect(nextSunday("2026-12-22")).toBe("2026-12-27");
     expect(nextSunday("2026-12-27")).toBe("2026-12-27");
+  });
+  it("moves on to the next Sunday at 18:00 in Finland, winter and summer", () => {
+    expect(nextSunday(lookAhead(new Date("2026-12-27T17:59:00+02:00")))).toBe("2026-12-27");
+    expect(nextSunday(lookAhead(new Date("2026-12-27T18:00:00+02:00")))).toBe("2027-01-03");
+    expect(nextSunday(lookAhead(new Date("2026-06-14T17:59:00+03:00")))).toBe("2026-06-14");
+    expect(nextSunday(lookAhead(new Date("2026-06-14T18:00:00+03:00")))).toBe("2026-06-21");
+    expect(nextSunday(lookAhead(new Date("2026-12-26T21:00:00+02:00")))).toBe("2026-12-27");
   });
 });

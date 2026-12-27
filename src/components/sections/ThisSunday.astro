@@ -3,14 +3,14 @@ import { url } from "../../lib/url";
 import { Image } from "astro:assets";
 import type { Church } from "../../content/schema";
 import { loadSite } from "../../lib/site";
-import { nextSunday } from "../../lib/events";
+import { lookAhead, nextSunday } from "../../lib/bulletin-weeks";
 import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
 const { church } = Astro.props;
 const { content, media } = await loadSite(Astro);
 const photo = media[church.page.liveImage];
-const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(nextSunday(new Date()));
+const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${nextSunday(lookAhead())}T12:00:00Z`));
 const live = content.site.liveUrl;
 const bulletin = url(content.site.bulletinUrl);
 ---

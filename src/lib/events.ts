@@ -10,11 +10,3 @@ export function upcomingEvents(events: Event[], today: Date, n: number): Event[]
     .sort((a, b) => (a.date + (a.start ?? "")).localeCompare(b.date + (b.start ?? "")))
     .slice(0, n);
 }
-
-/** The coming Sunday at midnight; today if today is Sunday. */
-export function nextSunday(today: Date): Date {
-  const d = startOfDay(today);
-  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
-  return d;
-}
-

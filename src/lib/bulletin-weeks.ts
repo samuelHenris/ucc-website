@@ -6,6 +6,9 @@ export interface Week { date: string; churches: Bulletin["church"][] }
 export const todayInFinland = (now = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
+/** The day to look ahead from: at 18:00, when the day's services are over, it is already tomorrow. */
+export const lookAhead = (now = new Date()) => todayInFinland(new Date(now.getTime() + 6 * 36e5));
+
 /** The bulletin to show now: today's or the next one coming, otherwise the newest. */
 export function currentDate(dates: string[], today: string): string | undefined {
   const sorted = [...dates].sort();
