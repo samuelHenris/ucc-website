@@ -40,6 +40,15 @@ describe("the church pages as the admin edits them", () => {
     const d = churchOf(content, "espoo"); d.hero = "up-abc123";
     expect(espoo(applyChurch(content, "espoo", d)).page.heroCredit).toBeUndefined();
   });
+  it("the welcome team: real names with an optional photo; an empty list leaves no trace", () => {
+    const { team: _, ...old } = churchOf(content, "espoo");
+    expect(churchSchema.parse(old).team).toEqual([]);
+    const d = churchOf(content, "espoo"); d.team = [{ name: " Test Person ", photo: "up-abc123", focus: "50% 20%" }, { name: "Second", photo: "", focus: "10% 10%" }];
+    const c = applyChurch(content, "espoo", d);
+    expect(espoo(c).welcomeTeam).toEqual([{ name: "Test Person", photo: "up-abc123", focus: "50% 20%" }, { name: "Second" }]);
+    d.team[1]!.name = " "; expect(checkChurch(d).map((p) => p.field)).toEqual(["team.1.name"]);
+    d.team = []; expect(espoo(applyChurch(c, "espoo", d)).welcomeTeam).toBeUndefined();
+  });
   it("says what is missing", () => {
     const d = churchOf(content, "helsinki"); d.time = ""; d.visit = [{ title: "", note: "" }]; d.ministries = [];
     expect(checkChurch(d).map((p) => p.field)).toEqual(["time", "visit", "visit.0.title", "ministries"]);

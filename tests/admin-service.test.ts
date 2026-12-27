@@ -4,7 +4,7 @@ import {
   type SundayDraft,
 } from "../src/admin/draft";
 import { bulletins } from "../src/content/bulletin";
-import { currentDate, lookAhead, nextSunday, pastWeeks } from "../src/lib/bulletin-weeks";
+import { currentDate, finnishTime, liveWindow, lookAhead, nextSunday, pastWeeks, serviceState } from "../src/lib/bulletin-weeks";
 
 const draft = (over: Partial<ReturnType<typeof blankService>> = {}): SundayDraft => ({
   mode: "separate",
@@ -129,6 +129,12 @@ describe("which Sunday shows", () => {
   it("finds the coming Sunday, today included", () => {
     expect(nextSunday("2026-12-22")).toBe("2026-12-27");
     expect(nextSunday("2026-12-27")).toBe("2026-12-27");
+  });
+  it("is live from a quarter of an hour before until two hours after the start, on Finland's clock", () => {
+    expect(finnishTime("2027-01-03", "10:30")).toBe(Date.parse("2027-01-03T10:30:00+02:00"));
+    expect(finnishTime("2026-06-14", "16:00")).toBe(Date.parse("2026-06-14T16:00:00+03:00"));
+    const at = (t: string) => serviceState(liveWindow("2027-01-03", "10:30"), Date.parse(`2027-01-03T${t}:00+02:00`));
+    expect(["10:14", "10:15", "12:29", "12:30"].map(at)).toEqual(["before", "live", "live", "over"]);
   });
   it("moves on to the next Sunday at 18:00 in Finland, winter and summer", () => {
     expect(nextSunday(lookAhead(new Date("2026-12-27T17:59:00+02:00")))).toBe("2026-12-27");

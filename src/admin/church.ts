@@ -20,6 +20,8 @@ export const churchSchema = z.object({
   visitPhoto: photo, visit: z.array(z.object({ title: line(90), note: line(160) })).max(5),
   live: photo, liveFocus: focus,
   ministries: z.array(z.string().regex(/^[a-z0-9-]{1,60}$/)).max(40),
+  /** The welcome team, for the bulletin. */
+  team: z.array(z.object({ name: line(60), photo, focus })).max(12).default([]),
 });
 export type ChurchDraft = z.infer<typeof churchSchema>;
 
@@ -36,6 +38,7 @@ export function churchOf(c: SiteContent, slug: Slug): ChurchDraft {
     aboutLine: p.aboutLine, lead: p.lead, about: x.about.join("\n\n"),
     visitPhoto: p.visitImage, visit: p.visit.map(({ title, note }) => ({ title, note })),
     live: p.liveImage, liveFocus: p.liveFocus ?? "", ministries: [...x.ministries],
+    team: (x.welcomeTeam ?? []).map((t) => ({ name: t.name, photo: t.photo ?? "", focus: t.focus ?? "" })),
   };
 }
 
@@ -60,6 +63,8 @@ export function applyChurch(base: SiteContent, slug: Slug, d: ChurchDraft): Site
   p.liveImage = id(d.live);
   if (d.liveFocus) p.liveFocus = d.liveFocus; else delete p.liveFocus;
   x.ministries = [...d.ministries];
+  if (d.team.length) x.welcomeTeam = d.team.map((t) => ({ name: t.name.trim(), ...(t.photo && { photo: id(t.photo) }), ...(t.photo && t.focus && { focus: t.focus }) }));
+  else delete x.welcomeTeam;
   // The menu names the time too: "UCC Espoo, 10:30".
   for (const m of c.site.menu) for (const l of m.children ?? []) if (l.href === `/${slug}/`) l.label = withServiceTimes(l.label, c);
   return c;
@@ -83,6 +88,7 @@ export function checkChurch(d: ChurchDraft): FieldProblem[] {
   d.visit.forEach((v, i) => need(v.title.trim(), `visit.${i}.title`, `First visit: step ${i + 1} needs its first line.`));
   need(d.live, "live", "Watch live: choose a picture.");
   need(d.ministries.length, "ministries", "Ministries: choose at least one.");
+  d.team.forEach((t, i) => need(t.name.trim(), `team.${i}.name`, `Welcome team: person ${i + 1} needs a name.`));
   return out;
 }
 

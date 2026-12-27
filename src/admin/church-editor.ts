@@ -44,7 +44,7 @@ const stage = startStage(SPOTS, ed.save);
 
 /* ---------- the sheet ---------- */
 function render() {
-  const d = draft, step = mover(d.visit), turn = mover(d.ministries), of = (s: string) => data.ministries.find((m) => m.slug === s);
+  const d = draft, step = mover(d.visit), turn = mover(d.ministries), swap = mover(d.team), of = (s: string) => data.ministries.find((m) => m.slug === s);
   const others = data.ministries.filter((m) => !d.ministries.includes(m.slug));
   const framed = (key: "hero" | "live", f: "heroFocus" | "liveFocus", label: string) => photo(label, d[key], key, (id) => { d[key] = id; }, { focus: { get: () => d[f], set: (v) => { d[f] = v; } } });
   draw([
@@ -65,6 +65,13 @@ function render() {
       wrong("visit"),
       d.visit.length < 5 ? add("Add a step", () => { d.visit.push({ title: "", note: "" }); touch(); render(); focusField(`visit.${d.visit.length - 1}.title`); }) : null),
     section("watch", "Watch live", row("Picture", framed("live", "liveFocus", "beside the livestream")), note("The link to each Sunday’s stream is on that Sunday’s own sheet.")),
+    section("team", "Welcome team",
+      note("On the bulletin, under “First time at UCC?”, so visitors know who to look for. The first three show. Only add people who have said yes."),
+      d.team.length ? table("team", ["", "Photo", "Name", ""], d.team.map((t, i) => ({ drag: { n: i, move: swap }, cells: [String(i + 1),
+        photo(t.name || "new person", t.photo, `team.${i}.photo`, (id) => { t.photo = id; }, { round: true, remove: true, focus: { get: () => t.focus, set: (v) => { t.focus = v; } } }),
+        cell(t, "name", `team.${i}.name`, "Name", { max: 60, placeholder: "First and last name" }),
+        order(i, d.team.length, swap, t.name || "new person", () => change(`Removed ${t.name || "the new person"}.`, () => { d.team.splice(i, 1); }))] }))) : null,
+      d.team.length < 12 ? add("Add a person", () => { d.team.push({ name: "", photo: "", focus: "" }); touch(); render(); focusField(`team.${d.team.length - 1}.name`); }) : null),
     section("ministries", "Ministries on this page",
       table("ministries", ["", "Ministry", ""], d.ministries.map((s, i) => ({ drag: { n: i, move: turn }, cells: [String(i + 1), h("div", { class: "photo round" }, h("img", { src: of(s)?.thumb ?? "", alt: "" }), h("b", {}, of(s)?.name ?? s)),
         order(i, d.ministries.length, turn, of(s)?.name ?? s, () => change(`${of(s)?.name ?? "It"} taken off this page.`, () => { d.ministries.splice(i, 1); }))] }))),

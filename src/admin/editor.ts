@@ -149,7 +149,7 @@ function render() {
           h("label", { class: "check" }, h("input", { type: "checkbox", checked: s.off, onchange: (e: Event) => { s.off = (e.target as HTMLInputElement).checked; touch(); render(); } }), `No ${CHURCH_NAME[church]} service this day`))
       : "",
     ...(s.off ? [] : [
-      card("Watch live", field("liveUrl", "This day’s stream link", { type: "url", placeholder: "https://youtube.com/live/…", hint: "Leave it empty and Watch live goes to the usual livestream page." })),
+      card("Watch live", field("liveUrl", "This day’s stream link", { type: "url", placeholder: "https://youtube.com/live/…", hint: "Visitors can also watch it again here afterwards. Leave it empty and Watch live goes to the usual livestream page." })),
       card("Sermon", field("sermonTitle", "Title"),
         h("div", { class: "two" }, field("sermonPassage", "Bible passage", { placeholder: "Luke 2:8-20" }), field("preacher", "Preacher")),
         field("series", "Series", { placeholder: "The Gospel of Luke" })),
