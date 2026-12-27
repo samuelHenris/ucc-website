@@ -1,15 +1,14 @@
 ---
 import { getImage } from "astro:assets";
-import { ministries } from "../content/ministries";
 import { todayInFinland } from "../lib/bulletin-weeks";
-import { baseSite } from "../lib/site";
+import { baseSite, loadSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { calendarOf } from "./content";
 import EditorShell from "./EditorShell.astro";
 import { photoList } from "./photo-list";
 import { db } from "./request";
 
-const doc = await getDoc(db(), "calendar");
+const [doc, { content }] = await Promise.all([getDoc(db(), "calendar"), loadSite(Astro)]);
 // A picture for each month, like a wall calendar.
 const MONTHS = ["whiteDoors", "letterWriter", "stainedGlass", "landscape", "toolonlahtiStill", "courtyard", "baptismDay", "gleaners", "lifegroup", "toolonlahti", "candles", "advent"] as const;
 const data = {
@@ -20,7 +19,7 @@ const data = {
   photos: await photoList(db()),
   // Their pages have an address without an id.
   first: baseSite.content.events.map((e) => e.name),
-  ministries: ministries.map((m) => ({ slug: m.slug, name: m.name })),
+  ministries: content.ministryPages.map((m) => ({ slug: m.slug, name: m.name })),
 };
 ---
 <EditorShell title="Calendar" layout="month" preview="/admin/preview/home/#events" data={data}>

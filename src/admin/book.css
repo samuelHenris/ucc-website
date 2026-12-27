@@ -31,7 +31,7 @@
 .switch::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% / 3); background: var(--accent); transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
 .switch:has([data-see="computer"][aria-pressed="true"])::before { transform: translateX(100%); }
 .switch:has([data-see="phone"][aria-pressed="true"])::before { transform: translateX(200%); }
-.switch button { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 18px; border: 0; background: none; color: var(--heading); font-weight: 700; line-height: 1.2; transition: color 0.2s, background-color 0.15s; }
+.switch button { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 13px; border: 0; background: none; color: var(--heading); font-weight: 700; line-height: 1.2; transition: color 0.2s, background-color 0.15s; }
 .switch button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .switch button[aria-pressed="true"] { color: var(--on-accent); }
 .switch svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -303,3 +303,10 @@ section.danger { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 }
 :root[data-theme="dark"] .book :is(.err, .state.bad) { color: #ff9c94; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .book :is(.err, .state.bad) { color: #ff9c94; } }
+
+/* Ministries: names that open their own sheet */
+.open-it { min-height: 0 !important; font-weight: 700; text-align: left; }
+.tag { display: block; padding: 0 14px 10px; } td p:has(+ .tag) { padding-bottom: 2px !important; }
+/* The top line stays one line: a long status wraps, a very long name is cut */
+@media (min-width: 1100px) { .edit-top { flex-wrap: nowrap; } .edit-top h1 { flex-shrink: 0.001; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .edit-top .state { flex: 0 100 auto; min-width: 112px; line-height: 1.25; } .edit-top :is(.acts, .back) { flex: none; } }
+@media (min-width: 1100px) and (max-width: 1500px) { .edit-top .back:not([hidden]) + h1 { font-size: 29px; } }

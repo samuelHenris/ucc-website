@@ -11,10 +11,12 @@ const STYLE = `
 
 export function startStage(spots: Spot[], save: () => Promise<unknown>) {
   const root = document.querySelector<HTMLElement>("[data-editor]")!, el = root.querySelector<HTMLElement>("[data-stage]")!, sees = [...root.querySelectorAll<HTMLButtonElement>("[data-see]")];
-  const src = el.dataset.stage!;
+  // An editor with more than one page changes data-stage, then calls refresh.
+  const src = () => el.dataset.stage!;
   let phone = false, now: HTMLIFrameElement | null = null, next: HTMLIFrameElement | null = null, y = 0;
   const view = h("div", { class: "stage-view" });
-  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it."), h("a", { href: src, target: "_blank", rel: "noopener" }, "Open in a new tab"));
+  const tab = h("a", { href: src(), target: "_blank", rel: "noopener" }, "Open in a new tab");
+  const bar = h("div", { class: "stage-bar" }, h("p", {}, "Click any part of the page to change it."), tab);
   el.append(bar, view);
 
   /** The page keeps its true width and is shown smaller, so it looks as it does on a computer. */
@@ -57,15 +59,18 @@ export function startStage(spots: Spot[], save: () => Promise<unknown>) {
   /** The new version is made ready behind the old one, then takes its place: no blinking. */
   function load() {
     next?.remove();
-    const f = h("iframe", { title: "The page as visitors will see it", src, tabindex: "-1" });
+    tab.href = src();
+    // The same page keeps its place; another page starts at the top.
+    const place = () => (now?.getAttribute("src") === src() ? now.contentWindow?.scrollY ?? 0 : 0);
+    const f = h("iframe", { title: "The page as visitors will see it", src: src(), tabindex: "-1" });
     next = f;
     f.addEventListener("load", () => {
       if (next !== f || !f.contentDocument?.getElementById("main")) return;
       wire(f);
-      f.contentWindow!.scrollTo({ top: now?.contentWindow?.scrollY ?? 0, behavior: "instant" });
+      f.contentWindow!.scrollTo({ top: place(), behavior: "instant" });
       window.setTimeout(() => {
         if (next !== f) return;
-        f.contentWindow!.scrollTo({ top: now?.contentWindow?.scrollY ?? 0, behavior: "instant" });
+        f.contentWindow!.scrollTo({ top: place(), behavior: "instant" });
         const old = now;
         now = f; next = null;
         f.classList.add("is-on");

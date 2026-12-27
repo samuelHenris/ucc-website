@@ -1,4 +1,5 @@
 import { announcements } from "./announcements";
+import { ministries } from "./ministries";
 import { siteSchema, type SiteContent } from "./schema";
 
 /**
@@ -6,6 +7,7 @@ import { siteSchema, type SiteContent } from "./schema";
  * Phase 2 moves this into the database with the same shape.
  */
 const data: SiteContent = {
+  ministryPages: ministries,
   site: {
     name: "United Community Church",
     tagline: { value: "One family, two congregations", placeholder: true },

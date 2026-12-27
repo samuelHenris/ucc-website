@@ -19,7 +19,7 @@ export const churchSchema = z.object({
   about: line(3000),
   visitPhoto: photo, visit: z.array(z.object({ title: line(90), note: line(160) })).max(5),
   live: photo, liveFocus: focus,
-  ministries: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/)).max(12),
+  ministries: z.array(z.string().regex(/^[a-z0-9-]{1,60}$/)).max(40),
 });
 export type ChurchDraft = z.infer<typeof churchSchema>;
 

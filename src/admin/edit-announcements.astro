@@ -1,5 +1,4 @@
 ---
-import { ministries } from "../content/ministries";
 import { todayInFinland } from "../lib/bulletin-weeks";
 import { listedOn } from "../lib/event-pages";
 import { baseSite, loadSite } from "../lib/site";
@@ -19,7 +18,7 @@ const data = {
   events: listedOn(calendar ? applyCalendar(content, calendar.draft) : content, today, 56).filter((x) => x.page).map((x) => ({ name: x.title, when: x.when, church: x.church })),
   pages: [
     ["Volunteer", "/contact/#write"], ["Contact", "/contact/"], ["Giving", "/giving/"], ["Membership", "/membership/"], ["The bulletin", "/bulletin/"], ["Calendar", "/#events"],
-    ["UCC Espoo", "/espoo/"], ["UCC Helsinki", "/helsinki/"], ["About us", "/about/"], ["What we believe", "/beliefs/"], ...ministries.map((m) => [m.name, `/ministries/${m.slug}/`]),
+    ["UCC Espoo", "/espoo/"], ["UCC Helsinki", "/helsinki/"], ["About us", "/about/"], ["What we believe", "/beliefs/"], ...content.ministryPages.map((m) => [m.name, `/ministries/${m.slug}/`]),
   ],
 };
 ---

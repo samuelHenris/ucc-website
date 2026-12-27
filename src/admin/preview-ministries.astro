@@ -1,0 +1,10 @@
+---
+import MinistriesPage from "../components/MinistriesPage.astro";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { db } from "./request";
+
+const [docs, own] = await Promise.all([publishedDocs(db()), getDoc(db(), "ministries")]);
+Astro.locals.site = await siteWith(db(), { ...docs, ...(own && { ministries: own.draft }) });
+---
+<MinistriesPage notice={false} />

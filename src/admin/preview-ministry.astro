@@ -1,0 +1,16 @@
+---
+/** One ministry of the draft, by its place in the list; also one that is not on the site yet. */
+import MinistryPage from "../components/MinistryPage.astro";
+import { baseSite } from "../lib/site";
+import { getDoc, publishedDocs } from "../server/docs";
+import { siteWith } from "../server/site-live";
+import { ministriesOf } from "./ministries";
+import { db } from "./request";
+
+const [docs, own] = await Promise.all([publishedDocs(db()), getDoc(db(), "ministries")]);
+const draft = own?.draft ?? docs.ministries ?? ministriesOf(baseSite.content), m = draft.items[Number(Astro.params.n)];
+if (!m) return new Response("This ministry is not in the list any more.", { status: 404 });
+m.on = true;
+const site = (Astro.locals.site = await siteWith(db(), { ...docs, ministries: draft }));
+---
+<MinistryPage ministry={site.content.ministryPages[draft.items.filter((x) => x.on).indexOf(m)]!} notice={false} />

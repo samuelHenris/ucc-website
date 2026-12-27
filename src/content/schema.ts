@@ -114,7 +114,42 @@ export const churchSchema = z.object({
 });
 export type Church = z.infer<typeof churchSchema>;
 
+const audience = z.enum(["both", "espoo", "helsinki"]);
+const slug = z.string().regex(/^[a-z0-9-]+$/);
+
+/** One ministry and its own page at /ministries/<slug>/. */
+export const ministrySchema = z.object({
+  slug,
+  name: z.string().min(1),
+  church: audience,
+  /** Photo at the top of its page and in its circle on the church pages. */
+  image: mediaIdSchema,
+  focus: z.string().optional(),
+  /** Short "when", shown under its name on the church pages. */
+  when: z.string().min(1),
+  /** One sentence, shown under its name on the church pages. */
+  short: z.string().min(1),
+  /** Italic line on the right of the hero. */
+  line: z.string().min(1),
+  /** Italic line beside the About header. */
+  aboutLine: z.string().min(1),
+  lead: z.string().min(1),
+  about: z.array(z.string().min(1)).min(1),
+  facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1), note: z.string().optional() })).min(2).max(5),
+  /** The button under the text. */
+  action: z.object({ label: z.string().min(1), href: z.string().min(1) }),
+  /** The staff member who coordinates it: a personId from about.leadership; links to their bio. */
+  coordinator: z.string().min(1).optional(),
+  /** True while the words are examples the church still has to write. */
+  placeholder: z.boolean(),
+  /** The church added it in the admin. */
+  added: z.boolean().optional(),
+});
+export type Ministry = z.infer<typeof ministrySchema>;
+
 export const siteSchema = z.object({
+  /** Every ministry with a page of its own, in the order of the Ministries page. */
+  ministryPages: z.array(ministrySchema),
   site: z.object({
     name: z.string().min(1),
     tagline: placeholder(z.string().min(1)),
@@ -274,36 +309,7 @@ export const siteSchema = z.object({
 });
 export type SiteContent = z.infer<typeof siteSchema>;
 
-const audience = z.enum(["both", "espoo", "helsinki"]);
-const slug = z.string().regex(/^[a-z0-9-]+$/);
 
-/** One ministry and its own page at /ministries/<slug>/. */
-export const ministrySchema = z.object({
-  slug,
-  name: z.string().min(1),
-  church: audience,
-  /** Photo at the top of its page and in its circle on the church pages. */
-  image: mediaIdSchema,
-  focus: z.string().optional(),
-  /** Short "when", shown under its name on the church pages. */
-  when: z.string().min(1),
-  /** One sentence, shown under its name on the church pages. */
-  short: z.string().min(1),
-  /** Italic line on the right of the hero. */
-  line: z.string().min(1),
-  /** Italic line beside the About header. */
-  aboutLine: z.string().min(1),
-  lead: z.string().min(1),
-  about: z.array(z.string().min(1)).min(1),
-  facts: z.array(z.object({ label: z.string().min(1), value: z.string().min(1), note: z.string().optional() })).min(2).max(5),
-  /** The button under the text. */
-  action: z.object({ label: z.string().min(1), href: z.string().min(1) }),
-  /** The staff member who coordinates it: a personId from about.leadership; links to their bio. */
-  coordinator: z.string().min(1).optional(),
-  /** True while the words are examples the church still has to write. */
-  placeholder: z.boolean(),
-});
-export type Ministry = z.infer<typeof ministrySchema>;
 
 const worshipItem = z.object({
   title: z.string().min(1),

@@ -1,7 +1,5 @@
 ---
-import { getImage } from "astro:assets";
-import { ministries } from "../content/ministries";
-import { baseSite, loadSite } from "../lib/site";
+import { loadSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { churchOf, isSlug } from "./church";
 import EditorShell from "./EditorShell.astro";
@@ -12,12 +10,14 @@ const { slug } = Astro.params;
 if (!isSlug(slug)) return Astro.redirect("/admin/");
 const [doc, photos, { content }] = await Promise.all([getDoc(db(), slug), photoList(db()), loadSite(Astro)]);
 const name = slug === "espoo" ? "Espoo" : "Helsinki";
+const here = content.ministryPages.filter((m) => m.church === "both" || m.church === slug), draft = doc?.draft ?? churchOf(content, slug);
 const data = {
   slug, name,
-  draft: doc?.draft ?? churchOf(content, slug),
+  // A ministry that has left the site leaves this list too.
+  draft: { ...draft, ministries: draft.ministries.filter((s) => here.some((m) => m.slug === s)) },
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
   photos,
-  ministries: await Promise.all(ministries.filter((m) => m.church === "both" || m.church === slug).map(async (m) => ({ slug: m.slug, name: m.name, thumb: (await getImage({ src: baseSite.media[m.image].src, width: 320 })).src }))),
+  ministries: here.map((m) => ({ slug: m.slug, name: m.name, thumb: photos.find((p) => p.id === m.image)?.thumb ?? "" })),
 };
 ---
 <EditorShell title={name} layout="book" preview={`/admin/preview/church/${slug}/`} data={data}>

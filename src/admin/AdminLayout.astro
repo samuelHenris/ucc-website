@@ -7,7 +7,7 @@ const { title, bare = false, welcome = false } = Astro.props;
 const path = Astro.url.pathname;
 const MENU = [
   ["Every week", [["/admin/sundays/", "Sundays"], ["/admin/calendar/", "Calendar"], ["/admin/announcements/", "Announcements"]]],
-  ["Pages", [["/admin/home/", "Home"], ["/admin/church/espoo/", "Espoo"], ["/admin/church/helsinki/", "Helsinki"], ["/admin/senior-pastor/", "Senior Pastor"]]],
+  ["Pages", [["/admin/home/", "Home"], ["/admin/church/espoo/", "Espoo"], ["/admin/church/helsinki/", "Helsinki"], ["/admin/ministries/", "Ministries"], ["/admin/senior-pastor/", "Senior Pastor"]]],
 ] as const;
 const here = (to: string) => path === to || (to === "/admin/sundays/" && path.startsWith("/admin/service/"));
 const book = !bare && !welcome;

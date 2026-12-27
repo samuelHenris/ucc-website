@@ -1,19 +1,20 @@
 ---
 import { Image } from "astro:assets";
-import { media } from "../../content/media";
 import type { Church } from "../../content/schema";
-import { ministryBySlug } from "../../content/ministries";
+import { loadSite } from "../../lib/site";
 import { url } from "../../lib/url";
 import SectionHead from "./SectionHead.astro";
 
 interface Props { church: Church }
 const { church } = Astro.props;
+const { content, media } = await loadSite(Astro);
+const ministries = church.ministries.flatMap((s) => content.ministryPages.find((m) => m.slug === s) ?? []);
 const town = church.name.replace("UCC ", "");
 ---
 <section id="ministries" class="section ministries">
   <SectionHead title="Ministries" line={`Through the week in ${town}.`} />
   <ul class="min" role="list">
-    {church.ministries.map(ministryBySlug).map((m) => (
+    {ministries.map((m) => (
       <li>
         <a class="card" href={url(`/ministries/${m.slug}/`)}>
           <div class="round"><Image src={media[m.image].src} alt={media[m.image].alt} widths={[160, 320]} sizes="150px" loading="lazy" /></div>

@@ -263,8 +263,3 @@ const data: Ministry[] = [
 ];
 
 export const ministries = z.array(ministrySchema).parse(data);
-export const ministryBySlug = (slug: string): Ministry => {
-  const m = ministries.find((x) => x.slug === slug);
-  if (!m) throw new Error(`No ministry "${slug}" in src/content/ministries.ts`);
-  return m;
-};

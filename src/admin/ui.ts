@@ -89,7 +89,6 @@ export function startEditor<T>(o: EditorOptions<T>) {
     stateEl.textContent = text ?? (!version ? (o.fresh ?? "Not saved yet") : !live ? "Draft saved, not on the site" : changed ? "Changes saved, not on the site yet" : "On the site");
     stateEl.classList.toggle("bad", bad);
     stateEl.dataset.tone = bad ? "bad" : text ? "busy" : (live && !changed) || (!version && o.fresh) ? "live" : "draft";
-    publishBtn.textContent = live ? "Publish changes" : "Publish";
     publishBtn.disabled = blocked || (!dirty && (live ? !changed : !version && !!o.fresh));
   }
   async function send(action: string): Promise<{ status: number; body: Reply }> {

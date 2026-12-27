@@ -33,6 +33,9 @@ const admin = {
       page("/admin/preview/announcements", "preview-announcements.astro");
       page("/admin/senior-pastor", "edit-leadership.astro");
       page("/admin/preview/senior-pastor", "preview-leadership.astro");
+      page("/admin/ministries", "edit-ministries.astro");
+      page("/admin/preview/ministries", "preview-ministries.astro");
+      page("/admin/preview/ministry/[n]", "preview-ministry.astro");
       page("/admin/preview/event/[n]", "preview-event.astro");
       page("/admin/api/content/[key]", "api-content.ts");
       page("/admin/api/photos", "api-photos.ts");

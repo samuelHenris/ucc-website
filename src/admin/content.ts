@@ -18,7 +18,7 @@ export const homeSchema = z.object({
   mission: line(1000),
   who: z.object({ lead: line(), items: z.array(z.object({ title: line(40), tagline: line(60), heading: line(80), text: line(600) })).length(3) }),
   churches: z.object({ line: line(), espoo: church, helsinki: church }),
-  ministries: z.object({ photo, verse: line(400), ref: line(80), items: z.preprocess(withPages, z.array(z.object({ label: line(40), when: line(40), photo, icon: z.enum(ICON_IDS), /** The page it opens; empty for none. */ href: z.string().regex(/^(?:\/ministries\/[a-z-]{1,40}\/)?$/) })).max(15)) }),
+  ministries: z.object({ photo, verse: line(400), ref: line(80), items: z.preprocess(withPages, z.array(z.object({ label: line(40), when: line(40), photo, icon: z.enum(ICON_IDS), /** The page it opens; empty for none. */ href: z.string().regex(/^(?:\/ministries\/[a-z0-9-]{1,60}\/)?$/) })).max(15)) }),
 });
 export type HomeDraft = z.infer<typeof homeSchema>;
 

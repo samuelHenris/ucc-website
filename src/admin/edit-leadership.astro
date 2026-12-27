@@ -1,19 +1,18 @@
 ---
-import { ministries } from "../content/ministries";
-import { baseSite } from "../lib/site";
+import { baseSite, loadSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import EditorShell from "./EditorShell.astro";
 import { leadershipOf } from "./leadership";
 import { photoList } from "./photo-list";
 import { db } from "./request";
 
-const [doc, photos] = await Promise.all([getDoc(db(), "leadership"), photoList(db(), true)]);
+const [doc, photos, { content }] = await Promise.all([getDoc(db(), "leadership"), photoList(db(), true), loadSite(Astro)]);
 const data = {
   draft: doc?.draft ?? leadershipOf(baseSite.content),
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
   photos,
   /** Who coordinates which ministry. */
-  coordinates: ministries.filter((m) => m.coordinator).map((m) => [m.coordinator, m.name]),
+  coordinates: content.ministryPages.filter((m) => m.coordinator).map((m) => [m.coordinator, m.name]),
 };
 ---
 <EditorShell title="Senior Pastor" layout="book" preview="/admin/preview/senior-pastor/" data={data}>

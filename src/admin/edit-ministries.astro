@@ -1,0 +1,30 @@
+---
+import { personId } from "../lib/person";
+import { baseSite, loadSite, withServiceTimes } from "../lib/site";
+import { getDoc, publishedDocs } from "../server/docs";
+import { homeOf } from "./content";
+import EditorShell from "./EditorShell.astro";
+import { ministriesOf } from "./ministries";
+import { photoList } from "./photo-list";
+import { db } from "./request";
+
+const [doc, home, docs, photos, { content }] = await Promise.all([getDoc(db(), "ministries"), getDoc(db(), "home"), publishedDocs(db()), photoList(db()), loadSite(Astro)]);
+const draft = doc?.draft ?? ministriesOf(baseSite.content);
+// "Espoo 10:30" shows the time the church has now, as it does on the page.
+for (const f of draft.items.flatMap((m) => m.facts)) f.note = withServiceTimes(f.note, content);
+const data = {
+  draft,
+  version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
+  photos,
+  /** Pages that have been on the site: their address stays the same. */
+  fixed: [...baseSite.content.ministryPages.map((m) => m.slug), ...(docs.ministries?.items.map((m) => m.slug) ?? [])],
+  people: content.about.leadership.map((p) => [personId(p), `${p.name}, ${p.role}`]),
+  /** Where each ministry is shown now, besides the list of all ministries. */
+  shown: { Home: content.ministries.items.flatMap((m) => (m.href ? [m.href.split("/")[2]] : [])), ...Object.fromEntries(content.churches.map((c) => [c.name.replace("UCC ", ""), c.ministries])) },
+  /** Circles on Home that open nothing yet. */
+  circles: (home?.draft ?? homeOf(content)).ministries.items.filter((m) => !m.href && m.label.trim()).map(({ label, when, photo }) => ({ label, when, photo })),
+};
+---
+<EditorShell title="Ministries" layout="book" preview="/admin/preview/ministries/" data={data}>
+  <script>import "./ministries-editor";</script>
+</EditorShell>

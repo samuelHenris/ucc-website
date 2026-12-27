@@ -1,19 +1,21 @@
 ---
-import { ministries } from "../content/ministries";
-import { baseSite } from "../lib/site";
+import { baseSite, loadSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { homeOf } from "./content";
 import EditorShell from "./EditorShell.astro";
+import { pageFor } from "./ministries";
 import { photoList } from "./photo-list";
 import { db } from "./request";
 
-const [doc, photos] = await Promise.all([getDoc(db(), "home"), photoList(db())]);
+const [doc, photos, { content }] = await Promise.all([getDoc(db(), "home"), photoList(db()), loadSite(Astro)]);
+const draft = doc?.draft ?? homeOf(baseSite.content);
+for (const m of draft.ministries.items) m.href ||= pageFor(content.ministryPages, m.label);
 const data = {
-  draft: doc?.draft ?? homeOf(baseSite.content),
+  draft,
   version: doc?.version ?? 0, live: doc?.live ?? false, changed: doc?.changed ?? false,
   photos,
   // The ministries that have a page: what their circle starts with when it is added.
-  pages: ministries.map((m) => {
+  pages: content.ministryPages.map((m) => {
     const href = `/ministries/${m.slug}/`, first = baseSite.content.ministries.items.find((x) => x.href === href), when = first?.when ?? m.when.split(",")[0]!;
     return { label: m.name, when: when.length > 24 ? "" : when, photo: first?.image ?? m.image, icon: first?.icon ?? "women", href };
   }),
