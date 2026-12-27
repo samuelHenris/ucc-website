@@ -39,7 +39,6 @@
 .wall .logo { display: none; justify-self: start; margin-bottom: 48px; }
 .login { display: grid; }
 .login h1 { color: var(--white); }
-.login h1 + p { margin-top: 6px; color: #d2dbe6; }
 .login label { margin-top: 16px; font-size: 15px; color: #d2dbe6; }
 .admin .login input[name] { min-height: 46px; padding: 8px 0; border: 0; border-bottom: 1px solid #a9b8c9; border-radius: 0; background: none; color: var(--white); caret-color: var(--white); }
 .admin .login input[name]:focus { outline: 0; border-color: var(--white); box-shadow: 0 1px 0 var(--white); }

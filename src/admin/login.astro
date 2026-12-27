@@ -31,10 +31,7 @@ Astro.cookies.set(WALL, art.id, { path: "/admin/", httpOnly: true, secure: true,
     <div class="wall-form">
       <a class="logo" href="/" aria-label="United Community Church, back to the website"><img src="/logo/logo-white.png" alt="" width="187" height="46" /></a>
       <form class="login" method="post" action="/admin/login/">
-        <div>
-          <h1>Good to see you</h1>
-          <p>Sunday is waiting to be written.</p>
-        </div>
+        <h1>Good to see you</h1>
         {error && <p class="error" role="alert">{error}</p>}
         {/* Not shown: gives password managers a name to save the password under. */}
         <input type="text" name="username" value="UCC admin" autocomplete="username" readonly hidden />
