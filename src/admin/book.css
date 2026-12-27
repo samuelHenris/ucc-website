@@ -310,3 +310,38 @@ section.danger { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 /* The top line stays one line: a long status wraps, a very long name is cut */
 @media (min-width: 1100px) { .edit-top { flex-wrap: nowrap; } .edit-top h1 { flex-shrink: 0.001; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .edit-top .state { flex: 0 100 auto; min-width: 112px; line-height: 1.25; } .edit-top :is(.acts, .back) { flex: none; } }
 @media (min-width: 1100px) and (max-width: 1500px) { .edit-top .back:not([hidden]) + h1 { font-size: 29px; } }
+
+/* Every button on a sheet is a flat block, like the switch at the top; underlined words are only links to other pages. */
+.book { --key: color-mix(in srgb, var(--muted) 17%, var(--page)); }
+.book .form :is(.link:not(.open-it), .aside button, .add, .ev-acts > button:not(.btn), .quick .btn) {
+  display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 34px; padding: 0 12px; border: 0; border-radius: 0; background: var(--key);
+  color: var(--heading) !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, color 0.15s;
+}
+.book .form .acts .icon, .book .form .item .icon { display: inline-grid; place-items: center; width: 34px; height: 34px; margin: 0; padding: 0; border: 0; background: var(--key); color: var(--heading); font-size: 17px !important; transition: background-color 0.15s, color 0.15s; }
+.book .form :is(.link:not(.open-it), .aside button, .add, .ev-acts > button:not(.btn), .quick .btn, .acts .icon, .item .icon):hover:not(:disabled) { background: var(--accent); color: var(--on-accent) !important; }
+.book .form :is(.acts, .item) .icon:disabled { opacity: 1; color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.icon .ic { width: 19px; height: 19px; stroke-width: 1.700; }
+.acts, .photo .acts { gap: 6px; } .picks { gap: 8px; }
+/* Up and down belong together */
+.acts .icon + .icon[aria-label^="Move down"] { margin-left: -5px !important; }
+/* Adding something: a plus in front */
+.book .form .add { min-height: 42px; margin: 14px var(--pad); padding: 0 18px 0 14px; gap: 10px; }
+.book .form .add::before { content: "+"; font: 400 24px/1 var(--font-sans); translate: 0 -1px; }
+.aside button { margin-left: 8px; }
+.book .open-it { color: var(--heading); font-weight: 700; text-decoration: none; } .book .open-it:hover { text-decoration: underline; }
+/* The Sunday sheet: adding buttons and the parts that fold open */
+.book .form .chip, .book .form summary { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 34px; padding: 0 12px; background: var(--key); color: var(--heading); font-size: 15px !important; font-weight: 700 !important; text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.book .form :is(.chip, summary):hover { background: var(--accent); color: var(--on-accent); }
+.book .form summary { list-style: none; } .book .form summary::-webkit-details-marker { display: none; }
+.book .form summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; }
+.book .form details[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.book .form .more:is(details) > summary { margin: 10px var(--pad); border: 0; }
+.item .tools { gap: 1px; } .item .tools .icon:last-child { margin-left: 5px !important; }
+/* People: the photo itself is the button, so names get the room */
+.book .form [data-name="people"] .photo .link[aria-hidden] { display: none; }
+.group-head .acts { padding-right: 0; }
+.book td:has(> .group-head) { padding-right: 0; }
+@media (min-width: 1100px) { .book td > .photo { flex-wrap: nowrap; } }
+.book .form :is(.acts, .item) .icon { flex: none; }
+.book .form .more:is(details) > summary { padding: 0 12px; }
+.book .form [data-name="people"] .photo .link[aria-hidden]:only-child { display: inline-flex; }

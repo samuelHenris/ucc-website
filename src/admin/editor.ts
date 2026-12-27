@@ -4,7 +4,7 @@ import {
   type Church, type OrderItem, type Problem, type ServiceDraft, type SundayDraft, type Usual,
 } from "./draft";
 import { seeButtons } from "./see-it";
-import { button, card, h, pageData, problemBox, startEditor, textField } from "./ui";
+import { button, card, h, iconButton, pageData, problemBox, startEditor, textField } from "./ui";
 
 interface Data {
   date: string; today: string; draft: SundayDraft; blank: SundayDraft; usual: Usual; version: number; live: boolean; changed: boolean;
@@ -84,7 +84,7 @@ function orderRow(it: OrderItem, i: number): HTMLElement {
     h("div", { class: "tools" },
       button("↑", () => move(i - 1), "icon", { "aria-label": `Move ${name} up`, disabled: i === 0, "data-up": true }),
       button("↓", () => move(i + 1), "icon", { "aria-label": `Move ${name} down`, disabled: i === list.length - 1, "data-down": true }),
-      button("✕", () => change(`Removed “${name}”.`, () => list.splice(i, 1)), "icon", { "aria-label": `Remove ${name}` })));
+      iconButton("bin", `Remove ${name}`, () => change(`Removed “${name}”.`, () => list.splice(i, 1)), "Remove")));
 }
 
 function orderCard() {

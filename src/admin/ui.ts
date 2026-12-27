@@ -15,6 +15,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
 }
 export const button = (label: string, onclick: () => void, cls = "link", props: Props = {}) => h("button", { type: "button", class: cls, onclick, ...props }, label);
 const ICONS = {
+  bin: '<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/>',
   bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500a2 2 0 0 0 4 0"/>',
   tick: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
 } as const;
@@ -23,6 +24,12 @@ export function icon(name: Icon) {
   const t = document.createElement("template");
   t.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
   return t.content.firstElementChild as SVGElement;
+}
+/** A small button with only a drawing; its name shows when you point at it. */
+export function iconButton(name: Icon, label: string, onclick: () => void, title = label) {
+  const b = button("", onclick, "icon", { "aria-label": label, title });
+  b.append(icon(name));
+  return b;
 }
 export const card = (title: string, ...kids: Kid[]) => h("section", { class: "card" }, h("h2", {}, title), ...kids);
 /** Boxes grow with their words. Browsers that can't do this by themselves get help. */

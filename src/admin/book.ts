@@ -1,7 +1,7 @@
 /** The workbook: every part of a page on one sheet, as rows (a name, then the words) and tables. */
 import type { FieldProblem } from "./content";
 import { choosePhoto, type PhotoChoice } from "./photos";
-import { button, h, problemBox, textField } from "./ui";
+import { button, h, iconButton, problemBox, textField } from "./ui";
 
 export type TextOptions = { hint?: string; rows?: number; max?: number; type?: string; placeholder?: string; /** Also runs on every letter. */ then?: () => void };
 type Cell = Node | string | null;
@@ -62,7 +62,7 @@ export function book(o: { form: HTMLElement; photos: PhotoChoice[]; problems: ()
   /** The buttons at the end of a row in a list. */
   const order = (n: number, count: number, move: (from: number, to: number) => void, what: string, remove?: () => void, more?: Node) => h("div", { class: "acts" },
     button("↑", () => { move(n, n - 1); back(what, "up"); }, "icon", { disabled: n === 0, "aria-label": `Move up: ${what}` }), button("↓", () => { move(n, n + 1); back(what, "down"); }, "icon", { disabled: n === count - 1, "aria-label": `Move down: ${what}` }),
-    more ?? null, remove ? button("Remove", remove, "link", { "aria-label": `Remove: ${what}` }) : null);
+    more ?? null, remove ? iconButton("bin", `Remove: ${what}`, remove, "Remove") : null);
   /** After moving, the same arrow keeps the focus, unless it has reached the end. */
   function back(what: string, way: "up" | "down") {
     const all = [...form.querySelectorAll<HTMLButtonElement>(".icon")], find = (w: string) => all.find((b) => b.getAttribute("aria-label") === `Move ${w}: ${what}` && !b.disabled);
