@@ -112,8 +112,8 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
                   <div class="wtop">
                     <span class="wic" set:html={helloIcon}></span>
                     <div>
-                      <h2 class="wh" id={`welcome-${b.church}`}><span class="not-over">First time at UCC?</span><span class="at-over">Planning your first visit?</span></h2>
-                      <p class="wp">Fill in a visitor card and we’ll look out for you <span class="not-over">after the service</span><span class="at-over">on Sunday</span>.</p>
+                      <h2 class="wh" id={`welcome-${b.church}`}>First time at UCC?</h2>
+                      <p class="wp">Fill in a visitor card and we’ll look out for you.</p>
                     </div>
                   </div>
                   {faces[b.church]!.length > 0 && (
@@ -452,7 +452,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
   .pl a { color: #fff; text-underline-offset: 3px; }
   .live { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; padding: 14px; border-radius: 999px; background: #fff; color: var(--navy); text-decoration: none; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; }
   .soon { margin: 22px 0 0; font-size: 15px; color: #e3e8ee; }
-  .svc:not([data-state="before"]) .at-before, .svc:not([data-state="live"]) .at-live, .svc:not([data-state="over"]) .at-over, .svc[data-state="over"] .not-over { display: none; }
+  .svc:not([data-state="before"]) .at-before, .svc:not([data-state="live"]) .at-live, .svc:not([data-state="over"]) .at-over { display: none; }
   /* Welcome card under Watch live: folds into a chip once a member hides it */
   .welc { margin-top: 18px; }
   .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s ease, opacity 0.3s ease, visibility 0s; }
