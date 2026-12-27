@@ -83,13 +83,13 @@ function person(x: Place, n: number): Row {
       select(`${at}.church`, `Church of ${name}`, p.church, CHURCHES, (v) => { p.church = v as Person["church"]; }),
       cell(p, "email", `${at}.email`, `Email of ${name}`, { max: 120, placeholder: "Church office" }),
       tick(`f-${at}.about`, `Show ${name} on the About page`, p.about, (v) => { p.about = v; }, !p.photo && !p.about),
-      order(k, list.length, (_, to) => { list.splice(to, 0, ...list.splice(k, 1)); touch(); render(); }, name, undefined,
+      order(k, list.length, (_, to) => { list.splice(to, 0, ...list.splice(k, 1)); touch(); render(); }, name, isBoss ? undefined : () => remove(x),
         button(open ? "Close" : p.bio ? "Bio" : "Add bio", () => { more = open ? "" : p.id; render(); if (!open) focusField(`${at}.bio`); }, "link", { id: `more-${p.id}`, "aria-expanded": String(open), "aria-label": `${open ? "Close" : "Bio, level and more"}: ${name}` }))],
     more: open ? h("div", {},
       text(p, "bio", `${at}.bio`, "Short bio", { rows: 3, max: 2000, hint: isBoss ? "For the card in the leadership list. The full story is above." : "Shown when someone clicks this person." }),
       isBoss ? null : row("Level", select(`${at}.level`, "Level", String(l), draft.levels.map((v, i) => [String(i), v.label || `Level ${i + 1}`] as const), (v) => { draft.levels[l]!.people.splice(k, 1); draft.levels[Number(v)]!.people.push(p); render(); })),
       on ? row("Coordinator", h("p", {}, `Also shown on the ${on} page. A new name, photo or role shows there too.`)) : null,
-      h("div", { class: "acts last" }, button("See the card", () => seeCard(p), "link"), p.photo && !isBoss ? button("Remove photo", () => { p.photo = ""; p.focus = ""; p.about = false; touch(); render(); }, "link") : null, isBoss ? null : button("Remove this person", () => remove(x), "link"))) : null,
+      h("div", { class: "acts last" }, button("See the card", () => seeCard(p), "link"), p.photo && !isBoss ? button("Remove photo", () => { p.photo = ""; p.focus = ""; p.about = false; touch(); render(); }, "link") : null)) : null,
   };
 }
 

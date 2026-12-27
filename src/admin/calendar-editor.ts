@@ -93,7 +93,7 @@ function drawMonth() {
         }, h("button", { type: "button", class: "num", "aria-label": `Add an event on ${long}`, title: "Add an event" }, h("b", {}, String(Number(date.slice(8)))), h("i", { "aria-hidden": "true" }, "+")),
           ...here.map((e) => h("button", {
             type: "button", class: `chip-ev is-${e.church}`, draggable: "true", "aria-pressed": String(e === open), "aria-label": `${e.name || "New event"}, ${long}${e.start ? `, ${e.start}` : ""}, ${WHERE[e.church]}`,
-            onclick: () => select(e), ondragstart: (x: DragEvent) => { dragged = e; x.dataTransfer!.setData("text/plain", e.name); }, ondragend: () => { dragged = null; },
+            onclick: () => select(e), ondragstart: (x: DragEvent) => { dragged = e; x.dataTransfer!.setData("application/x-ucc-row", e.name); }, ondragend: () => { dragged = null; },
           }, e.start || e.popup ? h("small", {}, e.start, e.popup ? icon("bell") : null) : null, h("span", {}, e.name || "New event"))));
         return cell;
       })),

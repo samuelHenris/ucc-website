@@ -79,7 +79,7 @@ export function book(o: { form: HTMLElement; photos: PhotoChoice[]; problems: ()
       const tr = h("tr", { class: `${r.cls ?? ""}${r.more ? " open" : ""}`, ...(drag && {
         ondragover: (e: DragEvent) => { if (dragged?.table === name) { e.preventDefault(); tr.classList.add("over"); } }, ondragleave: () => tr.classList.remove("over"),
         ondrop: (e: DragEvent) => { e.preventDefault(); tr.classList.remove("over"); if (dragged?.table === name && dragged.n !== drag.n) drag.move(dragged.n, drag.n); dragged = null; },
-      }) }, ...r.cells.map((c, i) => h("td", { "data-label": cols[i] || undefined, ...(drag && i === 0 && { class: "grip", draggable: "true", title: "Drag to move", ondragstart: (e: DragEvent) => { dragged = { table: name, n: drag.n }; e.dataTransfer!.setData("text/plain", name); }, ondragend: () => { dragged = null; } }) }, c)));
+      }) }, ...r.cells.map((c, i) => h("td", { "data-label": cols[i] || undefined, ...(drag && i === 0 && { class: "grip", draggable: "true", title: "Drag to move", ondragstart: (e: DragEvent) => { dragged = { table: name, n: drag.n }; e.dataTransfer!.setData("application/x-ucc-row", name); }, ondragend: () => { dragged = null; } }) }, c)));
       return r.more ? [tr, h("tr", { class: "more" }, h("td", { colspan: cols.length }, r.more))] : [tr];
     })));
   }
