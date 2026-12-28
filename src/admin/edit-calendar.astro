@@ -5,6 +5,8 @@ import { baseSite, loadSite } from "../lib/site";
 import { getDoc } from "../server/docs";
 import { calendarOf } from "./content";
 import EditorShell from "./EditorShell.astro";
+import { linkPages } from "./link-pages";
+import { listFiles } from "../server/files";
 import { photoList } from "./photo-list";
 import { db } from "./request";
 
@@ -19,6 +21,7 @@ const data = {
   photos: await photoList(db()),
   // Their pages have an address without an id.
   first: baseSite.content.events.map((e) => e.name),
+  pages: linkPages(content), files: (await listFiles(db())).map((f) => f.id),
   ministries: content.ministryPages.map((m) => ({ slug: m.slug, name: m.name })),
 };
 ---

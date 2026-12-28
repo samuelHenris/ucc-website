@@ -3,6 +3,9 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "ucc-website",
+  "main": "./src/server/worker.ts",
+  // Every night at 03:00 UTC: PDFs are deleted a week after their event or notice is over.
+  "triggers": { "crons": ["0 3 * * *"] },
   "compatibility_date": "2026-12-17",
   "assets": {
     "html_handling": "auto-trailing-slash",

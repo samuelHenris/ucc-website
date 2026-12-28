@@ -16,6 +16,9 @@ const churchSlug = z.enum(["espoo", "helsinki"]);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const time = z.string().regex(/^\d{2}:\d{2}$/);
 
+/** A page of the site, another website, or a PDF the church added (lib/links.ts). */
+export const linkSchema = z.object({ label: z.string().min(1), href: z.string().min(1), /** Of a PDF, in bytes. */ size: z.number().int().positive().optional(), /** Width and height of each page's picture. */ pages: z.array(z.tuple([z.number().int().positive(), z.number().int().positive()])).optional() });
+
 export const eventSchema = z.object({
   name: z.string().min(1),
   date: isoDate,
@@ -37,6 +40,8 @@ export const eventSchema = z.object({
   about: z.array(z.string().min(1)).optional(),
   /** Short practical points on its page, e.g. "Children are welcome". */
   notes: z.array(z.string().min(1)).optional(),
+  /** Links and files, until its day has passed. */
+  links: z.array(linkSchema).max(5).optional(),
   /** Who to write to with questions. */
   email: z.string().email().optional(),
   /** Pops up once for each visitor, with a strip above the menu, until its day has passed. The soonest one shows. */
@@ -55,7 +60,7 @@ export const noticeSchema = z.object({
   /** The last day it shows. Leave out for notices that stay. */
   until: isoDate.optional(),
   church: z.enum(["both", "espoo", "helsinki"]),
-  links: z.array(z.object({ label: z.string().min(1), href: z.string().min(1) })).max(3),
+  links: z.array(linkSchema).max(5),
 });
 export type Notice = z.infer<typeof noticeSchema>;
 

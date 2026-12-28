@@ -39,6 +39,7 @@ const admin = {
       page("/admin/preview/event/[n]", "preview-event.astro");
       page("/admin/api/content/[key]", "api-content.ts");
       page("/admin/api/photos", "api-photos.ts");
+      page("/admin/api/files", "api-files.ts");
       page("/media/[id]/[size]", "media.ts");
       addMiddleware({ order: "pre", entrypoint: file("./src/admin/middleware.ts") });
     },
@@ -48,6 +49,8 @@ const admin = {
     // The photos in all their sizes (scripts/pictures.mjs), which never change under the same name.
     "astro:build:done": async ({ dir }) => {
       await cp(file("./.pictures"), new URL("pictures/", dir), { recursive: true });
+      // What the admin needs to turn every kind of PDF into pictures (src/admin/pdf-pages.ts).
+      for (const part of ["wasm", "standard_fonts", "iccs"]) await cp(file(`./node_modules/pdfjs-dist/${part}`), new URL(`pdfjs/${part}/`, dir), { recursive: true });
       await appendFile(new URL("_headers", dir), "\n/pictures/*\n  Cache-Control: public, max-age=31536000, immutable\n");
     },
   },

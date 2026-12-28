@@ -4,7 +4,9 @@ import { checkChurch, churchSchema, type ChurchDraft } from "../admin/church";
 import { announcementsSchema, checkAnnouncements, type AnnouncementsDraft } from "../admin/announcements";
 import { checkLeadership, leadershipSchema, type LeadershipDraft } from "../admin/leadership";
 import { checkMinistries, ministriesSchema, type MinistriesDraft } from "../admin/ministries";
+import { todayInFinland } from "../lib/bulletin-weeks";
 import type { Db } from "./db";
+import { missingFiles } from "./files";
 
 export interface Docs { home: HomeDraft; calendar: CalendarDraft; espoo: ChurchDraft; helsinki: ChurchDraft; announcements: AnnouncementsDraft; leadership: LeadershipDraft; ministries: MinistriesDraft }
 export type DocKey = keyof Docs;
@@ -41,7 +43,7 @@ export async function saveDoc<K extends DocKey>(db: Db, key: K, draft: Docs[K], 
 export async function publishDoc(db: Db, key: DocKey, version: number, now = new Date()): Promise<{ ok: true } | { ok: false; reason: "conflict" } | { ok: false; reason: "problems"; problems: FieldProblem[] }> {
   const d = await getDoc(db, key);
   if (!d || d.version !== version) return { ok: false, reason: "conflict" };
-  const problems = DOCS[key].check(d.draft);
+  const problems = [...DOCS[key].check(d.draft), ...(await missingFiles(db, d.draft, todayInFinland(now)))];
   if (problems.length) return { ok: false, reason: "problems", problems };
   const r = await db.prepare("UPDATE content SET published = draft, published_at = ? WHERE key = ? AND version = ?").bind(now.toISOString(), key, version).run();
   if (!r.meta.changes) return { ok: false, reason: "conflict" };

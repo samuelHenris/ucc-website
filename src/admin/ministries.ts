@@ -1,7 +1,7 @@
 /** Every ministry and its own page as the admin edits them. */
 import { z } from "zod";
 import type { MediaId, Ministry, SiteContent } from "../content/schema";
-import { goodLink } from "./announcements";
+import { goodLink } from "../lib/links";
 import { focus, line, photo, split, type FieldProblem } from "./content";
 
 const ministry = z.object({

@@ -1,0 +1,36 @@
+---
+/** A PDF as a line that unfolds: its pages open underneath as pictures, with nothing to download. */
+import { pagePictures, type SiteLink } from "../lib/links";
+import { href } from "../lib/url";
+
+interface Props { link: SiteLink }
+const { link } = Astro.props;
+const pages = pagePictures(link);
+---
+<details class="fold">
+  <summary><b>{link.label}</b><i aria-hidden="true"></i></summary>
+  <div class="pages">
+    {pages.map((p, i) => <img src={href(p.src)} width={p.width} height={p.height} alt={pages.length > 1 ? `${link.label}, page ${i + 1} of ${pages.length}` : link.label} loading="lazy" />)}
+    <!-- The words in a picture can't be read aloud; the PDF itself can. -->
+    <a href={href(link.href)} target="_blank">Open as a PDF</a>
+  </div>
+</details>
+
+<style>
+  .fold { interpolate-size: allow-keywords; }
+  .fold::details-content { block-size: 0; overflow: clip; transition: block-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.45s allow-discrete; }
+  .fold[open]::details-content { block-size: auto; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 0; cursor: pointer; list-style: none; color: var(--heading); }
+  summary::-webkit-details-marker { display: none; }
+  b { font: 500 clamp(22px, 2vw, 26px)/1.2 var(--font-serif); }
+  summary:hover b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  /* A plus that turns into a cross */
+  i { position: relative; flex: none; width: 18px; height: 18px; transition: transform 0.3s; }
+  i::before, i::after { content: ""; position: absolute; left: 0; top: 8px; width: 18px; height: 1.5px; background: currentColor; }
+  i::after { transform: rotate(90deg); }
+  .fold[open] i { transform: rotate(45deg); }
+  .pages { display: grid; gap: 14px; padding: 2px 0 22px; }
+  img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); }
+  a { justify-self: start; padding: 8px 0; font: 400 14px/1.4 var(--font-sans); color: var(--muted); text-underline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .fold::details-content, i { transition: none; } }
+</style>

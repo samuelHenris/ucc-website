@@ -1,6 +1,7 @@
 /** Where an event shows besides the calendar: its own page, the pop-up, Announcements and the bulletin. */
 import type { Event, SiteContent } from "../content/schema";
 import { toIso } from "./event-strip";
+import type { SiteLink } from "./links";
 
 /** "Friday Night Youth" -> "friday-night-youth". */
 export const slugOf = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\p{M}'’]/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -27,7 +28,7 @@ export const townOf = (e: Event) => e.place.split(",").pop()!.trim();
 export const popupOn = (events: Event[], today: string) =>
   events.filter((e) => e.popup && e.date >= today).sort((a, b) => (a.date + (a.start ?? "")).localeCompare(b.date + (b.start ?? "")))[0];
 
-export interface Listed { id: string; title: string; text: string; when: string; church: Event["church"]; until?: string; links: { label: string; href: string }[]; /** Set for an event: its own page. */ page?: string }
+export interface Listed { id: string; title: string; text: string; when: string; church: Event["church"]; until?: string; links: SiteLink[]; /** Set for an event: its own page. */ page?: string }
 
 /** Announcements on a day: the events of the coming weeks (and any with a pop-up), soonest first, then the standing notices. */
 export function listedOn(c: SiteContent, today: string, days: number): Listed[] {
@@ -37,7 +38,7 @@ export function listedOn(c: SiteContent, today: string, days: number): Listed[] 
   const events = c.events.filter((e) => e.date >= today && (e.date < last || e.popup)).sort((a, b) => (a.date + (a.start ?? "")).localeCompare(b.date + (b.start ?? "")));
   return [
     ...events.map((e): Listed => ({
-      id: eventKey(c.events, e), title: e.name, when: eventDay(e), church: e.church, until: e.date, links: [], page: `/events/${eventKey(c.events, e)}/`,
+      id: eventKey(c.events, e), title: e.name, when: eventDay(e), church: e.church, until: e.date, links: e.links ?? [], page: `/events/${eventKey(c.events, e)}/`,
       text: [[eventHours(e), e.place].filter(Boolean).join(" · "), e.text].filter(Boolean).join(". ").replace(/\.\. /g, ". "),
     })),
     ...c.announcements.notices.filter((n) => !n.until || n.until >= today).map((n): Listed => ({ ...n, id: slugOf(n.title) })),

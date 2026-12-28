@@ -2,11 +2,12 @@
 import type { AnnouncementsDraft } from "./announcements";
 import { book, goBack } from "./book";
 import type { FieldProblem } from "./content";
+import { linksPart } from "./links-editor";
 import type { PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
 import { button, h, pageData, startEditor } from "./ui";
 
-const data = pageData<{ draft: AnnouncementsDraft; version: number; live: boolean; changed: boolean; today: string; photos: PhotoChoice[]; pages: [string, string][]; events: { name: string; when: string; church: string }[] }>();
+const data = pageData<{ draft: AnnouncementsDraft; version: number; live: boolean; changed: boolean; today: string; photos: PhotoChoice[]; pages: [string, string][]; files: string[]; events: { name: string; when: string; church: string }[] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
 /** The notice whose links and last day are open. */
 let more: AnnouncementsDraft["notices"][number] | null = null;
@@ -28,7 +29,9 @@ const ed = startEditor<AnnouncementsDraft>({
   published: () => ({ text: "Published. Visitors see it now.", href: "/announcements/" }),
 });
 const { form, touch, change, toast } = ed;
-const { text, cell, select, row, photo, order, mover, table, section, add, note, draw, focusField } = book({ form, photos: data.photos, problems: () => problems, touch, render: () => render() });
+const sheet = book({ form, photos: data.photos, problems: () => problems, touch, render: () => render() });
+
+const { text, cell, select, row, photo, order, mover, table, section, add, note, draw, focusField } = sheet;
 
 /* ---------- the page ---------- */
 const ROW = '[data-notes] li[data-kind="notice"]';
@@ -49,15 +52,8 @@ const FOR = [["both", "Both"], ["espoo", "Espoo"], ["helsinki", "Helsinki"]] as 
 function details(n: AnnouncementsDraft["notices"][number], i: number) {
   return h("div", {},
     text(n, "until", `notices.${i}.until`, "Take it off after", { type: "date", hint: "Leave it empty to keep it on the page." }),
-    ...n.links.flatMap((l, k) => {
-      const own = data.pages.some(([, to]) => to === l.href), id = `notices.${i}.links.${k}`;
-      return [row(`Link ${k + 1}`, select(`${id}.to`, `Link ${k + 1} goes to`, own ? l.href : "", [...data.pages.map(([name, to]) => [to, name] as const), ["", "Another website"] as const], (to) => {
-          const p = data.pages.find((x) => x[1] === to); Object.assign(l, p ? { label: p[0], href: p[1] } : { label: "", href: "https://" }); render();
-        }), button("Remove", () => change("Link removed.", () => { n.links.splice(k, 1); }), "link", { "aria-label": `Remove link ${k + 1}` })),
-        ...(own ? [] : [text(l, "href", `${id}.href`, "Web address", { max: 400, placeholder: "https://" })]),
-        text(l, "label", `${id}.label`, "Words on the link", { max: 40, placeholder: "Sign up" })];
-    }),
-    n.links.length < 3 ? add("Add a link", () => { n.links.push({ label: data.pages[0]![0], href: data.pages[0]![1] }); touch(); render(); focusField(`notices.${i}.links.${n.links.length - 1}.to`); }) : null);
+    ...linksPart({ at: `notices.${i}.links`, links: n.links, pages: data.pages, files: data.files, thing: "notice", sheet, touch, render, change }),
+  );
 }
 function render() {
   const d = draft, move = mover(d.notices);
@@ -71,7 +67,7 @@ function render() {
           cell(n, "when", `notices.${i}.when`, `When: ${name}`, { max: 60, placeholder: "Every Friday" }), cell(n, "text", `notices.${i}.text`, `Text: ${name}`, { max: 600 }),
           select(`notices.${i}.church`, `Who is it for: ${name}`, n.church, FOR, (v) => { n.church = v as typeof n.church; }),
           order(i, d.notices.length, move, name, () => change(`Removed “${n.title || "New notice"}”.`, () => { d.notices.splice(i, 1); }),
-            button(more === n ? "Close" : `Links${n.links.length ? ` (${n.links.length})` : ""}`, () => { more = more === n ? null : n; render(); }, "link", { id: `more-${i}`, "aria-expanded": String(more === n), "aria-label": `${more === n ? "Close" : "Links and last day"}: ${name}` }))],
+            button(more === n ? "Close" : `Links and PDFs${n.links.length ? ` (${n.links.length})` : ""}`, () => { more = more === n ? null : n; render(); }, "link", { id: `more-${i}`, "aria-expanded": String(more === n), "aria-label": `${more === n ? "Close" : "Links and last day"}: ${name}` }))],
           more: more === n ? details(n, i) : null };
       })),
       d.notices.length < 40 ? add("Add a notice", () => { d.notices.push({ title: "", text: "", when: "", until: "", church: "both", links: [] }); touch(); render(); focusField(`notices.${d.notices.length - 1}.title`); }) : null),

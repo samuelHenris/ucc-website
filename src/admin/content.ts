@@ -2,6 +2,7 @@
 import { z } from "zod";
 import type { Event, MediaId, SiteContent } from "../content/schema";
 import { content as siteContent } from "../content/site";
+import { fileIdOf, goodLink, MAX_LINKS, MAX_PAGES, MAX_PDF, tidyLink, type SiteLink } from "../lib/links";
 import { ICON_IDS } from "../lib/ministry-icons";
 
 export interface FieldProblem { field: string; message: string }
@@ -10,6 +11,15 @@ export const line = (max = 300) => z.string().max(max);
 /** A photo of the project ("courtyard") or one the church added ("up-…"). */
 export const photo = z.string().regex(/^[A-Za-z0-9-]{0,60}$/);
 export const focus = z.string().regex(/^(?:center|\d{1,3}%) \d{1,3}%$/).or(z.literal(""));
+/** Links and files as they are typed; half-filled ones are kept in the draft. */
+export const linksDraft = z.array(z.object({ label: line(40), href: line(400), size: z.number().int().positive().max(MAX_PDF).optional(), pages: z.array(z.tuple([z.number().int().min(1).max(3000), z.number().int().min(1).max(6000)])).max(MAX_PAGES).optional() })).max(MAX_LINKS);
+/** The finished ones, for the site. */
+export const linksOf = (list: SiteLink[]): SiteLink[] =>
+  list.map((l) => ({ label: l.label.trim(), href: tidyLink(l.href), ...(fileIdOf(l.href) && { ...(l.size && { size: l.size }), ...(l.pages?.length && { pages: l.pages }) }) })).filter((l) => l.label && goodLink(l.href));
+export const checkLinks = (list: SiteLink[], field: string, name: string): FieldProblem[] => list.flatMap((l, k) => [
+  ...(l.label.trim() ? [] : [{ field: `${field}.${k}.label`, message: `${name}: a ${fileIdOf(l.href) ? "PDF" : "link"} needs a name.` }]),
+  ...(goodLink(tidyLink(l.href)) ? [] : [{ field: `${field}.${k}.href`, message: `${name}: a web address should start with https://` }]),
+]);
 const church = z.object({ photo, tagline: line(), details: z.tuple([line(), line()]) });
 
 export const homeSchema = z.object({
@@ -37,7 +47,7 @@ const eventDraft = z.object({
   about: line(5000),
   /** One point per line. */
   notes: line(800),
-  email: line(120), popup: z.boolean(),
+  email: line(120), popup: z.boolean(), links: linksDraft.default([]),
   /** Kept from the site's first events; not edited here. */
   featured: z.boolean().optional(), example: z.boolean().optional(),
 });
@@ -49,7 +59,7 @@ export interface CalendarDraft { events: EventDraft[] }
 function older(e: unknown): unknown {
   if (!e || typeof e !== "object" || "text" in e) return e;
   const was = e as Partial<EventDraft>, first = calendarOf(siteContent).events.find((x) => x.name === was.name);
-  const more = { id: "", image: "", text: "", about: "", notes: "", email: "", popup: false };
+  const more = { id: "", image: "", text: "", about: "", notes: "", email: "", popup: false, links: [] };
   if (!first) return { ...more, ...was };
   // Carols was on two dates: the 20th here, the 25th in its announcement.
   const carols = was.date === "2026-12-20" && first.date === "2026-12-25" ? { date: first.date, place: first.place } : {};
@@ -128,7 +138,7 @@ export function checkHome(h: HomeDraft): FieldProblem[] {
 export const calendarOf = (c: SiteContent): CalendarDraft => ({
   events: c.events.map((e) => ({
     id: e.id ?? "", name: e.name, date: e.date, start: e.start ?? "", end: e.end ?? "", place: e.place, church: e.church, ministry: e.ministry ?? "",
-    image: e.image ?? "", text: e.text ?? "", about: e.about?.join("\n\n") ?? "", notes: e.notes?.join("\n") ?? "", email: e.email ?? "", popup: e.popup ?? false,
+    image: e.image ?? "", text: e.text ?? "", about: e.about?.join("\n\n") ?? "", notes: e.notes?.join("\n") ?? "", email: e.email ?? "", popup: e.popup ?? false, links: (e.links ?? []).map((l) => ({ ...l })),
     ...(e.featured !== undefined && { featured: e.featured }), ...(e.example !== undefined && { example: e.example }),
   })),
 });
@@ -136,11 +146,11 @@ export const calendarOf = (c: SiteContent): CalendarDraft => ({
 export const split = (s: string, by: RegExp) => s.split(by).map((x) => x.trim()).filter(Boolean);
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function toEvent(e: EventDraft): Event {
-  const about = split(e.about, /\n\s*\n/), notes = split(e.notes, /\n/);
+  const about = split(e.about, /\n\s*\n/), notes = split(e.notes, /\n/), links = linksOf(e.links);
   return {
     name: e.name.trim(), date: e.date, ...(e.start && { start: e.start }), ...(e.end && { end: e.end }), place: e.place.trim(), church: e.church,
     ...(e.image && { image: id(e.image) }), ...(e.featured !== undefined && { featured: e.featured }), ...(e.ministry && { ministry: e.ministry }),
-    ...(e.id && { id: e.id }), ...(e.text.trim() && { text: e.text.trim() }), ...(about.length && { about }), ...(notes.length && { notes }),
+    ...(e.id && { id: e.id }), ...(e.text.trim() && { text: e.text.trim() }), ...(about.length && { about }), ...(notes.length && { notes }), ...(links.length && { links }),
     ...(EMAIL.test(e.email.trim()) && { email: e.email.trim() }), ...(e.popup && { popup: true }), ...(e.example && { example: true }),
   };
 }
@@ -167,6 +177,7 @@ export function checkCalendar(d: CalendarDraft): FieldProblem[] {
     say(e.popup && !e.image, "image", "the pop-up needs a photo.");
     say(!!e.email.trim() && !EMAIL.test(e.email.trim()), "email", "the email address doesn’t look right.");
     say(split(e.notes, /\n/).length > 8, "notes", "keep “Good to know” to eight lines.");
+    out.push(...checkLinks(e.links, `${i}.links`, e.name.trim() || `Event ${i + 1}`));
     return out;
   });
 }

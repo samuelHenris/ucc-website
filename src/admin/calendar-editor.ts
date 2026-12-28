@@ -2,12 +2,13 @@
 import { pickUpcoming } from "../lib/event-strip";
 import { book, goBack } from "./book";
 import type { CalendarDraft, FieldProblem } from "./content";
+import { linksPart } from "./links-editor";
 import type { PhotoChoice } from "./photos";
 import { seeButtons, seeIt } from "./see-it";
 import { button, h, icon, pageData, problemBox, startEditor, textField, whoFor } from "./ui";
 
 type Ev = CalendarDraft["events"][number];
-const data = pageData<{ draft: CalendarDraft; version: number; live: boolean; changed: boolean; today: string; pictures: string[]; ministries: { slug: string; name: string }[]; photos: PhotoChoice[]; first: string[] }>();
+const data = pageData<{ draft: CalendarDraft; version: number; live: boolean; changed: boolean; today: string; pictures: string[]; ministries: { slug: string; name: string }[]; photos: PhotoChoice[]; first: string[]; pages: [string, string][]; files: string[] }>();
 let draft = data.draft, problems: FieldProblem[] = [];
 let open: Ev | null = null;
 /** The end of the address of an event's page: it stays when the name changes. */
@@ -38,7 +39,7 @@ function showMonth(date: string) { if (dated(date)) [year, month] = [Number(date
 function close() {
   const e = open;
   open = null;
-  if (e && !e.name.trim() && !e.place.trim() && !e.start && !e.text.trim() && !e.about.trim() && !e.image) { draft.events.splice(draft.events.indexOf(e), 1); touch(); }
+  if (e && !e.name.trim() && !e.place.trim() && !e.start && !e.text.trim() && !e.about.trim() && !e.image && !e.links.length) { draft.events.splice(draft.events.indexOf(e), 1); touch(); }
 }
 function select(e: Ev | null) {
   if (e !== open) { close(); problems = []; }
@@ -53,7 +54,7 @@ function select(e: Ev | null) {
 }
 function add(date: string) {
   close();
-  const e: Ev = { name: "", date, start: "", end: "", place: "", church: "both", ministry: "", id: newId(), image: "", text: "", about: "", notes: "", email: "", popup: false };
+  const e: Ev = { name: "", date, start: "", end: "", place: "", church: "both", ministry: "", id: newId(), image: "", text: "", about: "", notes: "", email: "", popup: false, links: [] };
   draft.events.push(e); touch(); select(e);
 }
 function moveTo(e: Ev, date: string) {
@@ -150,7 +151,8 @@ function editor(e: Ev) {
       button("Remove", () => change(`Removed “${name()}”.`, () => { open = null; draft.events.splice(draft.events.indexOf(e), 1); }))));
 }
 
-const { photo, row } = book({ form, photos: data.photos, problems: () => problems, touch, render: () => drawSide() });
+const parts = book({ form, photos: data.photos, problems: () => problems, touch, render: () => drawSide() });
+const { photo, row } = parts;
 /** What people read about it: on its own page, in the pop-up and in Announcements. */
 function pagePart(e: Ev, i: number): (Node | string)[] {
   const wrong = (key: string) => problems.find((p) => p.field === `${i}.${key}`)?.message;
@@ -169,6 +171,11 @@ function pagePart(e: Ev, i: number): (Node | string)[] {
     f("about", "More about it", { rows: 3, max: 5000, hint: "Only on its page. An empty line starts a new paragraph." }),
     f("notes", "Good to know", { rows: 2, max: 800, placeholder: "Children are welcome", hint: "One on each line." }),
     f("email", "Questions go to", { type: "email", max: 120, placeholder: "The Contact page" }),
+    h("h3", {}, "Links and files"),
+    h("p", { class: "aside" }, "On its page, in Announcements and in the bulletin, until the day has passed."),
+    // Undo draws the calendar afresh; the event stays open.
+    ...linksPart({ at: `${i}.links`, links: e.links, pages: data.pages, files: data.files, thing: "event", sheet: parts, touch, render: drawSide, change: (words, fn) => change(words, fn, () => { open = draft.events[i] ?? null; }) }),
+    h("h3", {}, "Pop-up"),
     row("Pop-up", h("label", { class: "check" }, h("input", { type: "checkbox", id: "ev-popup", checked: e.popup, onchange: (x: Event) => { e.popup = (x.target as HTMLInputElement).checked; touch(); render(); document.getElementById("ev-popup")!.focus(); } }), "Show it when people open the site"),
       h("small", {}, past ? "This day has passed, so it no longer shows." : e.popup && sooner ? `Shows after “${sooner.name}” on ${say(sooner.date, { day: "numeric", month: "long" })}. Only one shows at a time.` : "Once to each visitor, until its day has passed.")),
     h("div", { class: "acts last" }, e.popup ? button("See the pop-up", () => see("popup")) : "", button("See its page", () => see("page"))),

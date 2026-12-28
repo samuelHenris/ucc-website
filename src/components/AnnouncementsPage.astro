@@ -5,6 +5,8 @@ import { loadSite } from "../lib/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { href } from "../lib/url";
 import { listedOn } from "../lib/event-pages";
+import { fileIdOf, linkNote, unfolds } from "../lib/links";
+import PdfFold from "./PdfFold.astro";
 import { toIso } from "../lib/event-strip";
 
 /** `notice` is off in the admin's preview: no event strip or pop-up. */
@@ -48,11 +50,12 @@ const listed = listedOn(content, today, 56);
             <div>
               <h3>{a.title}</h3>
               <p>{a.text}</p>
+              {a.links.some(unfolds) && <div class="folds">{a.links.filter(unfolds).map((l) => <PdfFold link={l} />)}</div>}
             </div>
             <div class="side">
               <span class="chip">{label[a.church]}</span>
               {a.page && <a class="more" href={href(a.page)}>Details <span aria-hidden="true">→</span></a>}
-              {a.links.map((l) => <a class="more" href={href(l.href)}>{l.label} <span aria-hidden="true">→</span></a>)}
+              {a.links.filter((l) => !unfolds(l)).map((l) => <a class="more" href={href(l.href)} target={fileIdOf(l.href) ? "_blank" : undefined}>{l.label} {fileIdOf(l.href) && <small>{linkNote(l)}</small>} <span aria-hidden="true">→</span></a>)}
             </div>
           </li>
         ))}
@@ -117,8 +120,11 @@ const listed = listedOn(content, today, 56);
   .when { margin: 0; font: italic 400 19px/1.35 var(--font-serif); color: var(--muted); }
   h3 { margin: 0 0 6px; font: 500 clamp(24px, 2vw, 28px)/1.2 var(--font-serif); color: var(--heading); }
   .notes p { margin: 0; max-width: 640px; }
+  .folds { max-width: 640px; margin-top: 18px; border-top: 1px solid var(--line); }
+  .folds > :global(* + *) { border-top: 1px solid var(--line); }
   .side { display: flex; flex-direction: column; gap: 14px; align-items: flex-end; }
   .more { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; white-space: nowrap; }
+  .more small { font: 400 12px/1 var(--font-sans); letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
   .more:hover { border-color: var(--heading); }
   .empty, .foot { margin: 28px 0 0; color: var(--muted); font: italic 400 19px/1.4 var(--font-serif); }
   .foot a { color: var(--heading); }

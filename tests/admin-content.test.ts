@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyCalendar, applyHome, calendarOf, calendarSchema, checkCalendar, checkHome, homeOf, homeSchema } from "../src/admin/content";
-import { announcementsOf, applyAnnouncements, checkAnnouncements, goodLink } from "../src/admin/announcements";
+import { announcementsOf, applyAnnouncements, checkAnnouncements } from "../src/admin/announcements";
+import { goodLink } from "../src/lib/links";
 import { content } from "../src/content/site";
 import { discardDoc, getDoc, publishDoc, publishedDocs, saveDoc, siteVersion } from "../src/server/docs";
 import type { Db } from "../src/server/db";
@@ -59,14 +60,14 @@ describe("the Home page as the admin edits it", () => {
 
 describe("the calendar", () => {
   it("needs a name, a date and a place, and an end after the start", () => {
-    const e = { name: "Picnic", date: "2027-06-05", start: "12:00", end: "11:00", place: "", church: "both" as const, ministry: "", id: "", image: "", text: "", about: "", notes: "", email: "", popup: false };
+    const e = { name: "Picnic", date: "2027-06-05", start: "12:00", end: "11:00", place: "", church: "both" as const, ministry: "", id: "", image: "", text: "", about: "", notes: "", email: "", popup: false, links: [] };
     expect(checkCalendar({ events: [e] }).map((p) => p.field)).toEqual(["0.place", "0.end"]);
     expect(checkCalendar({ events: [{ ...e, place: "Park", end: "" }] })).toEqual([]);
     expect(checkCalendar({ events: [{ ...e, place: "Park", start: "", end: "13:00" }] }).map((p) => p.field)).toEqual(["0.start"]);
   });
   it("leaves an event without a date out of the preview", () => {
     const d = calendarOf(content), n = d.events.length;
-    d.events.push({ name: "New", date: "", start: "", end: "", place: "", church: "both", ministry: "", id: "", image: "", text: "", about: "", notes: "", email: "", popup: false });
+    d.events.push({ name: "New", date: "", start: "", end: "", place: "", church: "both", ministry: "", id: "", image: "", text: "", about: "", notes: "", email: "", popup: false, links: [] });
     expect(applyCalendar(content, d).events).toHaveLength(n);
   });
   it("asks for a photo and a short text before an event can pop up, and for a real email address", () => {

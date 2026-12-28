@@ -345,3 +345,9 @@ section.danger { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .book .form :is(.acts, .item) .icon { flex: none; }
 .book .form .more:is(details) > summary { padding: 0 12px; }
 .book .form [data-name="people"] .photo .link[aria-hidden]:only-child { display: inline-flex; }
+
+/* Links and files under an event or a notice */
+.add-two { display: flex; flex-wrap: wrap; } .add-two .add + .add { margin-left: 0 !important; }
+.pdf-name { color: var(--heading); }
+.picker.small { width: min(560px, calc(100vw - 24px)); }
+.picker.small .add-photo { border-bottom: 0; padding-bottom: 0; } .pdf-note { margin: 16px 0 0; font-size: 15px; line-height: 1.5; }
