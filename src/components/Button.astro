@@ -33,5 +33,5 @@ const { href, variant, size = "md", ...rest } = Astro.props;
   .btn--solid-light:hover { background: var(--mist); }
   .btn--outline-light { border-color: var(--white); color: var(--white); }
   .btn--outline-light:hover { background: var(--white); color: var(--navy); }
-  @media (max-width: 600px) { .btn { padding: 14px 28px; } }
+  @media (max-width: 600px) { .btn { padding: 14px 28px; max-width: 100%; box-sizing: border-box; white-space: normal; text-align: center; } }
 </style>
