@@ -3,6 +3,7 @@ import { book, goBack } from "./book";
 import type { FieldProblem, HomeDraft } from "./content";
 import { choosePhoto, type PhotoChoice } from "./photos";
 import { startStage, type Spot } from "./stage";
+import { MAX_RUNS, moveMarks, runs, words } from "../lib/marks";
 import { MINISTRY_ICONS } from "../lib/ministry-icons";
 import { button, h, pageData, startEditor } from "./ui";
 
@@ -42,6 +43,28 @@ const SPOTS: Spot[] = [
 const stage = startStage(SPOTS, ed.save);
 
 /* ---------- the sheet ---------- */
+/** The mission, and under it the same words to click: the highlighted ones. */
+function mission(d: HomeDraft) {
+  let was = d.mission;
+  const box = h("div", { class: "mark-words", role: "group", "aria-label": "Highlighted words" });
+  const show = () => box.replaceChildren(...words(d.mission).map((w, i) => h("button", {
+    type: "button", "aria-pressed": String(d.marks.includes(i)),
+    onclick: (e: Event) => {
+      const on = !d.marks.includes(i), next = on ? [...d.marks, i].sort((a, b) => a - b) : d.marks.filter((x) => x !== i);
+      if (on && runs(next) > MAX_RUNS) { toast(`${MAX_RUNS} highlights is the most. Take one off first.`); return; }
+      d.marks = next; (e.currentTarget as HTMLElement).setAttribute("aria-pressed", String(on)); touch();
+    },
+  }, w)));
+  show();
+  return [
+    text(d, "mission", "mission", "Mission statement", { rows: 3, max: 1000, hint: "Also on the About page.", then: () => {
+      // Emptied to paste new words: the highlights wait for them.
+      if (!d.mission.trim()) return box.replaceChildren();
+      d.marks = moveMarks(was, d.mission, d.marks); was = d.mission; show();
+    } }),
+    row("Highlighted words", box, h("small", {}, `Click a word to highlight it, and again to take it off. Words side by side become one highlight. Up to ${MAX_RUNS}.`)),
+  ];
+}
 function render() {
   const d = draft, m = d.ministries, move = mover(d.slides), turn = mover(m.items), rest = data.pages.filter((p) => !m.items.some((x) => x.href === p.href));
   const drawing = (x: (typeof m.items)[number], i: number) => {
@@ -58,7 +81,7 @@ function render() {
         order(i, d.slides.length, move, `photo of ${thumb(s.photo)?.alt ?? s.photo}`, () => change("Photo taken out of the opening.", () => { d.slides.splice(i, 1); }))] }))),
       wrong("slides"),
       d.slides.length < 8 ? add("Add a photo", () => choosePhoto(data.photos, "", (n) => { d.slides.push({ photo: n.id, focus: "" }); touch(); render(); })) : null),
-    section("mission", "Mission", text(d, "mission", "mission", "Mission statement", { rows: 3, max: 1000, hint: "Also on the About page." })),
+    section("mission", "Mission", ...mission(d)),
     section("who", "Who we are",
       text(d.who, "lead", "who.lead", "Opening sentence", { rows: 1, max: 160 }),
       table("who", ["Circle", "Line in the circle", "Heading", "Text"], d.who.items.map((x, i) => ({ cells: [h("b", {}, x.title),

@@ -65,6 +65,10 @@
 .aside a, .aside button { color: var(--heading) !important; }
 .aside button { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
 .add { display: block; margin: 0 var(--pad); padding: 13px 0; border: 0; background: none; color: var(--heading) !important; font-weight: 700 !important; text-align: left; text-decoration: underline; text-underline-offset: 4px; }
+.mark-words { max-width: 76ch; font: 500 23px/1 var(--font-serif); }
+.mark-words button { min-height: 40px; padding: 0 0.16em; border: 0; border-radius: 0; background: linear-gradient(transparent, transparent) no-repeat 0 60% / 100% 62%; color: var(--heading); font: inherit; cursor: pointer; }
+.mark-words button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.mark-words button[aria-pressed="true"] { background-image: linear-gradient(var(--wash), var(--wash)); --wash: color-mix(in srgb, #2f7de1 26%, var(--page)); }
 .picks { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .danger { padding: 44px var(--pad) 0; }
 .problems { padding: 18px var(--pad); border-bottom: 2px solid #b3372f; color: var(--heading); }

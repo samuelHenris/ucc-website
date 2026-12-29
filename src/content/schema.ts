@@ -185,6 +185,8 @@ export const siteSchema = z.object({
   eventsImage: mediaIdSchema,
   mission: placeholder(z.object({
     statement: z.string().min(1),
+    /** Places of the highlighted words (lib/marks.ts), once the admin has chosen; before that, the names of the three points. */
+    marks: z.array(z.number().int().min(0)).optional(),
     reference: z.string().optional(),
     /** Christ, Community, Creation: a short line, with longer text behind "Read more". */
     points: z.array(z.object({ title: z.string().min(1), short: z.string().min(1), long: z.string().min(1) })).length(3),

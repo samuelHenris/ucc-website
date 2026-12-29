@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Event, MediaId, SiteContent } from "../content/schema";
 import { content as siteContent } from "../content/site";
 import { fileIdOf, goodLink, MAX_LINKS, MAX_PAGES, MAX_PDF, tidyLink, type SiteLink } from "../lib/links";
+import { usualMarks } from "../lib/marks";
 import { ICON_IDS } from "../lib/ministry-icons";
 
 export interface FieldProblem { field: string; message: string }
@@ -22,14 +23,20 @@ export const checkLinks = (list: SiteLink[], field: string, name: string): Field
 ]);
 const church = z.object({ photo, tagline: line(), details: z.tuple([line(), line()]) });
 
-export const homeSchema = z.object({
+/** Home saved before its highlighted words could be chosen has the usual ones. */
+const missionMarks = (statement: string) => usualMarks(statement, siteContent.mission.value.points.map((p) => p.title));
+const withMarks = (d: unknown): unknown => (d && typeof d === "object" && !("marks" in d) && "mission" in d ? { ...d, marks: missionMarks(String(d.mission)) } : d);
+
+export const homeSchema = z.preprocess(withMarks, z.object({
   line: line(),
   slides: z.array(z.object({ photo, focus })).max(8),
   mission: line(1000),
+  /** Places of the highlighted words in it (lib/marks.ts). */
+  marks: z.array(z.number().int().min(0).max(1000)).max(500),
   who: z.object({ lead: line(), items: z.array(z.object({ title: line(40), tagline: line(60), heading: line(80), text: line(600) })).length(3) }),
   churches: z.object({ line: line(), espoo: church, helsinki: church }),
   ministries: z.object({ photo, verse: line(400), ref: line(80), items: z.preprocess(withPages, z.array(z.object({ label: line(40), when: line(40), photo, icon: z.enum(ICON_IDS), /** The page it opens; empty for none. */ href: z.string().regex(/^(?:\/ministries\/[a-z0-9-]{1,60}\/)?$/) })).max(15)) }),
-});
+}));
 export type HomeDraft = z.infer<typeof homeSchema>;
 
 /** Home saved before ministries could be added: the drawing and the page came from the place in the row. */
@@ -78,6 +85,7 @@ export function homeOf(c: SiteContent): HomeDraft {
     line: c.site.subtitle,
     slides: (c.homeHeroSlides ?? [{ image: c.homeHeroImage, focus: "" }]).map((s) => ({ photo: s.image, focus: s.focus ?? "" })),
     mission: c.mission.value.statement,
+    marks: c.mission.value.marks ?? missionMarks(c.mission.value.statement),
     who: { lead: c.whoWeAre.lead, items: c.whoWeAre.items.map(({ title, tagline, heading, text }) => ({ title, tagline, heading, text })) },
     churches: { line: c.churchesSection.eyebrow, espoo: one("espoo"), helsinki: one("helsinki") },
     ministries: {
@@ -94,8 +102,9 @@ export function applyHome(base: SiteContent, h: HomeDraft): SiteContent {
   if (h.slides.length > 1) c.homeHeroSlides = h.slides.map((s) => ({ image: id(s.photo), ...(s.focus && { focus: s.focus }) }));
   else delete c.homeHeroSlides;
   c.mission.value.statement = h.mission.trim();
+  if (String(h.marks) === String(missionMarks(h.mission))) delete c.mission.value.marks; else c.mission.value.marks = [...h.marks];
   c.whoWeAre.lead = h.who.lead.trim();
-  // The names in the circles stay: the mission's highlighted words and the drawing belong to them.
+  // The names in the circles stay: the drawing belongs to them.
   c.whoWeAre.items.forEach((x, i) => { const e = h.who.items[i]; if (e) Object.assign(x, { tagline: e.tagline.trim(), heading: e.heading.trim(), text: e.text.trim() }); });
   c.churchesSection.eyebrow = h.churches.line.trim().replace(/\.$/, "");
   for (const slug of slugs) {
