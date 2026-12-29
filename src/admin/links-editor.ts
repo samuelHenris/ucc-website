@@ -16,12 +16,28 @@ interface Options {
   touch: () => void;
   render: () => void;
   change: (text: string, fn: () => void) => void;
+  toast: (text: string) => void;
 }
 
-export function linksPart({ at, links, pages, files, thing, sheet, touch, render, change }: Options): Node[] {
+export function linksPart({ at, links, pages, files, thing, sheet, touch, render, change, toast }: Options): Node[] {
   const { text, select, row, add, focusField, wrong } = sheet;
   const push = (l: SiteLink, focus: string) => { links.push(l); touch(); render(); focusField(`${at}.${links.length - 1}.${focus}`); };
   const remove = (k: number, what: string) => button("Remove", () => change(`${what} removed.`, () => { links.splice(k, 1); }), "link", { "aria-label": `Remove ${what}` });
+  /** For a wrong or private PDF: gone for good, so it asks first and has no Undo. */
+  const deleteNow = async (l: SiteLink, file: string, b: HTMLButtonElement) => {
+    const name = l.label || "this PDF";
+    if (!confirm(`Delete “${name}” now?\n\nIt comes off the site straight away, everywhere it is used, and can’t be brought back. Someone who has already opened it may still have a copy.`)) return;
+    b.disabled = true; b.textContent = "Deleting…";
+    const res = await fetch(`/admin/api/files/?id=${file}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) {
+      b.disabled = false; b.textContent = "Delete now";
+      toast(res?.status === 401 ? "Not deleted: you have been signed out. Sign in again in another tab, then try once more." : "Not deleted. Check the internet connection and try again.");
+      return;
+    }
+    if (files.includes(file)) files.splice(files.indexOf(file), 1);
+    if (links.includes(l)) links.splice(links.indexOf(l), 1);
+    touch(); render(); toast(`“${name}” is deleted and off the site.`);
+  };
   return [
     ...links.flatMap((l, k): Node[] => {
       const id = `${at}.${k}`, file = fileIdOf(l.href);
@@ -30,7 +46,8 @@ export function linksPart({ at, links, pages, files, thing, sheet, touch, render
         return [
           row("PDF", gone ? h("span", {}, "Deleted") : h("a", { class: "pdf-name", href: l.href, target: "_blank" }, [l.pages ? `${l.pages.length} ${l.pages.length === 1 ? "page" : "pages"}` : "Opens as a file", l.size && sizeText(l.size)].filter(Boolean).join(", ")),
             button("Replace", () => choosePdf(l.label, thing, (n) => { files.push(fileIdOf(n.href)!); delete l.pages; Object.assign(l, n); touch(); render(); focusField(`${id}.label`); }), "link", { "aria-label": `Replace ${l.label || "the PDF"}` }), remove(k, l.label || "PDF"),
-            gone && !wrong(`${id}.href`) ? h("small", { class: "err" }, "It was deleted because its day had passed. Add it again to use it.") : wrong(`${id}.href`)),
+            gone ? null : button("Delete now", () => void deleteNow(l, file, document.getElementById(`del-${file}`) as HTMLButtonElement), "link", { id: `del-${file}`, "aria-label": `Delete ${l.label || "the PDF"} now` }),
+            gone && !wrong(`${id}.href`) ? h("small", { class: "err" }, "This PDF has been deleted. Add it again to use it, or remove it.") : wrong(`${id}.href`)),
           text(l, "label", `${id}.label`, "Words on it", { max: 40, placeholder: "Where to park" }),
         ];
       }
@@ -70,7 +87,7 @@ function choosePdf(name: string, thing: "event" | "notice", done: (l: SiteLink) 
     h("div", { class: "add-photo" },
       h("div", { class: "field" }, h("label", { for: "new-pdf" }, "PDF from this device"), file),
       h("div", { class: "field" }, h("label", { for: "new-pdf-name" }, "Name"), label, h("small", {}, "The words people press.")),
-      h("p", { class: "pdf-note" }, "Anyone can open it, so no phone lists or children’s names. ", thing === "event" ? "It is deleted a week after the event." : "It is deleted a week after the notice ends or is removed."),
+      h("p", { class: "pdf-note" }, "Anyone can open it, so no phone lists or children’s names. ", `It is deleted a week after the ${thing} ${thing === "event" ? "is over" : "ends"}, or a week after you remove it.`),
       say, go));
   document.body.append(box);
   box.showModal();

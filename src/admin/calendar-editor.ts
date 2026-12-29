@@ -174,7 +174,7 @@ function pagePart(e: Ev, i: number): (Node | string)[] {
     h("h3", {}, "Links and files"),
     h("p", { class: "aside" }, "On its page, in Announcements and in the bulletin, until the day has passed."),
     // Undo draws the calendar afresh; the event stays open.
-    ...linksPart({ at: `${i}.links`, links: e.links, pages: data.pages, files: data.files, thing: "event", sheet: parts, touch, render: drawSide, change: (words, fn) => change(words, fn, () => { open = draft.events[i] ?? null; }) }),
+    ...linksPart({ at: `${i}.links`, links: e.links, pages: data.pages, files: data.files, thing: "event", sheet: parts, touch, render: drawSide, toast: ed.toast, change: (words, fn) => change(words, fn, () => { open = draft.events[i] ?? null; }) }),
     h("h3", {}, "Pop-up"),
     row("Pop-up", h("label", { class: "check" }, h("input", { type: "checkbox", id: "ev-popup", checked: e.popup, onchange: (x: Event) => { e.popup = (x.target as HTMLInputElement).checked; touch(); render(); document.getElementById("ev-popup")!.focus(); } }), "Show it when people open the site"),
       h("small", {}, past ? "This day has passed, so it no longer shows." : e.popup && sooner ? `Shows after “${sooner.name}” on ${say(sooner.date, { day: "numeric", month: "long" })}. Only one shows at a time.` : "Once to each visitor, until its day has passed.")),

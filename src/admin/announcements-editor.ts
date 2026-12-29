@@ -52,7 +52,7 @@ const FOR = [["both", "Both"], ["espoo", "Espoo"], ["helsinki", "Helsinki"]] as 
 function details(n: AnnouncementsDraft["notices"][number], i: number) {
   return h("div", {},
     text(n, "until", `notices.${i}.until`, "Take it off after", { type: "date", hint: "Leave it empty to keep it on the page." }),
-    ...linksPart({ at: `notices.${i}.links`, links: n.links, pages: data.pages, files: data.files, thing: "notice", sheet, touch, render, change }),
+    ...linksPart({ at: `notices.${i}.links`, links: n.links, pages: data.pages, files: data.files, thing: "notice", sheet, touch, render, change, toast }),
   );
 }
 function render() {

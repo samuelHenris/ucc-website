@@ -57,3 +57,25 @@ export async function cleanUpFiles(db: Db, store: { delete(key: string): Promise
   for (const f of old) { for (const key of storeKeys(f)) await store.delete(key); await forgetFile(db, f.id); }
   return old.map((f) => f.id);
 }
+
+/** "Delete now": its link comes off the published pages first, so visitors never meet a dead one. Drafts are left to the editor. False: no such file. */
+export async function deleteFile(db: Db, store: { delete(key: string): Promise<void> }, id: string): Promise<boolean> {
+  const file = await db.prepare("SELECT id, pages FROM files WHERE id = ?").bind(id).first<{ id: string; pages: number }>();
+  if (!file) return false;
+  const rows = (await db.prepare("SELECT key, published FROM content WHERE key IN ('calendar', 'announcements') AND published IS NOT NULL").all<{ key: string; published: string }>()).results;
+  for (const r of rows) {
+    const doc = JSON.parse(r.published) as { events?: Item[]; notices?: Item[] };
+    let found = false;
+    for (const item of [...(doc.events ?? []), ...(doc.notices ?? [])]) {
+      const rest = item.links?.filter((l) => fileIdOf(l.href) !== id);
+      if (rest && rest.length !== item.links!.length) { item.links = rest; found = true; }
+    }
+    if (!found) continue;
+    const saved = await db.prepare("UPDATE content SET published = ? WHERE key = ? AND published = ?").bind(JSON.stringify(doc), r.key, r.published).run();
+    if (!saved.meta.changes) throw new Error("Published at the same moment; try again.");
+    await db.prepare("UPDATE site_state SET version = version + 1 WHERE id = 1").run();
+  }
+  for (const key of storeKeys(file)) await store.delete(key);
+  await forgetFile(db, id);
+  return true;
+}

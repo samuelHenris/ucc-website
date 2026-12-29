@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { todayInFinland } from "../lib/bulletin-weeks";
 import { slugOf } from "../lib/event-pages";
 import { MAX_PAGES, MAX_PDF } from "../lib/links";
-import { addFile, forgetFile, isPdf } from "../server/files";
+import { addFile, deleteFile, forgetFile, isPdf } from "../server/files";
 import { isJpeg } from "../server/photos";
 import { db, photoStore } from "./request";
 
@@ -35,4 +35,12 @@ export const POST: APIRoute = async ({ request }) => {
   try { await Promise.all([data, ...pictures].map((d, i) => store.put(keys[i]!, d))); }
   catch (e) { await Promise.allSettled(keys.map((k) => store.delete(k))); await forgetFile(db(), id); throw e; }
   return Response.json({ ok: true, file: { id, label: name, href: `/media/${id}/${slugOf(name).slice(0, 60) || "file"}/`, size: data.byteLength } });
+};
+
+/** Delete a PDF now (?id=pdf-…). One that is already gone is fine too. */
+export const DELETE: APIRoute = async ({ url }) => {
+  const id = url.searchParams.get("id") ?? "";
+  if (!/^pdf-[a-z0-9]{12}$/.test(id)) return Response.json({ error: "bad-file" }, { status: 400 });
+  await deleteFile(db(), photoStore(), id);
+  return Response.json({ ok: true });
 };

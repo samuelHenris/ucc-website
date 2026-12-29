@@ -5,8 +5,8 @@ import { content } from "../src/content/site";
 import { listedOn } from "../src/lib/event-pages";
 import { fileIdOf, goodLink, linkNote, pagePictures, sizeText, tidyLink, unfolds } from "../src/lib/links";
 import type { Db } from "../src/server/db";
-import { getDoc, publishDoc, saveDoc } from "../src/server/docs";
-import { addFile, cleanUpFiles, isPdf, listFiles } from "../src/server/files";
+import { getDoc, publishDoc, publishedDocs, saveDoc, siteVersion } from "../src/server/docs";
+import { addFile, cleanUpFiles, deleteFile, isPdf, listFiles } from "../src/server/files";
 import { testDb } from "./helpers/d1";
 
 const ID = "pdf-abcdefabcdef", HREF = `/media/${ID}/where-to-park/`;
@@ -112,5 +112,45 @@ describe("the nightly clean-up", () => {
     await saveDoc(db, "calendar", withPdf("2026-12-10"), 1, NOW);
     expect(await publishDoc(db, "calendar", 2, NOW)).toEqual({ ok: true });
     expect((await getDoc(db, "calendar"))!.live).toBe(true);
+  });
+});
+
+describe("deleting a PDF now", () => {
+  let db: Db, gone: string[];
+  const store = { delete: async (k: string) => { gone.push(k); } };
+  beforeEach(async () => {
+    db = testDb(); gone = [];
+    await addFile(db, { id: ID, name: "Where to park", size: 240_000, pages: 2 }, TODAY);
+    const d = withPdf("2027-06-10");
+    d.events[0]!.links.push({ label: "Map", href: "https://x.fi/map" });
+    await saveDoc(db, "calendar", d, 0, NOW);
+    await publishDoc(db, "calendar", 1, NOW);
+  });
+
+  it("erases the file and takes only its link off the site, at once", async () => {
+    const before = await siteVersion(db);
+    expect(await deleteFile(db, store, ID)).toBe(true);
+    expect(gone).toEqual([`${ID}.pdf`, `${ID}/1.jpg`, `${ID}/2.jpg`]);
+    expect(await listFiles(db)).toEqual([]);
+    expect((await publishedDocs(db)).calendar!.events[0]!.links).toEqual([{ label: "Map", href: "https://x.fi/map" }]);
+    expect(await siteVersion(db)).toBeGreaterThan(before);
+  });
+  it("does not publish other changes, or stop the editor from saving", async () => {
+    const d = withPdf("2027-06-10");
+    d.events[0]!.name = "Not ready yet";
+    await saveDoc(db, "calendar", d, 1, NOW);
+    await deleteFile(db, store, ID);
+    expect((await publishedDocs(db)).calendar!.events[0]!.name).not.toBe("Not ready yet");
+    d.events[0]!.links = [];
+    expect(await saveDoc(db, "calendar", d, 2, NOW)).toMatchObject({ ok: true });
+  });
+  it("can be tried again when the store fails", async () => {
+    await expect(deleteFile(db, { delete: async () => { throw new Error("down"); } }, ID)).rejects.toThrow("down");
+    expect((await listFiles(db)).length).toBe(1);
+    expect(await deleteFile(db, store, ID)).toBe(true);
+  });
+  it("says so when there is no such file", async () => {
+    expect(await deleteFile(db, store, "pdf-zzzzzzzzzzzz")).toBe(false);
+    expect(gone).toEqual([]);
   });
 });
