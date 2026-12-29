@@ -1,69 +1,87 @@
 ---
-import { url } from "../../lib/url";
+/** Join us live: the engraving comes out of a navy band. It says different things before, during and after the service, like the bulletin. */
 import { Image } from "astro:assets";
+import { loadServices } from "virtual:bulletins";
+import { PREVIOUS_SERMONS } from "../../content/bulletin";
 import type { Church } from "../../content/schema";
+import { addDays, liveWindow, nextSunday, serviceState, todayInFinland } from "../../lib/bulletin-weeks";
 import { loadSite } from "../../lib/site";
-import { lookAhead, nextSunday } from "../../lib/bulletin-weeks";
-import SectionHead from "./SectionHead.astro";
+import { url } from "../../lib/url";
 
 interface Props { church: Church }
 const { church } = Astro.props;
 const { content, media } = await loadSite(Astro);
 const photo = media[church.page.liveImage];
-const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${nextSunday(lookAhead())}T12:00:00Z`));
-const live = content.site.liveUrl;
 const bulletin = url(content.site.bulletinUrl);
+
+// This Sunday until midnight, so there is time to watch it again. Its bulletin may have its own time and stream link.
+const today = todayInFinland(), sunday = nextSunday(today);
+const service = (await loadServices(sunday)).find((b) => b.church === church.slug || b.church === "both");
+const time = service?.time ?? church.service.time;
+const live = service?.liveUrl ?? content.site.liveUrl;
+const longDate = (iso: string) => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+const { from, to } = liveWindow(sunday, time);
 ---
-<!-- Join us live: a navy band, like "Who we are" on Home -->
-<section id="this-sunday" class="section live">
-  <SectionHead title="Join us live" line={`Every ${church.service.day} at ${church.service.time}, streamed through the bulletin.`} />
-  <div class="lv">
-    <div>
-      <p class="date">{date} · {church.service.time}</p>
-      <h3>Sunday Service</h3>
-      <p class="txt">Can’t be there in person? Watch the service live, and follow along with the songs and readings in the bulletin.</p>
-      <div class="btns">
-        <a class="btn solid" href={live}><span class="dot" aria-hidden="true"></span>Watch live</a>
-        <a class="btn" href={bulletin}>The bulletin</a>
+<section id="this-sunday" class="live" data-state={serviceState({ from, to })} data-from={from} data-to={to}>
+  <div class="art"><Image src={photo.src} alt={photo.alt} style={`object-position:${church.page.liveFocus ?? "center"}`} widths={[640, 1000]} sizes="(max-width: 860px) 100vw, 66vw" loading="lazy" /></div>
+  <div class="in">
+    <div class="words">
+      <p class="now at-live">Live now</p>
+      <h2>Join us live</h2>
+      <p class="when at-before">{sunday === today ? "Today" : longDate(sunday)} at {time}</p>
+      <p class="when at-live">The service has started.</p>
+      <p class="when at-over">Next: {longDate(addDays(sunday, 7))} at {church.service.time}</p>
+      <p class="txt at-before">Can’t be there in person? Watch from home, and follow the songs and readings in the bulletin.</p>
+      <p class="txt at-live">Come in whenever you like. The songs and readings are in the bulletin.</p>
+      <p class="txt at-over">{service?.liveUrl ? "This Sunday’s service is over. You can watch it again whenever it suits you." : "This Sunday’s service is over. Earlier sermons are here to watch."}</p>
+      <div class="go">
+        <noscript><a class="pill at-before" href={live}>Watch live</a></noscript>
+        <a class="pill at-before" href={bulletin}>Open the bulletin</a>
+        <a class="pill at-live" href={live}>Watch live</a>
+        <a class="pill at-over" href={service?.liveUrl ?? PREVIOUS_SERMONS}>{service?.liveUrl ? "Watch again" : "Previous sermons"}</a>
+        <a class="more at-live at-over" href={bulletin}>Open the bulletin</a>
       </div>
     </div>
-    <a class="frame" href={live} aria-label="Watch the Sunday service live">
-      <Image src={photo.src} alt={photo.alt} style={`object-position:${church.page.liveFocus ?? "center"}`} widths={[640, 1000]} sizes="(max-width: 860px) 100vw, 560px" loading="lazy" />
-      <span class="play" aria-hidden="true"></span>
-    </a>
   </div>
 </section>
+<!-- The visitor's own clock decides: pages are kept ready-made for a whole day. -->
+<script is:inline>
+  (() => {
+    const s = document.getElementById("this-sunday");
+    const set = () => { const now = Date.now(); s.dataset.state = now < Number(s.dataset.from) ? "before" : now < Number(s.dataset.to) ? "live" : "over"; };
+    set();
+    setInterval(set, 20000);
+    document.addEventListener("visibilitychange", set);
+  })();
+</script>
 
 <style>
-  .live { background: var(--navy-deep); color: #dde3ea; text-align: left; }
-  .live :global(.sh) { border-bottom-color: rgba(194, 203, 214, 0.2); }
-  .live :global(.sh h2) { color: #a3b4c8; }
-  .live :global(.sh p) { color: var(--white); }
-  .lv { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-  .date { margin: 0; font: 400 13px/1 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; color: #a3b4c8; }
-  h3 { margin: 14px 0; font: 400 clamp(40px, 4.6vw, 64px)/1.05 var(--font-serif); color: var(--white); }
-  .txt { margin: 0; max-width: 440px; }
-  .btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 22px; border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.55); color: var(--white); text-decoration: none;
-    font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; transition: background-color 0.2s, color 0.2s;
+  .live { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: center; min-height: clamp(560px, 50vw, 820px); padding: 72px var(--pad-x); background: var(--navy-deep); color: #dde3ea; text-align: left; }
+  .in { width: 100%; max-width: 1240px; margin: 0 auto; }
+  .words { max-width: 470px; }
+  [data-state="before"] :is(.at-live, .at-over):not(.at-before), [data-state="live"] :is(.at-before, .at-over):not(.at-live), [data-state="over"] :is(.at-before, .at-live):not(.at-over) { display: none; }
+
+  /* Black ink becomes the band's navy, whatever picture is chosen, so it has no edge. */
+  .art { position: absolute; z-index: -1; top: 0; right: 0; width: 66%; height: 100%; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(90deg, transparent, #000 48%); mask-image: linear-gradient(90deg, transparent, #000 48%); }
+  /* A little larger than its place: old prints have a drawn border. */
+  .art :global(img) { position: absolute; inset: -2%; width: 104%; height: 104%; max-width: none; object-fit: cover; filter: grayscale(1) contrast(1.06) brightness(0.86); }
+
+  h2 { margin: 0 0 26px; font: 500 clamp(64px, 8vw, 112px)/0.92 var(--font-serif); white-space: nowrap; color: var(--white); }
+  .now { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font-weight: 700; color: var(--white); }
+  .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #e2605b; }
+  .when { margin: 0; font: italic 500 28px/1.25 var(--font-serif); color: var(--white); }
+  .txt { margin: 12px 0 30px; max-width: 400px; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+  .pill { display: inline-flex; align-items: center; min-height: 50px; padding: 0 28px; border-radius: 999px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; transition: background-color 0.2s; }
+  .pill:hover { background: #e3e9f0; }
+  .more { padding: 12px 0; color: var(--white); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .more:hover { text-decoration-thickness: 2px; }
+  .pill:focus-visible, .more:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+
+  @media (max-width: 860px) {
+    .live { min-height: 0; padding-top: calc(max(420px, 72vw) - 120px); padding-bottom: 52px; }
+    .art { width: 100%; height: max(420px, 72vw); -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent); }
+    h2 { font-size: clamp(58px, 17.5vw, 84px); }
   }
-  .btn:hover { background: rgba(255, 255, 255, 0.12); }
-  .btn.solid { background: var(--white); color: var(--navy); border-color: var(--white); }
-  .btn.solid:hover { background: #e9edf2; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #d9534f; }
-  .frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; }
-  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s ease; }
-  .frame:hover :global(img) { transform: scale(1.03); }
-  .frame::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255, 255, 255, 0.18); }
-  /* Small, in the corner, so the engraving stays clear */
-  .play {
-    position: absolute; z-index: 1; left: 18px; bottom: 18px; width: 54px; height: 54px; border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.85); background: rgba(24, 34, 47, 0.6); display: grid; place-items: center; transition: background-color 0.2s;
-  }
-  .frame:hover .play { background: rgba(24, 34, 47, 0.85); }
-  .play::before { content: ""; margin-left: 3px; border-left: 12px solid #fff; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
-  @media (max-width: 860px) { .lv { grid-template-columns: minmax(0, 1fr); } }
-  @media (prefers-reduced-motion: reduce) { .btn, .frame :global(img) { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
 </style>

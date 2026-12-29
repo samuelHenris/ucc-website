@@ -263,7 +263,7 @@ const data: SiteContent = {
         getHere: { title: "Matinkylä metro", note: "About a 10-minute walk" },
         visitImage: "courtyard",
         liveImage: "ezraLaw",
-        liveFocus: "center 30%",
+        liveFocus: "center 18%",
         visit: [
           { title: "10 minutes on foot from Matinkylä metro", note: "Enter through the main doors from the courtyard." },
           { title: "Second floor; please leave your shoes at the door", note: "Someone will be there to welcome you." },

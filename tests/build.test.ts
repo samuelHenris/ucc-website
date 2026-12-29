@@ -446,6 +446,21 @@ describe("announcements, bulletin and ministry pages", () => {
     expect(html).toContain('href="/ucc-website/bulletin/"');
     expect(html).toContain('href="https://ucclife.fi/bulletin/"');
   });
+
+  it("Join us live only offers Watch live during the service, and says the time once before it", async () => {
+    const pages = await readDist();
+    for (const [page, time] of [["espoo/index.html", "10:30"], ["helsinki/index.html", "16:00"]] as const) {
+      const html = pages.get(page) ?? "";
+      const band = html.slice(html.indexOf('id="this-sunday"'), html.indexOf('id="ministries"'));
+      expect(band, page).toMatch(/data-state="(before|live|over)"/);
+      const [from, to] = ["from", "to"].map((k) => Number(new RegExp(`data-${k}="(\\d+)"`).exec(band)?.[1]));
+      expect(to! - from!, page).toBe(135 * 60_000);
+      expect(band, page).toMatch(/at-live[^>]*>Watch live</);
+      expect(band, page).toMatch(/at-over[^>]*>(Watch again|Previous sermons)</);
+      expect(band.match(new RegExp(`at-before[^<]*<`, "g"))!.join("").split(time).length - 1, page).toBe(1);
+      expect(band, page).not.toContain('class="play"');
+    }
+  });
 });
 
 describe("membership", () => {
