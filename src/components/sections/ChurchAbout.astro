@@ -23,7 +23,7 @@ const where = s.venue ? { title: s.venue, note: s.address } : { title: street, n
         <div><dt>Where</dt><dd>{where.title}<small>{where.note}</small></dd></div>
         <div><dt>Getting here</dt><dd>{church.page.getHere.title}<small>{church.page.getHere.note}</small></dd></div>
       </dl>
-      <a class="more" href={url("/contact/#find-us")}>Map and directions <i aria-hidden="true">→</i></a>
+      <a class="more line-link" href={url("/contact/#find-us")}>Map and directions</a>
     </div>
   </div>
 </section>
@@ -39,9 +39,6 @@ const where = s.venue ? { title: s.venue, note: s.address } : { title: street, n
   dt { font: 400 11.5px/1.9 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
   dd { margin: 0; font: 500 21px/1.35 var(--font-serif); color: var(--heading); }
   dd small { display: block; margin-top: 2px; font: 400 14.5px/1.6 var(--font-sans); color: var(--text); }
-  .more { display: inline-flex; gap: 10px; align-items: center; margin-top: 24px; font: 700 11.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; }
-  .more i { font-style: normal; transition: transform 0.4s; }
-  .more:hover i { transform: translateX(5px); }
+  .more { margin-top: 20px; }
   @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
-  @media (prefers-reduced-motion: reduce) { .more i { transition: none; } }
 </style>

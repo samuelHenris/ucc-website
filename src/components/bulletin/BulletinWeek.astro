@@ -167,7 +167,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
                 ) : (
                   <div class="row">
                     <span><b>{it.title}</b>{it.note && <small>{it.note}</small>}</span>
-                    {it.passage && <a class="read" href={passageUrl(it.passage)} target="_blank" rel="noopener">Read<span class="sr-only"> {it.passage}</span></a>}
+                    {it.passage && <a class="read line-link" href={passageUrl(it.passage)} target="_blank" rel="noopener">Read<span class="sr-only"> {it.passage}</span></a>}
                   </div>
                 )}
               </li>
@@ -198,12 +198,12 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
                 <p class="nw">{a.when}</p>
                 <h3>{a.title}</h3>
                 <p>{a.text}</p>
-                {(a.links.some((l) => !unfolds(l)) || a.page) && <p class="nl">{[...(a.page ? [{ label: "Details", href: a.page }] : []), ...a.links.filter((l) => !unfolds(l))].map((l) => <a href={href(l.href)} target={fileIdOf(l.href) ? "_blank" : undefined}>{l.label}{fileIdOf(l.href) && ` (${linkNote(l)})`} →</a>)}</p>}
+                {(a.links.some((l) => !unfolds(l)) || a.page) && <p class="nl">{[...(a.page ? [{ label: "Details", href: a.page }] : []), ...a.links.filter((l) => !unfolds(l))].map((l) => <a class="line-link" href={href(l.href)} target={fileIdOf(l.href) ? "_blank" : undefined}>{l.label}{fileIdOf(l.href) && ` (${linkNote(l)})`}</a>)}</p>}
                 {a.links.filter(unfolds).map((l) => <PdfFold link={l} />)}
               </li>
             ))}
           </ul>
-          <a class="more" href={href("/announcements/")}>All announcements →</a>
+          <a class="more line-link" href={href("/announcements/")}>All announcements</a>
         </section>
 
         <section class="panel" data-panel="prayer" role="tabpanel">
@@ -242,7 +242,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
       ))}
       {!latest && <li><a href={href("/bulletin/")}>This Sunday’s bulletin</a><span>The newest</span></li>}
     </ul>
-    <a class="more" href={PREVIOUS_SERMONS}>Previous sermons →</a>
+    <a class="more line-link" href={PREVIOUS_SERMONS}>Previous sermons</a>
   </footer>
 
   <!-- Song words, full screen in large type: opens when a song is tapped -->
@@ -552,7 +552,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
   .words { margin: 0 0 16px 40px; padding: 16px 18px; background: color-mix(in srgb, var(--band) 55%, var(--page)); font: italic 400 18px/1.55 var(--font-serif); color: var(--heading); }
   .words p { margin: 0; }
   .words p + p { margin-top: 14px; }
-  .read { font: 700 10.5px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 3px; }
+  .read { font-size: 20px; }
   .series { margin: 0; font: italic 400 18px/1.4 var(--font-serif); color: var(--muted); }
   .stitle { margin: 6px 0 6px; font: 400 clamp(32px, 4.4vw, 42px)/1.1 var(--font-serif); color: var(--heading); }
   .smeta { margin: 0 0 24px; font-size: 14.5px; }
@@ -569,8 +569,7 @@ const helloIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" c
   .nw { margin: 0; font: italic 400 16px/1.3 var(--font-serif); color: var(--muted); }
   .ns h3 { margin: 4px 0 4px; font: 500 22px/1.2 var(--font-serif); color: var(--heading); }
   .ns p { margin: 0; font-size: 15.5px; }
-  .nl { margin-top: 8px !important; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
-  .more { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; }
+  .nl { margin-top: 8px !important; display: flex; flex-wrap: wrap; gap: 8px 22px; }
   .pi { margin: 0 0 8px; font: italic 400 19px/1.4 var(--font-serif); color: var(--heading); }
   .pr { margin: 0 0 26px; padding-left: 20px; }
   .pr li { padding: 6px 0; }

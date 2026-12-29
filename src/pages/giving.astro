@@ -31,7 +31,7 @@ const roman = ["i", "ii", "iii"];
             <span class="num" aria-hidden="true">{roman[i]}</span>
             <h3>{w.title}</h3>
             <p>{w.text}</p>
-            {w.link && <a class="to" href="#bank">See the bank details <span aria-hidden="true">↓</span></a>}
+            {w.link && <a class="to line-link" href="#bank">See the bank details</a>}
           </li>
         ))}
       </ol>
@@ -104,8 +104,7 @@ const roman = ["i", "ii", "iii"];
   .num { display: block; margin-bottom: 14px; font: italic 400 18px/1 var(--font-serif); color: var(--muted); }
   .ways h3 { margin: 0 0 10px; font: 500 28px/1.15 var(--font-serif); color: var(--heading); }
   .ways p { margin: 0; max-width: 320px; }
-  .to { display: inline-block; margin-top: 14px; font-size: 14px; letter-spacing: 0.06em; color: var(--heading); text-decoration: none; border-bottom: 1px solid var(--line); transition: border-color 0.3s; }
-  .to:hover { border-color: var(--heading); }
+  .to { margin-top: 14px; }
 
   /* Bank details as a ledger */
   .ledger { margin: calc(-1 * clamp(40px, 5vw, 64px) + 4px) 0 0; }

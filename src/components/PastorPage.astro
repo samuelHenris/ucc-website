@@ -39,7 +39,7 @@ const people = tiers.flatMap((t) => t.people);
       {p.facts.length > 0 && <dl class="facts">
         {p.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
       </dl>}
-      <a class="write" href={href(p.write.href)}>{p.write.label} <i aria-hidden="true">→</i></a>
+      <a class="write line-link" href={href(p.write.href)}>{p.write.label}</a>
     </div>
   </section>
 
@@ -96,8 +96,8 @@ const people = tiers.flatMap((t) => t.people);
       {person.bio ? <p class="card-bio">{person.bio}</p> : <p class="card-bio soon">A short bio is coming soon.</p>}
       <p class="card-contact">
         {person.email
-          ? <a href={`mailto:${person.email}`}>{person.email}</a>
-          : <a href={href("/contact/#write")}>Write through the church office →</a>}
+          ? <a class="line-link" href={`mailto:${person.email}`}>{person.email}</a>
+          : <a class="line-link" href={href("/contact/#write")}>Write through the church office</a>}
       </p>
     </dialog>
   ))}
@@ -141,9 +141,6 @@ const people = tiers.flatMap((t) => t.people);
   .facts div { padding: 14px 14px 14px 0; }
   .facts dt { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
   .facts dd { margin: 5px 0 0; font: 500 20px/1.25 var(--font-serif); color: var(--heading); }
-  .write { display: inline-flex; gap: 12px; align-items: center; font: 700 12px/1 var(--font-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--heading); text-decoration: none; }
-  .write i { font-style: normal; font-size: 17px; transition: transform 0.4s; }
-  .write:hover i { transform: translateX(5px); }
 
   /* A verse on navy between the bio and the leadership */
   .verse { background: var(--navy-deep); color: #fff; text-align: center; padding: clamp(44px, 6vw, 72px) var(--pad-x); }
@@ -203,7 +200,7 @@ const people = tiers.flatMap((t) => t.people);
   .card-bio { margin: 0 auto; max-width: 46ch; font-size: 16px; line-height: 1.75; text-align: left; white-space: pre-line; }
   .card-bio.soon { text-align: center; font: italic 400 21px/1.4 var(--font-serif); color: #c9d3df; }
   .card-contact { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid rgba(194, 203, 214, 0.18); }
-  .card-contact a { color: #fff; font: 700 12px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; }
+  .card-contact a { color: #fff; }
 
   @media (max-width: 860px) {
     .bio { grid-template-columns: minmax(0, 1fr); }
@@ -214,5 +211,5 @@ const people = tiers.flatMap((t) => t.people);
     .person { width: 140px; }
     .tier.many .people::before { left: 6%; right: 6%; }
   }
-  @media (prefers-reduced-motion: reduce) { .write i, .open .face { transition: none; } .card[open] { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .open .face { transition: none; } .card[open] { animation: none; } }
 </style>

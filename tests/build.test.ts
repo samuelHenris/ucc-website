@@ -546,3 +546,9 @@ describe("ministry coordinators", () => {
     expect(pages.get("ministries/women/index.html")).not.toContain('class="coord"');
   });
 });
+
+describe("links that lead on", () => {
+  it("have no typed arrows anywhere on the public pages", async () => {
+    for (const [page, html] of await readDist()) expect(html.replace(/<(script|style)[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, "").match(/.{0,40}[←-↙].{0,10}/)?.[0], page).toBeUndefined();
+  });
+});

@@ -47,6 +47,15 @@ a { color: inherit; }
 .t-eyebrow { font: 700 12px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; }
 .t-wordmark { font: 500 22px/1 var(--font-serif); letter-spacing: 0.14em; text-transform: uppercase; }
 
+/* Links that lead on ("More", "Plan your visit"): the italic of the headings, with a short line that grows under the words. No arrows. */
+.line-link {
+  display: inline-block; padding: 2px 0 5px; text-decoration: none; color: var(--heading);
+  font: italic 500 clamp(21px, 1.7vw, 24px)/1.25 var(--font-serif); letter-spacing: 0; text-transform: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / min(28px, 50%) 1px; transition: background-size 0.35s;
+}
+.line-link:hover, .line-link:focus-visible, :is(a, button):hover .line-link, :is(a, button):focus-visible .line-link { background-size: 100% 1px; }
+@media (prefers-reduced-motion: reduce) { .line-link { transition: none; } }
+
 .rule { width: 56px; height: 2px; border: 0; margin: 0 auto; background: currentColor; opacity: 0.5; }
 .section { padding: var(--section-y) var(--pad-x); text-align: center; }
 .section--mist { background: var(--band); }

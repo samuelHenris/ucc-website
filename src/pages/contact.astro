@@ -54,7 +54,7 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
           <small class="msg" data-for="message">Please write a short message.</small>
         </label>
         <div class="send">
-          <button type="submit" class="btn-send">Send message <span aria-hidden="true">→</span></button>
+          <button type="submit" class="btn-send">Send message</button>
           <p class="hint">We usually reply within a few days.</p>
         </div>
         <p class="done" role="status" aria-live="polite" data-office={officeMail}></p>
@@ -98,7 +98,7 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
           )}
           <p class="address">{c.service.venue && <>{c.service.venue}<br /></>}{c.service.address}</p>
           <ul class="directions">{c.service.directions.map((d) => <li>{d}</li>)}</ul>
-          <a class="map" href={mapsLink(c.service.address)} rel="noopener">Open in Google Maps <span aria-hidden="true">↗</span></a>
+          <a class="map line-link" href={mapsLink(c.service.address)} rel="noopener">Open in Google Maps</a>
         </li>
       ))}
     </ol>
@@ -196,10 +196,8 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
   .f.bad .msg { opacity: 1; }
   .f.bad input, .f.bad textarea { border-bottom-color: #a8452f; }
   .send { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-  .btn-send { padding: 16px 30px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 700 12px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; transition: background-color 0.3s, color 0.3s; }
-  .btn-send span { display: inline-block; margin-left: 8px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .btn-send { padding: 13px 34px 16px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 500 23px/1 var(--font-serif); cursor: pointer; transition: background-color 0.3s, color 0.3s; }
   .btn-send:hover { background: transparent; color: var(--heading); }
-  .btn-send:hover span { transform: translateX(6px); }
   .hint { margin: 0; font-size: 14px; color: var(--muted); }
   .done { margin: 0; font: italic 400 20px/1.5 var(--font-serif); color: var(--heading); }
   .done:empty { display: none; }
@@ -254,7 +252,7 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
   .directions { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 12px; }
   .directions li { position: relative; padding-left: 22px; font-size: 15.5px; line-height: 1.65; }
   .directions li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 10px; height: 1px; background: var(--muted); }
-  .map { margin-top: auto; align-self: flex-start; font: 700 12px/1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--heading); text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid var(--heading); }
+  .map { margin-top: auto; align-self: flex-start; }
 
   @media (max-width: 860px) {
     .write, .two { grid-template-columns: minmax(0, 1fr); }
@@ -263,5 +261,5 @@ const google = (c: { name: string; service: { venue?: string; address: string } 
     .places > li { padding: 0; border-left: 0; }
     .places > li + li { padding-top: 48px; border-top: 1px solid color-mix(in srgb, var(--heading) 16%, transparent); }
   }
-  @media (prefers-reduced-motion: reduce) { .direct dd a, .f i, .btn-send span, .still, .mapbox::after, .explore span { transition: none; } .pin i::after { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .direct dd a, .f i, .still, .mapbox::after, .explore span { transition: none; } .pin i::after { animation: none; } }
 </style>

@@ -39,7 +39,7 @@ const { from, to } = liveWindow(sunday, time);
         <a class="pill at-before" href={bulletin}>Open the bulletin</a>
         <a class="pill at-live" href={live}>Watch live</a>
         <a class="pill at-over" href={service?.liveUrl ?? PREVIOUS_SERMONS}>{service?.liveUrl ? "Watch again" : "Previous sermons"}</a>
-        <a class="more at-live at-over" href={bulletin}>Open the bulletin</a>
+        <a class="more line-link at-live at-over" href={bulletin}>Open the bulletin</a>
       </div>
     </div>
   </div>
@@ -74,8 +74,7 @@ const { from, to } = liveWindow(sunday, time);
   .go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
   .pill { display: inline-flex; align-items: center; min-height: 50px; padding: 0 28px; border-radius: 999px; background: var(--white); color: var(--navy); font-weight: 700; text-decoration: none; transition: background-color 0.2s; }
   .pill:hover { background: #e3e9f0; }
-  .more { padding: 12px 0; color: var(--white); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
-  .more:hover { text-decoration-thickness: 2px; }
+  .more { color: var(--white); }
   .pill:focus-visible, .more:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
 
   @media (max-width: 860px) {

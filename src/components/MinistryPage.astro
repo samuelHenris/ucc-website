@@ -53,7 +53,7 @@ const coordinator = m.coordinator ? content.about.leadership.find((l) => personI
               <b>{coordinator.name}</b>
               <span class="role">{coordinator.role}</span>
             </span>
-            <span class="go">Read bio <i aria-hidden="true">→</i></span>
+            <span class="go line-link">Read bio</span>
           </a>
         )}
       </div>
@@ -68,7 +68,7 @@ const coordinator = m.coordinator ? content.about.leadership.find((l) => personI
           <li data-date={e.date}>
             <p class="when">{dayLine(e.date)[0]}<br />{dayLine(e.date)[1]}</p>
             <div><h3><a href={href(`/events/${eventKey(content.events, e)}/`)}>{e.name}</a></h3><p>{e.start ? `${e.start}${e.end ? `–${e.end}` : ""} · ` : ""}{e.place}</p></div>
-            <a class="add" href={icsHref(e)} download={`${e.name.replace(/[^\w]+/g, "-").toLowerCase()}.ics`}>Add to calendar<span class="sr-only">: {e.name}</span></a>
+            <a class="add line-link" href={icsHref(e)} download={`${e.name.replace(/[^\w]+/g, "-").toLowerCase()}.ics`}>Add to calendar<span class="sr-only">: {e.name}</span></a>
           </li>
         ))}
       </ul>
@@ -111,13 +111,11 @@ const coordinator = m.coordinator ? content.about.leadership.find((l) => personI
   .coord small { display: block; font: 500 11px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
   .coord b { display: block; margin-top: 6px; font: 500 24px/1.1 var(--font-serif); color: var(--heading); }
   .coord .role { display: block; margin-top: 3px; font-size: 13.5px; color: var(--muted); }
-  .coord .go { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); white-space: nowrap; }
-  .coord .go i { font-style: normal; display: inline-block; transition: transform 0.4s; }
+  .coord .go { white-space: nowrap; }
   .coord:hover .face { transform: scale(1.05); }
-  .coord:hover .go i { transform: translateX(4px); }
   .coord:focus-visible { outline: 2px solid var(--heading); outline-offset: 4px; }
   @media (max-width: 520px) { .coord { grid-template-columns: auto minmax(0, 1fr); } .coord .go { grid-column: 2; } }
-  @media (prefers-reduced-motion: reduce) { .coord .face, .coord .go i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .coord .face { transition: none; } }
 
   .tight { padding-top: 0; }
   .two, .evs { text-align: left; }
@@ -143,7 +141,7 @@ const coordinator = m.coordinator ? content.about.leadership.find((l) => personI
   .evs .when { margin: 0; font: italic 400 19px/1.35 var(--font-serif); color: var(--muted); }
   .evs h3 { margin: 0 0 4px; font: 500 25px/1.2 var(--font-serif); color: var(--heading); }
   .evs p { margin: 0; }
-  .add { font: 700 11px/1 var(--font-sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--heading); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--heading) 30%, transparent); padding-bottom: 4px; white-space: nowrap; }
+  .add { white-space: nowrap; }
   @media (max-width: 860px) { .evs li { grid-template-columns: 1fr; gap: 8px; } .evs .add { justify-self: start; } }
   @media (max-width: 860px) { .two { grid-template-columns: 1fr; } .others li { flex-basis: 120px; } }
   .evs h3 a { color: inherit; text-decoration: none; }
